@@ -10,10 +10,19 @@ const backup = require('./src/core/backup')
 
 const DATA_DIR = path.join(__dirname, 'data')
 const ALLOWED_BIBLE_FILES = new Set([
+  // Original translations
   'amharic_bible.json',
   'en_kjv.json',
   'en_niv.json',
-  'oromo_bible.json'
+  'oromo_bible.json',
+  // Phase 2 — new translations
+  'amharic_nasv.json',
+  'amharic_nst.json',
+  'oromo_kw.json',
+  'sidamo.json',
+  'somali.json',
+  'guji.json',
+  'wolayita.json'
 ])
 const STUDY_DATA_DIR = path.join(DATA_DIR, 'study')
 const ALLOWED_STUDY_FILES = new Set([

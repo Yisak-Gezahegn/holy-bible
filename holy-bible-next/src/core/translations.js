@@ -34,29 +34,105 @@
   ].map(([id, name, chapterCount]) => ({ id, name, chapterCount }))
 
   const TRANSLATIONS = {
+    // ── English ──────────────────────────────────────────────────────────────
     kjv: {
       id: 'kjv', name: 'King James Version', abbreviation: 'KJV',
       languageName: 'English', languageCode: 'eng', script: 'Latin',
-      file: 'en_kjv.json', verificationStatus: 'structural-validation',
+      file: 'en_kjv.json', testament: 'full',
+      verificationStatus: 'structural-validation',
       licenseStatus: 'verify-before-distribution'
     },
     niv: {
       id: 'niv', name: 'New International Version', abbreviation: 'NIV',
       languageName: 'English', languageCode: 'eng', script: 'Latin',
-      file: 'en_niv.json', verificationStatus: 'structural-validation',
+      file: 'en_niv.json', testament: 'full',
+      verificationStatus: 'structural-validation',
       licenseStatus: 'verify-before-distribution'
     },
+    // ── Amharic ───────────────────────────────────────────────────────────────
     amh: {
       id: 'amh', name: 'Amharic Bible', abbreviation: 'AMH',
       languageName: 'Amharic', languageCode: 'amh', script: 'Ethiopic',
-      file: 'amharic_bible.json', verificationStatus: 'structural-validation',
+      file: 'amharic_bible.json', testament: 'full',
+      verificationStatus: 'structural-validation',
       licenseStatus: 'verify-before-distribution'
     },
-    orm: {
-      id: 'orm', name: 'Kitaaba Qulqulluu', abbreviation: 'ORM',
-      languageName: 'Afaan Oromo', languageCode: 'orm', script: 'Latin',
-      file: 'oromo_bible.json', verificationStatus: 'structural-validation',
+    amharic_nasv: {
+      id: 'amharic_nasv', name: 'አዲሱ መደበኛ ትርጒም', abbreviation: 'NASV',
+      languageName: 'Amharic', languageCode: 'amh', script: 'Ethiopic',
+      file: 'amharic_nasv.json', testament: 'full',
+      publisher: 'Biblica, Inc.',
+      copyright: '© 2001 Biblica, Inc.',
+      licenseNote: 'Used with permission. All rights reserved worldwide.',
+      verificationStatus: 'structural-validation',
+      licenseStatus: 'copyright-permission-required'
+    },
+    amharic_nst: {
+      id: 'amharic_nst', name: 'አዲሱ መደበኛ ትርጉም (2005)', abbreviation: 'NST',
+      languageName: 'Amharic', languageCode: 'amh', script: 'Ethiopic',
+      file: 'amharic_nst.json', testament: 'full',
+      publisher: 'Bible Society of Ethiopia',
+      copyright: '© The Bible Society of Ethiopia, 2005',
+      verificationStatus: 'structural-validation',
       licenseStatus: 'verify-before-distribution'
+    },
+    // ── Afaan Oromo ───────────────────────────────────────────────────────────
+    orm: {
+      id: 'orm', name: 'Kitaaba Qulqulluu', abbreviation: 'KQ',
+      languageName: 'Afaan Oromo', languageCode: 'orm', script: 'Latin',
+      file: 'oromo_bible.json', testament: 'full',
+      verificationStatus: 'structural-validation',
+      licenseStatus: 'verify-before-distribution'
+    },
+    oromo_kw: {
+      id: 'oromo_kw', name: 'Kitaaba Waaqaa (Borana)', abbreviation: 'KW',
+      languageName: 'Afaan Oromo (Borana)', languageCode: 'orm', script: 'Latin',
+      file: 'oromo_kw.json', testament: 'full',
+      publisher: 'Bible Society of Kenya',
+      copyright: '© Bible Society of Kenya, 2019',
+      verificationStatus: 'structural-validation',
+      licenseStatus: 'verify-before-distribution'
+    },
+    guji: {
+      id: 'guji', name: 'Kitaaba Woyyuu (Guji)', abbreviation: 'GJI',
+      languageName: 'Oromo (Guji)', languageCode: 'guj', script: 'Latin',
+      file: 'guji.json', testament: 'full',
+      verificationStatus: 'structural-validation-with-gaps',
+      licenseStatus: 'verify-before-distribution',
+      dataNote: '36 verse gaps filled with empty strings — source PDF-extracted data'
+    },
+    // ── Sidamo ───────────────────────────────────────────────────────────────
+    sidamo: {
+      id: 'sidamo', name: 'Qullaawa Maxaafa', abbreviation: 'QMX',
+      languageName: 'Sidamo', languageCode: 'sid', script: 'Latin',
+      file: 'sidamo.json', testament: 'full',
+      publisher: 'Bible Society of Ethiopia / UBS',
+      copyright: '© The Bible Society of Ethiopia; BSE-UBS 262 P 2014',
+      verificationStatus: 'structural-validation',
+      licenseStatus: 'verify-before-distribution'
+    },
+    // ── Somali ───────────────────────────────────────────────────────────────
+    somali: {
+      id: 'somali', name: 'Kitaabka Quduuska Ah (Jimale)', abbreviation: 'JIM',
+      languageName: 'Somali', languageCode: 'som', script: 'Latin',
+      file: 'somali.json', testament: 'full',
+      publisher: 'Society for International Ministries – Kenya',
+      copyright: '© 1979, 2008 Society for International Ministries – Kenya',
+      licenseNote: 'CC BY-NC-ND 4.0 — non-commercial, no derivatives',
+      verificationStatus: 'structural-validation',
+      licenseStatus: 'cc-by-nc-nd-4.0'
+    },
+    // ── Wolayita ─────────────────────────────────────────────────────────────
+    wolayita: {
+      id: 'wolayita', name: 'Wolaytta Geeshsha Maxaafaa', abbreviation: 'WAL',
+      languageName: 'Wolayita', languageCode: 'wal', script: 'Latin',
+      file: 'wolayita.json', testament: 'nt-only',
+      publisher: 'SIM / Faith Comes by Hearing',
+      copyright: '© 2004 SIM',
+      licenseNote: 'CC BY-NC-ND 3.0 — non-commercial, no derivatives',
+      verificationStatus: 'structural-validation-with-gaps',
+      licenseStatus: 'cc-by-nc-nd-3.0',
+      dataNote: 'New Testament only. OT books are empty placeholders. ~180 verse gaps in source.'
     }
   }
 

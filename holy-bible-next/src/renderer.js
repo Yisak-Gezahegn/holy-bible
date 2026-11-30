@@ -48,32 +48,60 @@ const BIBLE_CACHE = {}
 
 const VERSION_DEFS = {
   eng: [
-    { id: 'kjv', label: 'KJV',  file: 'en_kjv.json',       norm: normalizeEng, meta: window.HolyBibleTranslations.getTranslation('kjv') },
-    { id: 'niv', label: 'NIV',  file: 'en_niv.json',        norm: normalizeEng, meta: window.HolyBibleTranslations.getTranslation('niv') }
+    { id: 'kjv',  label: 'KJV',  file: 'en_kjv.json',  norm: normalizeEng,    meta: window.HolyBibleTranslations.getTranslation('kjv') },
+    { id: 'niv',  label: 'NIV',  file: 'en_niv.json',   norm: normalizeEng,    meta: window.HolyBibleTranslations.getTranslation('niv') }
   ],
   amh: [
-    { id: 'amh', label: 'አማርኛ', file: 'amharic_bible.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amh') },
-    { id: 'amt', label: 'አዲሱ',  file: null,                 norm: null            }
+    { id: 'amh',         label: 'አማርኛ',  file: 'amharic_bible.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amh') },
+    { id: 'amharic_nasv',label: 'NASV',   file: 'amharic_nasv.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nasv') },
+    { id: 'amharic_nst', label: 'NST',    file: 'amharic_nst.json',   norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nst') }
   ],
   orm: [
-    { id: 'orm', label: 'Macaafa Qulquulu', file: 'oromo_bible.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('orm') }
+    { id: 'orm',      label: 'Kitaaba Qulqulluu', file: 'oromo_bible.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('orm') },
+    { id: 'oromo_kw', label: 'Kitaaba Waaqaa',    file: 'oromo_kw.json',    norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('oromo_kw') },
+    { id: 'guji',     label: 'Kitaaba Woyyuu',    file: 'guji.json',        norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('guji') }
+  ],
+  sid: [
+    { id: 'sidamo',   label: 'Qullaawa Maxaafa',       file: 'sidamo.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('sidamo') }
+  ],
+  som: [
+    { id: 'somali',   label: 'Kitaabka Quduuska Ah',   file: 'somali.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('somali') }
+  ],
+  wal: [
+    { id: 'wolayita', label: 'Wolaytta (NT)',           file: 'wolayita.json',norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('wolayita') }
   ]
+}
+
+// Flat lookup: versionId → definition
+const VERSION_BY_ID = {}
+for (const defs of Object.values(VERSION_DEFS)) {
+  for (const v of defs) VERSION_BY_ID[v.id] = v
+}
+
+// Language tab → default version
+const LANG_DEFAULT_VERSION = {
+  eng: 'kjv',
+  amh: 'amh',
+  orm: 'orm',
+  sid: 'sidamo',
+  som: 'somali',
+  wal: 'wolayita'
 }
 
 function getBible (versionId) {
   if (BIBLE_CACHE[versionId]) return BIBLE_CACHE[versionId]
-  for (const defs of Object.values(VERSION_DEFS)) {
-    const v = defs.find(x => x.id === versionId)
-    if (v) {
-      if (!v.file) return null
-      BIBLE_CACHE[versionId] = v.norm(loadJSON(v.file))
-      return BIBLE_CACHE[versionId]
-    }
+  const v = VERSION_BY_ID[versionId]
+  if (!v || !v.file) return null
+  try {
+    BIBLE_CACHE[versionId] = v.norm(loadJSON(v.file))
+  } catch (e) {
+    console.error('Failed to load Bible:', versionId, e)
+    return null
   }
-  return null
+  return BIBLE_CACHE[versionId]
 }
 
-// Pre-load all available bibles
+// Pre-load the three main bibles on startup (others load on demand)
 ;['kjv','amh','orm'].forEach(getBible)
 
 
@@ -220,27 +248,36 @@ function populateVersionSelect () {
   defs.forEach(v => {
     const opt = document.createElement('option')
     opt.value = v.id
-    opt.textContent = v.label + (v.file ? '' : ' (soon)')
+    const meta = v.meta || {}
+    const ntOnly = meta.testament === 'nt-only' ? ' (NT)' : ''
+    opt.textContent = v.label + ntOnly
     versionSelect.appendChild(opt)
   })
-  // pick first available
-  const first = defs.find(v => v.file)
-  if (first) {
+  // Keep current version if it exists in this language group, else pick first
+  const current = defs.find(v => v.id === state.version)
+  const first   = defs.find(v => v.file)
+  if (current) {
+    versionSelect.value = state.version
+  } else if (first) {
     state.version = first.id
     versionSelect.value = first.id
   }
 }
 
 versionSelect.addEventListener('change', () => {
-  const defs = VERSION_DEFS[state.lang] || []
-  const chosen = defs.find(v => v.id === versionSelect.value)
-  if (chosen && !chosen.file) {
-    showToast('⏳ ' + chosen.label + ' version coming soon — data file not yet available.')
-    // revert to previous valid version
+  const chosen = VERSION_BY_ID[versionSelect.value]
+  if (!chosen || !chosen.file) {
+    showToast('⏳ This version is not yet available.')
     versionSelect.value = state.version
     return
   }
   state.version = versionSelect.value
+  // For NT-only translations, switch to NT testament view automatically
+  const meta = chosen.meta || {}
+  if (meta.testament === 'nt-only' && state.testament === 'ot') {
+    state.testament = 'nt'
+    otBtn.classList.remove('active'); ntBtn.classList.add('active')
+  }
   renderBookList()
   renderChapterGrid()
   render()
@@ -254,15 +291,27 @@ function renderBookList () {
   bookListEl.innerHTML = ''
   if (!bible) { bookListEl.innerHTML = '<p class="no-data">No data available.</p>'; return }
 
+  const vDef   = VERSION_BY_ID[state.version]
+  const ntOnly = vDef && vDef.meta && vDef.meta.testament === 'nt-only'
+
   const start = state.testament === 'ot' ? 0 : OT_END
   const end   = state.testament === 'ot' ? OT_END : bible.length
 
   for (let i = start; i < end; i++) {
+    const book = bible[i]
+    const hasContent = book.chapters && book.chapters.length > 0
+    if (ntOnly && !hasContent) continue   // hide empty OT placeholders for NT-only translations
+
     const div = document.createElement('div')
     div.className = 'book-item' + (i === state.bookIdx ? ' active' : '')
-    div.innerHTML = '<span class="book-num">' + (i + 1) + '</span>' + bible[i].title
+    div.innerHTML = '<span class="book-num">' + (i + 1) + '</span>' + book.title
     div.addEventListener('click', () => selectBook(i))
     bookListEl.appendChild(div)
+  }
+
+  if (ntOnly && state.testament === 'ot') {
+    bookListEl.innerHTML = '<p class="no-data" style="padding:1rem;opacity:.7;">Old Testament not available in this translation.</p>'
+    return
   }
 
   const active = bookListEl.querySelector('.book-item.active')
@@ -1190,6 +1239,9 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     state.chapterIdx = 0
     state.testament  = 'ot'
     otBtn.classList.add('active'); ntBtn.classList.remove('active')
+    // Set default version for this language
+    const defaultVersion = LANG_DEFAULT_VERSION[state.lang]
+    if (defaultVersion) state.version = defaultVersion
     populateVersionSelect()
     renderBookList()
     renderChapterGrid()

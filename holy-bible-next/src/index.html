@@ -42,6 +42,9 @@
       </div>
 
       <button class="icon-btn" id="libraryBtn" title="My Library">🔖</button>
+      <button class="icon-btn" id="studyBtn" title="Study Resources">📚</button>
+      <button class="icon-btn" id="mapsBtn" title="Maps and Locations">🗺</button>
+      <button class="icon-btn" id="aiBtn" title="AI Bible Assistant">✨</button>
       <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
     </div>
   </header>
@@ -121,6 +124,84 @@
           <button class="nav-arrow" id="libraryBackBtn">← Back to Reader</button>
         </div>
         <div id="libraryList" class="library-list"></div>
+      </div>
+
+      <!-- Study tab -->
+      <div id="studyTab" class="tab-pane hidden">
+        <div class="study-header">
+          <span class="study-title">Study Resources</span>
+          <button class="nav-arrow" id="studyBackBtn">← Back to Reader</button>
+        </div>
+        <div class="study-layout">
+          <aside class="study-sidebar">
+            <button class="study-mode active" data-study-mode="commentary">English Commentary</button>
+            <button class="study-mode" data-study-mode="dictionary">Amharic Dictionary</button>
+            <button class="study-mode" data-study-mode="amharic-commentary">Amharic Commentary</button>
+            <button class="study-mode" data-study-mode="education">Educational Index</button>
+            <div id="studyLetterList" class="study-letter-list"></div>
+          </aside>
+          <main class="study-content">
+            <div class="study-current-ref" id="studyCurrentRef"></div>
+            <input id="studySearchInput" class="study-search" type="search" placeholder="Search commentary or dictionary terms..." />
+            <div id="studyResults" class="study-results"></div>
+          </main>
+        </div>
+      </div>
+
+      <!-- Maps tab -->
+      <div id="mapsTab" class="tab-pane hidden">
+        <div class="study-header">
+          <span class="study-title">Maps and Locations</span>
+          <button class="nav-arrow" id="mapsBackBtn">← Back to Reader</button>
+        </div>
+        <div class="maps-layout">
+          <aside class="maps-sidebar">
+            <button class="maps-mode active" data-maps-mode="gallery">Offline Gallery</button>
+            <button class="maps-mode" data-maps-mode="locations">Locations</button>
+            <button class="maps-mode" data-maps-mode="online">Online Maps</button>
+          </aside>
+          <main class="maps-content">
+            <div id="mapsStatus" class="maps-status"></div>
+            <div id="mapsResults" class="maps-results"></div>
+          </main>
+        </div>
+      </div>
+
+      <!-- AI tab -->
+      <div id="aiTab" class="tab-pane hidden">
+        <div class="study-header">
+          <span class="study-title">AI Bible Assistant</span>
+          <button class="nav-arrow" id="aiBackBtn">← Back to Reader</button>
+        </div>
+        <div class="ai-layout">
+          <aside class="ai-sidebar">
+            <div class="ai-status-card">
+              <strong>Gemini</strong>
+              <div id="aiStatusText">Checking secure setup...</div>
+            </div>
+            <label class="ai-setting-row">
+              <span>Enable AI</span>
+              <input type="checkbox" id="aiEnabledToggle" />
+            </label>
+            <label class="ai-setting-row">
+              <span>Share personal study context</span>
+              <input type="checkbox" id="aiPersonalContextToggle" />
+            </label>
+            <label class="ai-key-row">
+              <span>Gemini API key</span>
+              <input id="aiKeyInput" type="password" autocomplete="off" placeholder="Stored encrypted locally" />
+            </label>
+            <button type="button" class="backup-btn" id="aiSaveKeyBtn">Save encrypted key</button>
+            <button type="button" class="backup-btn" id="aiClearKeyBtn">Remove key</button>
+            <p class="ai-privacy-note">Gemini is an external service. Personal context is sent only when enabled and only with an AI request.</p>
+          </aside>
+          <main class="ai-content">
+            <div id="aiCurrentRef" class="study-current-ref"></div>
+            <textarea id="aiQuestionInput" class="ai-question" rows="5" placeholder="Ask about this passage, a topic, historical context, or study preparation..."></textarea>
+            <button type="button" class="backup-btn ai-send" id="aiSendBtn">Send to Gemini</button>
+            <div id="aiResponse" class="ai-response" aria-live="polite"></div>
+          </main>
+        </div>
       </div>
 
     </main>
@@ -209,6 +290,8 @@
   <script src="core/verse-actions.js"></script>
   <script src="core/backup.js"></script>
   <script src="core/user-data.js"></script>
+  <script src="core/educational-resources.js"></script>
+  <script src="core/ai-context.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

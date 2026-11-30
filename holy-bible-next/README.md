@@ -2,6 +2,8 @@
 
 A desktop Bible app supporting **English (KJV & NIV)**, **አማርኛ (Amharic)**, and **Macaafa Qulquulu (Afaan Oromo)** — built with Electron.
 
+This `holy-bible-next` candidate contains the isolated Phase 1-8 foundation. The protected v1.0.1 backup remains under `legacy-v1.0.1/`.
+
 ## ✨ Features (v1.0.1)
 
 - 📖 Read the full Bible in 3 languages (KJV, NIV, Amharic, Oromo)

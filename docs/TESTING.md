@@ -8,6 +8,7 @@ From `holy-bible-next/`:
 npm test
 npm run validate:data
 npm audit --omit=dev
+npm run release:check
 ```
 
 ## Current automated tests
@@ -36,3 +37,5 @@ Before feature completion, manually verify:
 - Night mode and font size work.
 - Window can close and reopen.
 - Offline reading continues to work.
+- AI key storage and personal-context settings are verified.
+- Study and Maps tabs remain usable without internet.

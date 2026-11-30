@@ -17,7 +17,9 @@
       bookmarks: {},
       settings: {
         fontSize: 18,
-        nightMode: false
+        nightMode: false,
+        aiEnabled: true,
+        sharePersonalContext: true
       }
     }
   }
@@ -74,6 +76,12 @@
       }
       if (typeof raw.settings.nightMode === 'boolean') {
         result.settings.nightMode = raw.settings.nightMode
+      }
+      if (typeof raw.settings.aiEnabled === 'boolean') {
+        result.settings.aiEnabled = raw.settings.aiEnabled
+      }
+      if (typeof raw.settings.sharePersonalContext === 'boolean') {
+        result.settings.sharePersonalContext = raw.settings.sharePersonalContext
       }
     }
 

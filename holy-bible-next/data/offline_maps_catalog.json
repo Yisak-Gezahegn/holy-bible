@@ -1,0 +1,79 @@
+{
+  "catalogVersion": 1,
+  "status": "offline-images-only",
+  "maps": [],
+  "locations": [],
+  "journeys": [],
+  "imageGallery": [
+    {
+      "id": "bible1",
+      "title": "Bible image 1",
+      "file": "assets/bible-images/bible1.jpg",
+      "source": "Resource1/Images/bible1.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible2",
+      "title": "Bible image 2",
+      "file": "assets/bible-images/bible2.jpg",
+      "source": "Resource1/Images/bible2.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible3",
+      "title": "Bible image 3",
+      "file": "assets/bible-images/bible3.jpg",
+      "source": "Resource1/Images/bible3.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible4",
+      "title": "Bible image 4",
+      "file": "assets/bible-images/bible4.jpg",
+      "source": "Resource1/Images/bible4.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible5",
+      "title": "Bible image 5",
+      "file": "assets/bible-images/bible5.jpg",
+      "source": "Resource1/Images/bible5.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible6",
+      "title": "Bible image 6",
+      "file": "assets/bible-images/bible6.jpg",
+      "source": "Resource1/Images/bible6.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible7",
+      "title": "Bible image 7",
+      "file": "assets/bible-images/bible7.jpg",
+      "source": "Resource1/Images/bible7.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible8",
+      "title": "Bible image 8",
+      "file": "assets/bible-images/bible8.jpg",
+      "source": "Resource1/Images/bible8.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible9",
+      "title": "Bible image 9",
+      "file": "assets/bible-images/bible9.jpg",
+      "source": "Resource1/Images/bible9.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    },
+    {
+      "id": "bible10",
+      "title": "Bible image 10",
+      "file": "assets/bible-images/bible10.jpg",
+      "source": "Resource1/Images/bible10.jpg",
+      "verificationStatus": "supplied-image-not-location-map"
+    }
+  ]
+}

@@ -35,9 +35,11 @@ In progress:
 
 ## Later
 
-- Reader and study experience.
-- Dictionary and commentary.
+- **Phase 3 - Reader and Study Experience:** complete, with verse selection and copy/share actions.
+- **Phase 4 - Dictionary and Study Resources:** complete at the supplied-index level.
+- **Phase 5 - Biblical Geography:** foundation started with a verified offline gallery and no invented location records.
+- **Phase 6 - Educational Resources:** in progress with traceable book/chapter/verse indexes.
 - Geography and maps.
 - Educational resources.
-- AI assistant.
-- Release preparation.
+- **Phase 7 - AI Bible Assistant:** foundation complete with secure key storage, local grounding, privacy controls, and Gemini Interactions API handling.
+- **Phase 8 - Release Preparation:** installer and automated release checks complete; manual upgrade and installer testing remain before stable publication.

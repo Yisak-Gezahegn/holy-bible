@@ -76,3 +76,9 @@ test('preserves and validates settings', () => {
   assert.equal(invalid.settings.fontSize, 18)
   assert.equal(invalid.settings.nightMode, false)
 })
+
+test('AI personal-context sharing defaults to enabled', () => {
+  const migrated = userData.migrateUserData({})
+  assert.equal(migrated.settings.aiEnabled, true)
+  assert.equal(migrated.settings.sharePersonalContext, true)
+})

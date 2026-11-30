@@ -115,6 +115,10 @@ function applyUserSettings() {
   versesContainer.style.fontSize = settings.fontSize + 'px'
   nightModeToggle.checked = settings.nightMode
   document.body.classList.toggle('night', settings.nightMode)
+  if ($('aiEnabledToggle')) $('aiEnabledToggle').checked = settings.aiEnabled === true
+  if ($('aiPersonalContextToggle')) {
+    $('aiPersonalContextToggle').checked = settings.sharePersonalContext !== false
+  }
 }
 
 // verseId: "versionId|bookIdx|chapterIdx|verseIdx"
@@ -188,6 +192,9 @@ const colorPicker      = $('colorPicker')
 const libraryList      = $('libraryList')
 const readerTab        = $('readerTab')
 const libraryTab       = $('libraryTab')
+const studyTab         = $('studyTab')
+const mapsTab          = $('mapsTab')
+const aiTab            = $('aiTab')
 
 let pickerTargetVid = null   // verse id currently targeted by color picker
 const selectedVerseIds = new Set()
@@ -892,12 +899,281 @@ function nextChapter () {
 // ═══════════════════════════════════════════════════════════════════════════
 // TAB SWITCHING
 // ═══════════════════════════════════════════════════════════════════════════
+const STUDY_CACHE = {}
+
+function loadStudyJson(filename) {
+  if (STUDY_CACHE[filename]) return STUDY_CACHE[filename]
+  if (!window.holyBible || typeof window.holyBible.readStudyJson !== 'function') return null
+  const result = window.holyBible.readStudyJson(filename)
+  if (!result || !result.ok) return null
+  STUDY_CACHE[filename] = result.data
+  return result.data
+}
+
+function getCurrentBibleReference() {
+  const bible = getBible(state.version)
+  if (!bible) return { book: state.bookIdx + 1, chapter: state.chapterIdx + 1, label: '' }
+  const book = bible[state.bookIdx]
+  return {
+    book: state.bookIdx + 1,
+    chapter: state.chapterIdx + 1,
+    label: book.title + ' ' + (state.chapterIdx + 1)
+  }
+}
+
+function renderStudyCard(title, text, source) {
+  const card = document.createElement('article')
+  card.className = 'study-card'
+  const titleEl = document.createElement('div')
+  titleEl.className = 'study-card-title'
+  titleEl.textContent = title
+  const textEl = document.createElement('div')
+  textEl.textContent = text
+  card.appendChild(titleEl)
+  card.appendChild(textEl)
+  if (source) {
+    const sourceEl = document.createElement('div')
+    sourceEl.className = 'study-source'
+    sourceEl.textContent = source
+    card.appendChild(sourceEl)
+  }
+  return card
+}
+
+function loadMapsCatalog() {
+  if (!window.holyBible || typeof window.holyBible.readStudyJson !== 'function') return null
+  const result = window.holyBible.readStudyJson('offline_maps_catalog.json')
+  return result && result.ok ? result.data : null
+}
+
+function refreshAiStatus() {
+  if (!window.holyBible) return
+  const status = window.holyBible.aiKeyStatus()
+  if (!status.available) {
+    $('aiStatusText').textContent = 'Secure key storage unavailable'
+  } else if (!status.configured) {
+    $('aiStatusText').textContent = 'Gemini key not configured'
+  } else {
+    $('aiStatusText').textContent = 'Gemini key configured and encrypted'
+  }
+}
+
+function renderAi() {
+  const ref = getCurrentBibleReference()
+  $('aiCurrentRef').textContent = ref.label || 'Current passage'
+  refreshAiStatus()
+  applyUserSettings()
+  if (!$('aiResponse').textContent) {
+    $('aiResponse').textContent = 'Gemini can be used only after a key is configured. It will retrieve verified local Scripture and supplied commentary for grounding.'
+  }
+}
+
+function buildAiContext() {
+  const bible = getBible(state.version)
+  const englishCommentary = loadStudyJson('english_commentary.json')
+  if (!window.HolyBibleAIContext) return ''
+  return window.HolyBibleAIContext.buildLocalContext({
+    bible,
+    bookIndex: state.bookIdx,
+    chapterIndex: state.chapterIdx,
+    versionId: state.version,
+    versionLabel: state.version.toUpperCase(),
+    englishCommentary,
+    sharePersonalContext: userData.settings.sharePersonalContext !== false,
+    personalContext: userData
+  })
+}
+
+function renderMaps(mode) {
+  document.querySelectorAll('.maps-mode').forEach(button => {
+    button.classList.toggle('active', button.dataset.mapsMode === mode)
+  })
+
+  const catalog = loadMapsCatalog()
+  const status = $('mapsStatus')
+  const results = $('mapsResults')
+  results.innerHTML = ''
+  results.style.display = ''
+
+  if (!catalog) {
+    status.textContent = 'Offline map catalog could not be loaded.'
+    return
+  }
+
+  if (mode === 'gallery') {
+    status.textContent = 'Supplied offline images — not verified as ancient maps'
+    catalog.imageGallery.forEach(image => {
+      const card = document.createElement('article')
+      card.className = 'offline-image-card'
+      const img = document.createElement('img')
+      img.src = image.file
+      img.alt = image.title
+      img.loading = 'lazy'
+      img.addEventListener('click', () => {
+        img.classList.toggle('expanded')
+      })
+      const caption = document.createElement('div')
+      caption.className = 'offline-image-caption'
+      caption.textContent = `${image.title} — ${image.verificationStatus}`
+      card.appendChild(img)
+      card.appendChild(caption)
+      results.appendChild(card)
+    })
+  }
+
+  if (mode === 'locations') {
+    status.textContent = 'Verified location database: none supplied'
+    results.style.display = 'block'
+    const card = document.createElement('div')
+    card.className = 'study-card'
+    card.textContent = 'No verified biblical location records or coordinates are available in the supplied resources. Coordinates will not be invented.'
+    results.appendChild(card)
+  }
+
+  if (mode === 'online') {
+    status.textContent = 'Google Maps is not enabled'
+    results.style.display = 'block'
+    const card = document.createElement('div')
+    card.className = 'study-card'
+    card.textContent = 'Online maps require a developer-configured, restricted API key and billing approval. This foundation remains fully offline until that approval is granted.'
+    results.appendChild(card)
+  }
+}
+
+function renderStudy(mode) {
+  document.querySelectorAll('.study-mode').forEach(button => {
+    button.classList.toggle('active', button.dataset.studyMode === mode)
+  })
+  const ref = getCurrentBibleReference()
+  $('studyCurrentRef').textContent = ref.label || 'Current passage'
+  const results = $('studyResults')
+  results.innerHTML = ''
+  $('studyLetterList').innerHTML = ''
+
+  if (mode === 'commentary') {
+    const commentary = loadStudyJson('english_commentary.json')
+    if (!commentary) {
+      results.textContent = 'English commentary data could not be loaded.'
+      return
+    }
+    const entries = []
+    for (let verse = 1; verse <= 176; verse++) {
+      const entry = commentary.entries[`${ref.book}:${ref.chapter}:${verse}`]
+      if (entry) entries.push(entry)
+    }
+    if (!entries.length) {
+      results.appendChild(renderStudyCard('English commentary', 'No indexed commentary entry for this chapter.', commentary.meta.shortTitle))
+      return
+    }
+    entries.slice(0, 40).forEach(entry => {
+      results.appendChild(renderStudyCard(`${ref.label}:${entry.verse}`, entry.text, commentary.meta.shortTitle))
+    })
+  }
+
+  if (mode === 'amharic-commentary') {
+    const commentary = loadStudyJson('amharic_commentary_index.json')
+    if (!commentary) {
+      results.textContent = 'Amharic commentary index could not be loaded.'
+      return
+    }
+    const entries = []
+    for (let verse = 1; verse <= 176; verse++) {
+      const entry = commentary.entries[`${ref.book}:${ref.chapter}:${verse}`]
+      if (entry) entries.push(entry)
+    }
+    if (!entries.length) {
+      results.appendChild(renderStudyCard('Amharic commentary', 'No indexed page for this chapter.', commentary.meta.shortTitle))
+      return
+    }
+    entries.slice(0, 40).forEach(entry => {
+      results.appendChild(renderStudyCard(`${ref.label}:${entry.verse}`, `Page ${entry.page}: ${entry.img}`, commentary.meta.shortTitle))
+    })
+  }
+
+  if (mode === 'education') {
+    const english = loadStudyJson('english_commentary.json')
+    const amharic = loadStudyJson('amharic_commentary_index.json')
+    if (!window.HolyBibleEducationalResources) {
+      results.textContent = 'Educational resource index could not be loaded.'
+      return
+    }
+    const education = window.HolyBibleEducationalResources.buildEducationalIndex(
+      ref.label.replace(/ \d+$/, ''),
+      ref.book,
+      ref.chapter,
+      english,
+      amharic
+    )
+
+    if (education.bookIntroduction) {
+      results.appendChild(renderStudyCard(
+        education.bookIntroduction.title,
+        `Supplied commentary starts on PDF page ${education.bookIntroduction.page}. No generated introduction is included.`,
+        education.bookIntroduction.source
+      ))
+    }
+
+    results.appendChild(renderStudyCard(
+      `Chapter ${ref.chapter} educational index`,
+      `English commentary entries: ${education.chapter.englishCount}; Amharic commentary page entries: ${education.chapter.amharicCount}.`,
+      'Developer-supplied commentary indexes'
+    ))
+
+    education.verseEntries.slice(0, 40).forEach(entry => {
+      results.appendChild(renderStudyCard(
+        `${ref.label}:${entry.verse}`,
+        entry.text,
+        entry.source
+      ))
+    })
+
+    if (!education.verseEntries.length && education.amharicPageEntries.length) {
+      education.amharicPageEntries.slice(0, 40).forEach(entry => {
+        results.appendChild(renderStudyCard(
+          `${ref.label}:${entry.verse}`,
+          `Page ${entry.page}: ${entry.image}`,
+          entry.source
+        ))
+      })
+    }
+  }
+
+  if (mode === 'dictionary') {
+    const dictionary = loadStudyJson('amharic_dictionary_index.json')
+    if (!dictionary) {
+      results.textContent = 'Amharic dictionary index could not be loaded.'
+      return
+    }
+    Object.entries(dictionary.letterSections).forEach(([letter, section]) => {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.textContent = letter
+      button.title = `Pages ${section.startPage}-${section.endPage}`
+      button.addEventListener('click', () => {
+        results.innerHTML = ''
+        results.appendChild(renderStudyCard(
+          `${letter} — Pages ${section.startPage}-${section.endPage}`,
+          section.note || 'Dictionary section',
+          `${dictionary.meta.titleEnglish} · ${dictionary.meta.publisher}`
+        ))
+      })
+      $('studyLetterList').appendChild(button)
+    })
+  }
+}
+
 function switchTab (tab) {
   state.activeTab = tab
   readerTab.classList.toggle('hidden', tab !== 'reader')
   readerTab.classList.toggle('active', tab === 'reader')
   libraryTab.classList.toggle('hidden', tab !== 'library')
+  studyTab.classList.toggle('hidden', tab !== 'study')
+  mapsTab.classList.toggle('hidden', tab !== 'maps')
+  aiTab.classList.toggle('hidden', tab !== 'ai')
   if (tab === 'library') renderLibrary()
+  if (tab === 'study') renderStudy('commentary')
+  if (tab === 'maps') renderMaps('gallery')
+  if (tab === 'ai') renderAi()
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -970,6 +1246,119 @@ searchInput.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch()
 // Library button
 $('libraryBtn').addEventListener('click', () => switchTab('library'))
 $('libraryBackBtn').addEventListener('click', () => switchTab('reader'))
+$('studyBtn').addEventListener('click', () => switchTab('study'))
+$('studyBackBtn').addEventListener('click', () => switchTab('reader'))
+$('mapsBtn').addEventListener('click', () => switchTab('maps'))
+$('mapsBackBtn').addEventListener('click', () => switchTab('reader'))
+$('aiBtn').addEventListener('click', () => switchTab('ai'))
+$('aiBackBtn').addEventListener('click', () => switchTab('reader'))
+
+document.querySelectorAll('.study-mode').forEach(button => {
+  button.addEventListener('click', () => renderStudy(button.dataset.studyMode))
+})
+
+document.querySelectorAll('.maps-mode').forEach(button => {
+  button.addEventListener('click', () => renderMaps(button.dataset.mapsMode))
+})
+
+$('aiEnabledToggle').addEventListener('change', () => {
+  userData.settings.aiEnabled = $('aiEnabledToggle').checked
+  saveUserData()
+})
+
+$('aiPersonalContextToggle').addEventListener('change', () => {
+  userData.settings.sharePersonalContext = $('aiPersonalContextToggle').checked
+  saveUserData()
+})
+
+$('aiSaveKeyBtn').addEventListener('click', () => {
+  if (!window.holyBible) return
+  const result = window.holyBible.setAiKey($('aiKeyInput').value)
+  if (result.ok) {
+    $('aiKeyInput').value = ''
+    showToast('✅ Gemini key stored with encrypted local storage.', 4000)
+  } else {
+    showToast('❌ ' + (result.error || 'Key could not be stored.'), 4000)
+  }
+  refreshAiStatus()
+})
+
+$('aiClearKeyBtn').addEventListener('click', () => {
+  if (!window.holyBible) return
+  const result = window.holyBible.clearAiKey()
+  if (result.ok) {
+    $('aiKeyInput').value = ''
+    showToast('✅ Gemini key removed.', 3000)
+  } else {
+    showToast('❌ ' + (result.error || 'Key could not be removed.'), 4000)
+  }
+  refreshAiStatus()
+})
+
+$('aiSendBtn').addEventListener('click', () => {
+  if (!userData.settings.aiEnabled) {
+    $('aiResponse').textContent = 'AI is disabled. Enable it in AI settings before sending a question.'
+    return
+  }
+  const question = $('aiQuestionInput').value.trim()
+  if (!question) {
+    $('aiResponse').textContent = 'Enter a Bible study question first.'
+    return
+  }
+  $('aiResponse').textContent = 'Sending the question to Gemini...'
+  window.holyBible.sendAiQuestion({
+    question,
+    context: buildAiContext()
+  })
+})
+
+if (window.holyBible && typeof window.holyBible.onAiResponse === 'function') {
+  window.holyBible.onAiResponse(response => {
+    $('aiResponse').textContent = response.ok
+      ? response.text
+      : 'Error: ' + (response.error || 'AI request failed.')
+  })
+}
+
+$('studySearchInput').addEventListener('input', () => {
+  const query = $('studySearchInput').value.trim().toLowerCase()
+  if (!query) {
+    const activeMode = document.querySelector('.study-mode.active')
+    renderStudy(activeMode ? activeMode.dataset.studyMode : 'commentary')
+    return
+  }
+
+  const modeButton = document.querySelector('.study-mode.active')
+  const mode = modeButton ? modeButton.dataset.studyMode : 'commentary'
+  const results = $('studyResults')
+  results.innerHTML = ''
+
+  if (mode === 'dictionary') {
+    const dictionary = loadStudyJson('amharic_dictionary_index.json')
+    if (!dictionary) return
+    const matches = dictionary.tocWords.filter(word => word.toLowerCase().includes(query)).slice(0, 40)
+    if (!matches.length) {
+      results.textContent = 'No dictionary entry term matched.'
+      return
+    }
+    matches.forEach(word => results.appendChild(renderStudyCard(word, 'Indexed dictionary term', dictionary.meta.titleEnglish)))
+  } else if (mode === 'commentary' || mode === 'education') {
+    const commentary = loadStudyJson('english_commentary.json')
+    if (!commentary) return
+    const matches = Object.values(commentary.entries)
+      .filter(entry => entry.text && entry.text.toLowerCase().includes(query))
+      .slice(0, 40)
+    if (!matches.length) {
+      results.textContent = 'No commentary entry matched.'
+      return
+    }
+    matches.forEach(entry => results.appendChild(renderStudyCard(
+      `${entry.bookName} ${entry.chapter}:${entry.verse}`,
+      entry.text,
+      commentary.meta.shortTitle
+    )))
+  }
+})
 
 // Settings
 $('settingsBtn').addEventListener('click', () => settingsPanel.classList.toggle('hidden'))

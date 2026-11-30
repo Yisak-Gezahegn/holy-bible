@@ -1,5 +1,6 @@
 const { app, BrowserWindow, Menu, ipcMain } = require('electron')
 const { clipboard } = require('electron')
+const { safeStorage } = require('electron')
 const path = require('path')
 const fs   = require('fs')
 const crypto = require('crypto')
@@ -13,6 +14,13 @@ const ALLOWED_BIBLE_FILES = new Set([
   'en_kjv.json',
   'en_niv.json',
   'oromo_bible.json'
+])
+const STUDY_DATA_DIR = path.join(DATA_DIR, 'study')
+const ALLOWED_STUDY_FILES = new Set([
+  'amharic_dictionary_index.json',
+  'amharic_commentary_index.json',
+  'english_commentary.json',
+  'offline_maps_catalog.json'
 ])
 
 function resolveIcon () {
@@ -61,6 +69,23 @@ ipcMain.on('bible:read-json', (event, filename) => {
   }
 })
 
+ipcMain.on('study:read-json', (event, filename) => {
+  if (typeof filename !== 'string' || !ALLOWED_STUDY_FILES.has(filename)) {
+    event.returnValue = { ok: false, error: 'Invalid study resource.' }
+    return
+  }
+  try {
+    const filePath = filename === 'offline_maps_catalog.json'
+      ? path.join(DATA_DIR, filename)
+      : path.join(STUDY_DATA_DIR, filename)
+    let text = fs.readFileSync(filePath, 'utf-8')
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1)
+    event.returnValue = { ok: true, data: JSON.parse(text) }
+  } catch (_) {
+    event.returnValue = { ok: false, error: 'Study resource could not be loaded.' }
+  }
+})
+
 ipcMain.on('clipboard:write-text', (event, text) => {
   if (typeof text !== 'string' || text.length > 100000) {
     event.returnValue = { ok: false, error: 'Invalid clipboard text.' }
@@ -77,6 +102,136 @@ ipcMain.on('clipboard:write-text', (event, text) => {
 function checksumForData(data) {
   return crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex')
 }
+
+function aiKeyPath() {
+  return path.join(app.getPath('userData'), 'gemini-key.enc')
+}
+
+function aiKeyStatus() {
+  const available = safeStorage.isEncryptionAvailable()
+  const configured = fs.existsSync(aiKeyPath())
+  return { available, configured }
+}
+
+function readAiKey() {
+  if (!safeStorage.isEncryptionAvailable()) return null
+  const keyPath = aiKeyPath()
+  if (!fs.existsSync(keyPath)) return null
+  try {
+    return safeStorage.decryptString(fs.readFileSync(keyPath))
+  } catch (_) {
+    return null
+  }
+}
+
+ipcMain.on('ai:key-status', event => {
+  event.returnValue = aiKeyStatus()
+})
+
+ipcMain.on('ai:key-set', (event, apiKey) => {
+  if (typeof apiKey !== 'string' || !apiKey.trim()) {
+    event.returnValue = { ok: false, error: 'Enter a Gemini API key.' }
+    return
+  }
+  if (!safeStorage.isEncryptionAvailable()) {
+    event.returnValue = { ok: false, error: 'Secure storage is unavailable on this system.' }
+    return
+  }
+  try {
+    fs.writeFileSync(aiKeyPath(), safeStorage.encryptString(apiKey.trim()), { mode: 0o600 })
+    event.returnValue = { ok: true }
+  } catch (_) {
+    event.returnValue = { ok: false, error: 'The API key could not be stored securely.' }
+  }
+})
+
+ipcMain.on('ai:key-clear', event => {
+  try {
+    fs.rmSync(aiKeyPath(), { force: true })
+    event.returnValue = { ok: true }
+  } catch (_) {
+    event.returnValue = { ok: false, error: 'The API key could not be removed.' }
+  }
+})
+
+ipcMain.on('ai:send', async (event, request) => {
+  if (!request || typeof request.question !== 'string') {
+    event.sender.send('ai:response', { ok: false, error: 'Enter a Bible study question.' })
+    return
+  }
+  const question = request.question.trim()
+  if (!question || question.length > 10000) {
+    event.sender.send('ai:response', { ok: false, error: 'The question is empty or too long.' })
+    return
+  }
+  const apiKey = readAiKey()
+  if (!apiKey) {
+    event.sender.send('ai:response', { ok: false, error: 'Configure a Gemini API key in AI settings.' })
+    return
+  }
+
+  const groundingContext = typeof request.context === 'string'
+    ? request.context.slice(0, 50000)
+    : ''
+  const prompt = [
+    'You are a Scripture-centered Protestant/Evangelical Bible study assistant.',
+    'Use only the supplied local context for biblical quotations and references.',
+    'Clearly distinguish direct Scripture, historical evidence, and theological interpretation.',
+    'If the context is insufficient, say so. Never invent Bible verses or citations.',
+    '',
+    'LOCAL CONTEXT:',
+    groundingContext || '(No local context supplied)',
+    '',
+    'QUESTION:',
+    question
+  ].join('\n')
+
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 30000)
+  try {
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+      method: 'POST',
+      headers: {
+        'x-goog-api-key': apiKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'gemini-4-hydrogen',
+        input: prompt
+      }),
+      signal: controller.signal
+    })
+    const body = await response.text()
+    let data = {}
+    try { data = body ? JSON.parse(body) : {} } catch (_) { data = {} }
+
+    if (!response.ok) {
+      if (response.status === 429) {
+        event.sender.send('ai:response', { ok: false, error: 'Gemini rate limit reached. Try again later.' })
+        return
+      }
+      event.sender.send('ai:response', { ok: false, error: `Gemini request failed (${response.status}).` })
+      return
+    }
+
+    const text = data.output_text
+      || (Array.isArray(data.outputs) ? data.outputs.map(output => output.text || '').filter(Boolean).join('\n') : '')
+      || (typeof data.output === 'string' ? data.output : '')
+    if (!text) {
+      event.sender.send('ai:response', { ok: false, error: 'Gemini returned no usable text.' })
+      return
+    }
+    event.sender.send('ai:response', { ok: true, text })
+  } catch (error) {
+    if (error && error.name === 'AbortError') {
+      event.sender.send('ai:response', { ok: false, error: 'Gemini did not respond before the timeout.' })
+    } else {
+      event.sender.send('ai:response', { ok: false, error: 'Gemini could not be reached. Check your internet connection.' })
+    }
+  } finally {
+    clearTimeout(timeout)
+  }
+})
 
 ipcMain.on('backup:create', (event, envelope) => {
   const validationError = backup.validateEnvelope(envelope, false)

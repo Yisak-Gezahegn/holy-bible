@@ -7,6 +7,12 @@ contextBridge.exposeInMainWorld('holyBible', {
     }
     return ipcRenderer.sendSync('bible:read-json', filename)
   },
+  readStudyJson(filename) {
+    if (typeof filename !== 'string') {
+      return { ok: false, error: 'Invalid study resource filename.' }
+    }
+    return ipcRenderer.sendSync('study:read-json', filename)
+  },
   createBackup(envelope) {
     if (!envelope || typeof envelope !== 'object') {
       return { ok: false, error: 'Invalid backup content.' }
@@ -21,5 +27,22 @@ contextBridge.exposeInMainWorld('holyBible', {
       return { ok: false, error: 'Invalid clipboard text.' }
     }
     return ipcRenderer.sendSync('clipboard:write-text', text)
+  },
+  aiKeyStatus() {
+    return ipcRenderer.sendSync('ai:key-status')
+  },
+  setAiKey(apiKey) {
+    if (typeof apiKey !== 'string') return { ok: false, error: 'Invalid API key.' }
+    return ipcRenderer.sendSync('ai:key-set', apiKey)
+  },
+  clearAiKey() {
+    return ipcRenderer.sendSync('ai:key-clear')
+  },
+  sendAiQuestion(request) {
+    ipcRenderer.send('ai:send', request)
+  },
+  onAiResponse(callback) {
+    if (typeof callback !== 'function') return
+    ipcRenderer.on('ai:response', (_event, response) => callback(response))
   }
 })

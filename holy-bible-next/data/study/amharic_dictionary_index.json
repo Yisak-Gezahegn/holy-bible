@@ -1,0 +1,2016 @@
+{
+  "meta": {
+    "title": "የመጽሐፍ ቅዱስ መዝገበ ቃላት",
+    "titleEnglish": "Amharic Bible Dictionary",
+    "publisher": "የኢትዮጵያ መጽሐፍ ቅዱስ ማኅበር (Ethiopian Bible Society)",
+    "printingHistory": "1st: 1972 E.C. | 2nd: 1980 | 3rd: 1984 | 4th: 1987 | 5th: 1989 | 6th: 2000 (10M copies)",
+    "language": "am",
+    "totalPages": 287,
+    "imgDir": "pages/",
+    "imgFormat": "jpg",
+    "imgDPI": 200,
+    "pageTypes": {
+      "cover": "pages 1-2",
+      "info": "page 3 (printing history)",
+      "preface": "pages 4-6 (መግቢያ)",
+      "toc": "pages 7-11 (table of contents)",
+      "content": "pages 12-271 (dictionary entries)",
+      "image": "full-page illustrations/maps within content section",
+      "map": "pages 272-287 (standalone maps ካርታ 1-8ሀ)"
+    },
+    "keyFormat": "page number (1-indexed)",
+    "howToUse": "1. Find the target letter in letterSections to get its startPage. 2. Display page images from startPage forward until you reach the entry. 3. For word lookup, use tocWords list to identify approximate page range."
+  },
+  "letterSections": {
+    "ሀ/ሁ": {
+      "startPage": 12,
+      "endPage": 16,
+      "startImg": "pages/page_012.jpg",
+      "endImg": "pages/page_016.jpg",
+      "note": "ሁብት is first entry"
+    },
+    "ለ": {
+      "startPage": 17,
+      "endPage": 20,
+      "startImg": "pages/page_017.jpg",
+      "endImg": "pages/page_020.jpg",
+      "note": "ሎ, ሌ, ሎቀ entries"
+    },
+    "ሐ": {
+      "startPage": 21,
+      "endPage": 26,
+      "startImg": "pages/page_021.jpg",
+      "endImg": "pages/page_026.jpg",
+      "note": "ሐና, ሐሜት, ሐሞት entries"
+    },
+    "መ": {
+      "startPage": 27,
+      "endPage": 64,
+      "startImg": "pages/page_027.jpg",
+      "endImg": "pages/page_064.jpg",
+      "note": "Long section: መልክት through ምሳሌ"
+    },
+    "ሠ": {
+      "startPage": 65,
+      "endPage": 65,
+      "startImg": "pages/page_065.jpg",
+      "endImg": "pages/page_065.jpg",
+      "note": "ሥልጣን, ሥቃይ - short section"
+    },
+    "ረ": {
+      "startPage": 66,
+      "endPage": 68,
+      "startImg": "pages/page_066.jpg",
+      "endImg": "pages/page_068.jpg",
+      "note": "ራሔሌ and related"
+    },
+    "ሮ": {
+      "startPage": 69,
+      "endPage": 70,
+      "startImg": "pages/page_069.jpg",
+      "endImg": "pages/page_070.jpg",
+      "note": "ሮዝመት, ሮም entries"
+    },
+    "ሰ": {
+      "startPage": 71,
+      "endPage": 84,
+      "startImg": "pages/page_071.jpg",
+      "endImg": "pages/page_084.jpg",
+      "note": "ሰለሞ through ስቅለት"
+    },
+    "ሸ": {
+      "startPage": 85,
+      "endPage": 89,
+      "startImg": "pages/page_085.jpg",
+      "endImg": "pages/page_089.jpg",
+      "note": "ሽማ, ሽማኤሌ entries"
+    },
+    "ቀ": {
+      "startPage": 90,
+      "endPage": 105,
+      "startImg": "pages/page_090.jpg",
+      "endImg": "pages/page_105.jpg",
+      "note": "ቀ section including ቅዱሳት list pp.95-100"
+    },
+    "በ": {
+      "startPage": 106,
+      "endPage": 118,
+      "startImg": "pages/page_106.jpg",
+      "endImg": "pages/page_118.jpg",
+      "note": "በኤሌ, ቤት, ቤት መቅደስ entries"
+    },
+    "ተ": {
+      "startPage": 119,
+      "endPage": 133,
+      "startImg": "pages/page_119.jpg",
+      "endImg": "pages/page_133.jpg",
+      "note": "ተምስጦ through ትያጥሮን"
+    },
+    "ነ": {
+      "startPage": 135,
+      "endPage": 143,
+      "startImg": "pages/page_135.jpg",
+      "endImg": "pages/page_143.jpg",
+      "note": "ነዌ, ነፍስ entries"
+    },
+    "ሶ": {
+      "startPage": 138,
+      "endPage": 143,
+      "startImg": "pages/page_138.jpg",
+      "endImg": "pages/page_143.jpg",
+      "note": "ሶስ entries (overlaps ነ range)"
+    },
+    "አ": {
+      "startPage": 144,
+      "endPage": 158,
+      "startImg": "pages/page_144.jpg",
+      "endImg": "pages/page_158.jpg",
+      "note": "አሌፊት through አብርሃም + map pages"
+    },
+    "እ/ኤ": {
+      "startPage": 156,
+      "endPage": 184,
+      "startImg": "pages/page_156.jpg",
+      "endImg": "pages/page_184.jpg",
+      "note": "እንተጽጦሪስ, ኤያኔስ, እግር + many map pages"
+    },
+    "ከ": {
+      "startPage": 190,
+      "endPage": 201,
+      "startImg": "pages/page_190.jpg",
+      "endImg": "pages/page_201.jpg",
+      "note": "ካቡሃ, ካሬሱ entries + map pages"
+    },
+    "ወ": {
+      "startPage": 200,
+      "endPage": 212,
+      "startImg": "pages/page_200.jpg",
+      "endImg": "pages/page_212.jpg",
+      "note": "Approximate start, overlaps with maps"
+    },
+    "ዐ": {
+      "startPage": 205,
+      "endPage": 212,
+      "startImg": "pages/page_205.jpg",
+      "endImg": "pages/page_212.jpg",
+      "note": "ዉሃ ኤሮማኙ entries"
+    },
+    "ዘ": {
+      "startPage": 213,
+      "endPage": 217,
+      "startImg": "pages/page_213.jpg",
+      "endImg": "pages/page_217.jpg",
+      "note": "ዘዳምዖ entries"
+    },
+    "የ": {
+      "startPage": 218,
+      "endPage": 227,
+      "startImg": "pages/page_218.jpg",
+      "endImg": "pages/page_227.jpg",
+      "note": "የ, የዮሌቀበ entries + map pages"
+    },
+    "ፈ": {
+      "startPage": 224,
+      "endPage": 230,
+      "startImg": "pages/page_224.jpg",
+      "endImg": "pages/page_230.jpg",
+      "note": "ፈ ፣ ዳን entries"
+    },
+    "ጽ": {
+      "startPage": 238,
+      "endPage": 242,
+      "startImg": "pages/page_238.jpg",
+      "endImg": "pages/page_242.jpg",
+      "note": "ጽቅ, ጽን entries"
+    },
+    "ጋ/ጎ": {
+      "startPage": 243,
+      "endPage": 248,
+      "startImg": "pages/page_243.jpg",
+      "endImg": "pages/page_248.jpg",
+      "note": "ጎሽ, ጋሃ entries"
+    },
+    "ፐ": {
+      "startPage": 258,
+      "endPage": 261,
+      "startImg": "pages/page_258.jpg",
+      "endImg": "pages/page_261.jpg",
+      "note": "ፑ, ፐ entries"
+    },
+    "ጦ": {
+      "startPage": 261,
+      "endPage": 271,
+      "startImg": "pages/page_261.jpg",
+      "endImg": "pages/page_271.jpg",
+      "note": "ጦርኔሕ, ቆጦዑስ entries"
+    }
+  },
+  "pages": [
+    {
+      "page": 1,
+      "img": "pages/page_001.jpg",
+      "type": "cover"
+    },
+    {
+      "page": 2,
+      "img": "pages/page_002.jpg",
+      "type": "cover"
+    },
+    {
+      "page": 3,
+      "img": "pages/page_003.jpg",
+      "type": "info"
+    },
+    {
+      "page": 4,
+      "img": "pages/page_004.jpg",
+      "type": "preface"
+    },
+    {
+      "page": 5,
+      "img": "pages/page_005.jpg",
+      "type": "preface"
+    },
+    {
+      "page": 6,
+      "img": "pages/page_006.jpg",
+      "type": "preface"
+    },
+    {
+      "page": 7,
+      "img": "pages/page_007.jpg",
+      "type": "toc"
+    },
+    {
+      "page": 8,
+      "img": "pages/page_008.jpg",
+      "type": "toc"
+    },
+    {
+      "page": 9,
+      "img": "pages/page_009.jpg",
+      "type": "toc"
+    },
+    {
+      "page": 10,
+      "img": "pages/page_010.jpg",
+      "type": "toc"
+    },
+    {
+      "page": 11,
+      "img": "pages/page_011.jpg",
+      "type": "toc"
+    },
+    {
+      "page": 12,
+      "img": "pages/page_012.jpg",
+      "type": "content",
+      "letter": "ሀ/ሁ"
+    },
+    {
+      "page": 13,
+      "img": "pages/page_013.jpg",
+      "type": "content",
+      "letter": "ሀ/ሁ"
+    },
+    {
+      "page": 14,
+      "img": "pages/page_014.jpg",
+      "type": "content",
+      "letter": "ሀ/ሁ"
+    },
+    {
+      "page": 15,
+      "img": "pages/page_015.jpg",
+      "type": "content",
+      "letter": "ሀ/ሁ"
+    },
+    {
+      "page": 16,
+      "img": "pages/page_016.jpg",
+      "type": "content",
+      "letter": "ሀ/ሁ"
+    },
+    {
+      "page": 17,
+      "img": "pages/page_017.jpg",
+      "type": "content",
+      "letter": "ለ"
+    },
+    {
+      "page": 18,
+      "img": "pages/page_018.jpg",
+      "type": "content",
+      "letter": "ለ"
+    },
+    {
+      "page": 19,
+      "img": "pages/page_019.jpg",
+      "type": "content",
+      "letter": "ለ"
+    },
+    {
+      "page": 20,
+      "img": "pages/page_020.jpg",
+      "type": "content",
+      "letter": "ለ"
+    },
+    {
+      "page": 21,
+      "img": "pages/page_021.jpg",
+      "type": "content",
+      "letter": "ሐ"
+    },
+    {
+      "page": 22,
+      "img": "pages/page_022.jpg",
+      "type": "content",
+      "letter": "ሐ"
+    },
+    {
+      "page": 23,
+      "img": "pages/page_023.jpg",
+      "type": "content",
+      "letter": "ሐ"
+    },
+    {
+      "page": 24,
+      "img": "pages/page_024.jpg",
+      "type": "content",
+      "letter": "ሐ"
+    },
+    {
+      "page": 25,
+      "img": "pages/page_025.jpg",
+      "type": "content",
+      "letter": "ሐ"
+    },
+    {
+      "page": 26,
+      "img": "pages/page_026.jpg",
+      "type": "content",
+      "letter": "ሐ"
+    },
+    {
+      "page": 27,
+      "img": "pages/page_027.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 28,
+      "img": "pages/page_028.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 29,
+      "img": "pages/page_029.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 30,
+      "img": "pages/page_030.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 31,
+      "img": "pages/page_031.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 32,
+      "img": "pages/page_032.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 33,
+      "img": "pages/page_033.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 34,
+      "img": "pages/page_034.jpg",
+      "type": "image",
+      "letter": "መ"
+    },
+    {
+      "page": 35,
+      "img": "pages/page_035.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 36,
+      "img": "pages/page_036.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 37,
+      "img": "pages/page_037.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 38,
+      "img": "pages/page_038.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 39,
+      "img": "pages/page_039.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 40,
+      "img": "pages/page_040.jpg",
+      "type": "image",
+      "letter": "መ"
+    },
+    {
+      "page": 41,
+      "img": "pages/page_041.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 42,
+      "img": "pages/page_042.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 43,
+      "img": "pages/page_043.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 44,
+      "img": "pages/page_044.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 45,
+      "img": "pages/page_045.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 46,
+      "img": "pages/page_046.jpg",
+      "type": "image",
+      "letter": "መ"
+    },
+    {
+      "page": 47,
+      "img": "pages/page_047.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 48,
+      "img": "pages/page_048.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 49,
+      "img": "pages/page_049.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 50,
+      "img": "pages/page_050.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 51,
+      "img": "pages/page_051.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 52,
+      "img": "pages/page_052.jpg",
+      "type": "image",
+      "letter": "መ"
+    },
+    {
+      "page": 53,
+      "img": "pages/page_053.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 54,
+      "img": "pages/page_054.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 55,
+      "img": "pages/page_055.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 56,
+      "img": "pages/page_056.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 57,
+      "img": "pages/page_057.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 58,
+      "img": "pages/page_058.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 59,
+      "img": "pages/page_059.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 60,
+      "img": "pages/page_060.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 61,
+      "img": "pages/page_061.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 62,
+      "img": "pages/page_062.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 63,
+      "img": "pages/page_063.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 64,
+      "img": "pages/page_064.jpg",
+      "type": "content",
+      "letter": "መ"
+    },
+    {
+      "page": 65,
+      "img": "pages/page_065.jpg",
+      "type": "content",
+      "letter": "ሠ"
+    },
+    {
+      "page": 66,
+      "img": "pages/page_066.jpg",
+      "type": "content",
+      "letter": "ረ"
+    },
+    {
+      "page": 67,
+      "img": "pages/page_067.jpg",
+      "type": "content",
+      "letter": "ረ"
+    },
+    {
+      "page": 68,
+      "img": "pages/page_068.jpg",
+      "type": "content",
+      "letter": "ረ"
+    },
+    {
+      "page": 69,
+      "img": "pages/page_069.jpg",
+      "type": "content",
+      "letter": "ሮ"
+    },
+    {
+      "page": 70,
+      "img": "pages/page_070.jpg",
+      "type": "content",
+      "letter": "ሮ"
+    },
+    {
+      "page": 71,
+      "img": "pages/page_071.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 72,
+      "img": "pages/page_072.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 73,
+      "img": "pages/page_073.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 74,
+      "img": "pages/page_074.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 75,
+      "img": "pages/page_075.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 76,
+      "img": "pages/page_076.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 77,
+      "img": "pages/page_077.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 78,
+      "img": "pages/page_078.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 79,
+      "img": "pages/page_079.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 80,
+      "img": "pages/page_080.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 81,
+      "img": "pages/page_081.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 82,
+      "img": "pages/page_082.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 83,
+      "img": "pages/page_083.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 84,
+      "img": "pages/page_084.jpg",
+      "type": "content",
+      "letter": "ሰ"
+    },
+    {
+      "page": 85,
+      "img": "pages/page_085.jpg",
+      "type": "content",
+      "letter": "ሸ"
+    },
+    {
+      "page": 86,
+      "img": "pages/page_086.jpg",
+      "type": "content",
+      "letter": "ሸ"
+    },
+    {
+      "page": 87,
+      "img": "pages/page_087.jpg",
+      "type": "content",
+      "letter": "ሸ"
+    },
+    {
+      "page": 88,
+      "img": "pages/page_088.jpg",
+      "type": "content",
+      "letter": "ሸ"
+    },
+    {
+      "page": 89,
+      "img": "pages/page_089.jpg",
+      "type": "content",
+      "letter": "ሸ"
+    },
+    {
+      "page": 90,
+      "img": "pages/page_090.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 91,
+      "img": "pages/page_091.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 92,
+      "img": "pages/page_092.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 93,
+      "img": "pages/page_093.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 94,
+      "img": "pages/page_094.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 95,
+      "img": "pages/page_095.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 96,
+      "img": "pages/page_096.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 97,
+      "img": "pages/page_097.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 98,
+      "img": "pages/page_098.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 99,
+      "img": "pages/page_099.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 100,
+      "img": "pages/page_100.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 101,
+      "img": "pages/page_101.jpg",
+      "type": "image",
+      "letter": "ቀ"
+    },
+    {
+      "page": 102,
+      "img": "pages/page_102.jpg",
+      "type": "image",
+      "letter": "ቀ"
+    },
+    {
+      "page": 103,
+      "img": "pages/page_103.jpg",
+      "type": "image",
+      "letter": "ቀ"
+    },
+    {
+      "page": 104,
+      "img": "pages/page_104.jpg",
+      "type": "image",
+      "letter": "ቀ"
+    },
+    {
+      "page": 105,
+      "img": "pages/page_105.jpg",
+      "type": "content",
+      "letter": "ቀ"
+    },
+    {
+      "page": 106,
+      "img": "pages/page_106.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 107,
+      "img": "pages/page_107.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 108,
+      "img": "pages/page_108.jpg",
+      "type": "image",
+      "letter": "በ"
+    },
+    {
+      "page": 109,
+      "img": "pages/page_109.jpg",
+      "type": "image",
+      "letter": "በ"
+    },
+    {
+      "page": 110,
+      "img": "pages/page_110.jpg",
+      "type": "image",
+      "letter": "በ"
+    },
+    {
+      "page": 111,
+      "img": "pages/page_111.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 112,
+      "img": "pages/page_112.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 113,
+      "img": "pages/page_113.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 114,
+      "img": "pages/page_114.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 115,
+      "img": "pages/page_115.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 116,
+      "img": "pages/page_116.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 117,
+      "img": "pages/page_117.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 118,
+      "img": "pages/page_118.jpg",
+      "type": "content",
+      "letter": "በ"
+    },
+    {
+      "page": 119,
+      "img": "pages/page_119.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 120,
+      "img": "pages/page_120.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 121,
+      "img": "pages/page_121.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 122,
+      "img": "pages/page_122.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 123,
+      "img": "pages/page_123.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 124,
+      "img": "pages/page_124.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 125,
+      "img": "pages/page_125.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 126,
+      "img": "pages/page_126.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 127,
+      "img": "pages/page_127.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 128,
+      "img": "pages/page_128.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 129,
+      "img": "pages/page_129.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 130,
+      "img": "pages/page_130.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 131,
+      "img": "pages/page_131.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 132,
+      "img": "pages/page_132.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 133,
+      "img": "pages/page_133.jpg",
+      "type": "content",
+      "letter": "ተ"
+    },
+    {
+      "page": 134,
+      "img": "pages/page_134.jpg",
+      "type": "image",
+      "letter": "ተ"
+    },
+    {
+      "page": 135,
+      "img": "pages/page_135.jpg",
+      "type": "content",
+      "letter": "ነ"
+    },
+    {
+      "page": 136,
+      "img": "pages/page_136.jpg",
+      "type": "content",
+      "letter": "ነ"
+    },
+    {
+      "page": 137,
+      "img": "pages/page_137.jpg",
+      "type": "content",
+      "letter": "ነ"
+    },
+    {
+      "page": 138,
+      "img": "pages/page_138.jpg",
+      "type": "content",
+      "letter": "ሶ"
+    },
+    {
+      "page": 139,
+      "img": "pages/page_139.jpg",
+      "type": "content",
+      "letter": "ሶ"
+    },
+    {
+      "page": 140,
+      "img": "pages/page_140.jpg",
+      "type": "content",
+      "letter": "ሶ"
+    },
+    {
+      "page": 141,
+      "img": "pages/page_141.jpg",
+      "type": "content",
+      "letter": "ሶ"
+    },
+    {
+      "page": 142,
+      "img": "pages/page_142.jpg",
+      "type": "content",
+      "letter": "ሶ"
+    },
+    {
+      "page": 143,
+      "img": "pages/page_143.jpg",
+      "type": "image",
+      "letter": "ሶ"
+    },
+    {
+      "page": 144,
+      "img": "pages/page_144.jpg",
+      "type": "image",
+      "letter": "አ"
+    },
+    {
+      "page": 145,
+      "img": "pages/page_145.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 146,
+      "img": "pages/page_146.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 147,
+      "img": "pages/page_147.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 148,
+      "img": "pages/page_148.jpg",
+      "type": "image",
+      "letter": "አ"
+    },
+    {
+      "page": 149,
+      "img": "pages/page_149.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 150,
+      "img": "pages/page_150.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 151,
+      "img": "pages/page_151.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 152,
+      "img": "pages/page_152.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 153,
+      "img": "pages/page_153.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 154,
+      "img": "pages/page_154.jpg",
+      "type": "content",
+      "letter": "አ"
+    },
+    {
+      "page": 155,
+      "img": "pages/page_155.jpg",
+      "type": "image",
+      "letter": "አ"
+    },
+    {
+      "page": 156,
+      "img": "pages/page_156.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 157,
+      "img": "pages/page_157.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 158,
+      "img": "pages/page_158.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 159,
+      "img": "pages/page_159.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 160,
+      "img": "pages/page_160.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 161,
+      "img": "pages/page_161.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 162,
+      "img": "pages/page_162.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 163,
+      "img": "pages/page_163.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 164,
+      "img": "pages/page_164.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 165,
+      "img": "pages/page_165.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 166,
+      "img": "pages/page_166.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 167,
+      "img": "pages/page_167.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 168,
+      "img": "pages/page_168.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 169,
+      "img": "pages/page_169.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 170,
+      "img": "pages/page_170.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 171,
+      "img": "pages/page_171.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 172,
+      "img": "pages/page_172.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 173,
+      "img": "pages/page_173.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 174,
+      "img": "pages/page_174.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 175,
+      "img": "pages/page_175.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 176,
+      "img": "pages/page_176.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 177,
+      "img": "pages/page_177.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 178,
+      "img": "pages/page_178.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 179,
+      "img": "pages/page_179.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 180,
+      "img": "pages/page_180.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 181,
+      "img": "pages/page_181.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 182,
+      "img": "pages/page_182.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 183,
+      "img": "pages/page_183.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 184,
+      "img": "pages/page_184.jpg",
+      "type": "content",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 185,
+      "img": "pages/page_185.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 186,
+      "img": "pages/page_186.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 187,
+      "img": "pages/page_187.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 188,
+      "img": "pages/page_188.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 189,
+      "img": "pages/page_189.jpg",
+      "type": "image",
+      "letter": "እ/ኤ"
+    },
+    {
+      "page": 190,
+      "img": "pages/page_190.jpg",
+      "type": "content",
+      "letter": "ከ"
+    },
+    {
+      "page": 191,
+      "img": "pages/page_191.jpg",
+      "type": "content",
+      "letter": "ከ"
+    },
+    {
+      "page": 192,
+      "img": "pages/page_192.jpg",
+      "type": "content",
+      "letter": "ከ"
+    },
+    {
+      "page": 193,
+      "img": "pages/page_193.jpg",
+      "type": "content",
+      "letter": "ከ"
+    },
+    {
+      "page": 194,
+      "img": "pages/page_194.jpg",
+      "type": "content",
+      "letter": "ከ"
+    },
+    {
+      "page": 195,
+      "img": "pages/page_195.jpg",
+      "type": "content",
+      "letter": "ከ"
+    },
+    {
+      "page": 196,
+      "img": "pages/page_196.jpg",
+      "type": "image",
+      "letter": "ከ"
+    },
+    {
+      "page": 197,
+      "img": "pages/page_197.jpg",
+      "type": "image",
+      "letter": "ከ"
+    },
+    {
+      "page": 198,
+      "img": "pages/page_198.jpg",
+      "type": "image",
+      "letter": "ከ"
+    },
+    {
+      "page": 199,
+      "img": "pages/page_199.jpg",
+      "type": "image",
+      "letter": "ከ"
+    },
+    {
+      "page": 200,
+      "img": "pages/page_200.jpg",
+      "type": "content",
+      "letter": "ወ"
+    },
+    {
+      "page": 201,
+      "img": "pages/page_201.jpg",
+      "type": "content",
+      "letter": "ወ"
+    },
+    {
+      "page": 202,
+      "img": "pages/page_202.jpg",
+      "type": "image",
+      "letter": "ወ"
+    },
+    {
+      "page": 203,
+      "img": "pages/page_203.jpg",
+      "type": "image",
+      "letter": "ወ"
+    },
+    {
+      "page": 204,
+      "img": "pages/page_204.jpg",
+      "type": "image",
+      "letter": "ወ"
+    },
+    {
+      "page": 205,
+      "img": "pages/page_205.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 206,
+      "img": "pages/page_206.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 207,
+      "img": "pages/page_207.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 208,
+      "img": "pages/page_208.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 209,
+      "img": "pages/page_209.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 210,
+      "img": "pages/page_210.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 211,
+      "img": "pages/page_211.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 212,
+      "img": "pages/page_212.jpg",
+      "type": "content",
+      "letter": "ዐ"
+    },
+    {
+      "page": 213,
+      "img": "pages/page_213.jpg",
+      "type": "content",
+      "letter": "ዘ"
+    },
+    {
+      "page": 214,
+      "img": "pages/page_214.jpg",
+      "type": "content",
+      "letter": "ዘ"
+    },
+    {
+      "page": 215,
+      "img": "pages/page_215.jpg",
+      "type": "image",
+      "letter": "ዘ"
+    },
+    {
+      "page": 216,
+      "img": "pages/page_216.jpg",
+      "type": "image",
+      "letter": "ዘ"
+    },
+    {
+      "page": 217,
+      "img": "pages/page_217.jpg",
+      "type": "content",
+      "letter": "ዘ"
+    },
+    {
+      "page": 218,
+      "img": "pages/page_218.jpg",
+      "type": "content",
+      "letter": "የ"
+    },
+    {
+      "page": 219,
+      "img": "pages/page_219.jpg",
+      "type": "content",
+      "letter": "የ"
+    },
+    {
+      "page": 220,
+      "img": "pages/page_220.jpg",
+      "type": "image",
+      "letter": "የ"
+    },
+    {
+      "page": 221,
+      "img": "pages/page_221.jpg",
+      "type": "image",
+      "letter": "የ"
+    },
+    {
+      "page": 222,
+      "img": "pages/page_222.jpg",
+      "type": "image",
+      "letter": "የ"
+    },
+    {
+      "page": 223,
+      "img": "pages/page_223.jpg",
+      "type": "image",
+      "letter": "የ"
+    },
+    {
+      "page": 224,
+      "img": "pages/page_224.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 225,
+      "img": "pages/page_225.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 226,
+      "img": "pages/page_226.jpg",
+      "type": "image",
+      "letter": "ፈ"
+    },
+    {
+      "page": 227,
+      "img": "pages/page_227.jpg",
+      "type": "image",
+      "letter": "ፈ"
+    },
+    {
+      "page": 228,
+      "img": "pages/page_228.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 229,
+      "img": "pages/page_229.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 230,
+      "img": "pages/page_230.jpg",
+      "type": "image",
+      "letter": "ፈ"
+    },
+    {
+      "page": 231,
+      "img": "pages/page_231.jpg",
+      "type": "image",
+      "letter": "ፈ"
+    },
+    {
+      "page": 232,
+      "img": "pages/page_232.jpg",
+      "type": "image",
+      "letter": "ፈ"
+    },
+    {
+      "page": 233,
+      "img": "pages/page_233.jpg",
+      "type": "image",
+      "letter": "ፈ"
+    },
+    {
+      "page": 234,
+      "img": "pages/page_234.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 235,
+      "img": "pages/page_235.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 236,
+      "img": "pages/page_236.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 237,
+      "img": "pages/page_237.jpg",
+      "type": "content",
+      "letter": "ፈ"
+    },
+    {
+      "page": 238,
+      "img": "pages/page_238.jpg",
+      "type": "content",
+      "letter": "ጽ"
+    },
+    {
+      "page": 239,
+      "img": "pages/page_239.jpg",
+      "type": "content",
+      "letter": "ጽ"
+    },
+    {
+      "page": 240,
+      "img": "pages/page_240.jpg",
+      "type": "image",
+      "letter": "ጽ"
+    },
+    {
+      "page": 241,
+      "img": "pages/page_241.jpg",
+      "type": "image",
+      "letter": "ጽ"
+    },
+    {
+      "page": 242,
+      "img": "pages/page_242.jpg",
+      "type": "image",
+      "letter": "ጽ"
+    },
+    {
+      "page": 243,
+      "img": "pages/page_243.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 244,
+      "img": "pages/page_244.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 245,
+      "img": "pages/page_245.jpg",
+      "type": "image",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 246,
+      "img": "pages/page_246.jpg",
+      "type": "image",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 247,
+      "img": "pages/page_247.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 248,
+      "img": "pages/page_248.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 249,
+      "img": "pages/page_249.jpg",
+      "type": "image",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 250,
+      "img": "pages/page_250.jpg",
+      "type": "image",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 251,
+      "img": "pages/page_251.jpg",
+      "type": "image",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 252,
+      "img": "pages/page_252.jpg",
+      "type": "image",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 253,
+      "img": "pages/page_253.jpg",
+      "type": "image",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 254,
+      "img": "pages/page_254.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 255,
+      "img": "pages/page_255.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 256,
+      "img": "pages/page_256.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 257,
+      "img": "pages/page_257.jpg",
+      "type": "content",
+      "letter": "ጋ/ጎ"
+    },
+    {
+      "page": 258,
+      "img": "pages/page_258.jpg",
+      "type": "content",
+      "letter": "ፐ"
+    },
+    {
+      "page": 259,
+      "img": "pages/page_259.jpg",
+      "type": "image",
+      "letter": "ፐ"
+    },
+    {
+      "page": 260,
+      "img": "pages/page_260.jpg",
+      "type": "image",
+      "letter": "ፐ"
+    },
+    {
+      "page": 261,
+      "img": "pages/page_261.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 262,
+      "img": "pages/page_262.jpg",
+      "type": "image",
+      "letter": "ጦ"
+    },
+    {
+      "page": 263,
+      "img": "pages/page_263.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 264,
+      "img": "pages/page_264.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 265,
+      "img": "pages/page_265.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 266,
+      "img": "pages/page_266.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 267,
+      "img": "pages/page_267.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 268,
+      "img": "pages/page_268.jpg",
+      "type": "image",
+      "letter": "ጦ"
+    },
+    {
+      "page": 269,
+      "img": "pages/page_269.jpg",
+      "type": "image",
+      "letter": "ጦ"
+    },
+    {
+      "page": 270,
+      "img": "pages/page_270.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 271,
+      "img": "pages/page_271.jpg",
+      "type": "content",
+      "letter": "ጦ"
+    },
+    {
+      "page": 272,
+      "img": "pages/page_272.jpg",
+      "type": "map"
+    },
+    {
+      "page": 273,
+      "img": "pages/page_273.jpg",
+      "type": "map"
+    },
+    {
+      "page": 274,
+      "img": "pages/page_274.jpg",
+      "type": "map"
+    },
+    {
+      "page": 275,
+      "img": "pages/page_275.jpg",
+      "type": "map"
+    },
+    {
+      "page": 276,
+      "img": "pages/page_276.jpg",
+      "type": "map"
+    },
+    {
+      "page": 277,
+      "img": "pages/page_277.jpg",
+      "type": "map"
+    },
+    {
+      "page": 278,
+      "img": "pages/page_278.jpg",
+      "type": "map"
+    },
+    {
+      "page": 279,
+      "img": "pages/page_279.jpg",
+      "type": "map"
+    },
+    {
+      "page": 280,
+      "img": "pages/page_280.jpg",
+      "type": "map",
+      "mapTitle": "ካርታ 2 - የዘጸአት ጉዞ (Exodus route)"
+    },
+    {
+      "page": 281,
+      "img": "pages/page_281.jpg",
+      "type": "map"
+    },
+    {
+      "page": 282,
+      "img": "pages/page_282.jpg",
+      "type": "map"
+    },
+    {
+      "page": 283,
+      "img": "pages/page_283.jpg",
+      "type": "map"
+    },
+    {
+      "page": 284,
+      "img": "pages/page_284.jpg",
+      "type": "map"
+    },
+    {
+      "page": 285,
+      "img": "pages/page_285.jpg",
+      "type": "map"
+    },
+    {
+      "page": 286,
+      "img": "pages/page_286.jpg",
+      "type": "map",
+      "mapTitle": "ካርታ 8ሀ - እየሩሳሌም በብሉይ ኪዳን ዘመን"
+    },
+    {
+      "page": 287,
+      "img": "pages/page_287.jpg",
+      "type": "map"
+    }
+  ],
+  "tocWords": [
+    "ሁብት",
+    "ሎ ቀ",
+    "ሌ*",
+    "ሐካሱ",
+    "ሉቀ",
+    "ሐምሩስ",
+    "ሐና",
+    "ሐምዳ",
+    "ሐናናኤል",
+    "ሐምዶ",
+    "ሐን ኔ",
+    "ሐምሬ",
+    "ሐን ናህ",
+    "ሐምሬ ት",
+    "ሐምሰ ብ",
+    "ሐምሸ",
+    "ሐቀ ም",
+    "ሐቤ",
+    "ሐሢ ቅ",
+    "ሐሩ ፍ",
+    "ሐን ኔሕ",
+    "ዙ ሰ",
+    "ስፍ ሱ",
+    "ሰ ና ዶ ስ",
+    "ናፊ ሕ",
+    "ሰሞ ሌ ን",
+    "ሶስ ቱ ስ",
+    "ሰ ሚ ሳ",
+    "ሶ ፊ ሶ ን ያ ስ",
+    "ሰ ሙ ኤ ሉ",
+    "ሶ ሉ ሞ ን",
+    "ሰ ሙ ኤ ሉ",
+    "ቅ ን ፃ ት",
+    "ቅ ቡ ፅ",
+    "ቀ ሒ ስ",
+    "ቅ ዱ ሳ ት መ ጻ ሕ ፍ ት ዝ ር ዝ ር",
+    "ቅ ዱ ስ ቀ ር ቦ ን",
+    "ቀ ዳ ሚ ቱ",
+    "ቀ ዳ ዊ ት",
+    "ቀ ደ ቅ",
+    "ቀ ሮ ስ",
+    "በ ኤ ሌ",
+    "ቤ ት",
+    "ቤ ት መ ቅ ደ ስ",
+    "ቤ ት ሰ ዶ ም",
+    "ቤ ት ሐ ም",
+    "ቤ ት ኤ ሉ",
+    "ብ ን ያ ም",
+    "ተ ምስ ጦ",
+    "ቴ ና ኒ",
+    "ቴ ኦ ፊ ሉ ስ",
+    "ቴ ሞ ር",
+    "ቴ ዋ ሃ ጽ",
+    "ቲ ቶ",
+    "ቶ ቢ ት",
+    "ቲ ሪ ሳ",
+    "ትን ሃ ኬ",
+    "ቻ ሬ ሳ",
+    "ቺ ን ና ሬ ቴ",
+    "ና ሆ ም",
+    "ና ዙ ሬ ት",
+    "ናዝ ሬ ታ ዊ",
+    "ናፊ ሕ",
+    "ናፊ ሉ ም",
+    "ናፍ ና",
+    "ስ ቅ ሌ ት",
+    "ሰ ካ ር",
+    "ሸ ኪ ና",
+    "ሸ ቄ ም",
+    "ሸ ቴ ም",
+    "ሸ ቅ ሉ",
+    "አ ሌ ፊ ት",
+    "አ ምራ ው ያ ን",
+    "አ ስ ሬ ዶ ን",
+    "አ ሶ ር",
+    "አ ቡ ሃ",
+    "አ ቡ ን ዘ በ ሰ ማ ዮ ት",
+    "አ ብ ርሃ ም",
+    "አ ን ቲ ዮ ስ",
+    "አ ፎ ን ቄ",
+    "ዘ ዳ ም ዖ",
+    "ዘ ካ ሪ ያ ስ",
+    "ዘ ካ ሬ ዎ ስ",
+    "ዘ ካ ሬ ዎ ስ",
+    "የ ሩ ሳ ሌ ም",
+    "የ ሱ ስ",
+    "የ ሱ ስ ና ዌ",
+    "የ ሱ ስ ሲ ር ቃ ስ",
+    "ፈ ሪ ሳ ዊ ያ ን",
+    "ፌ ስ ቱ ስ",
+    "ፌ ሉ ቄ",
+    "ጽ ዮ ን",
+    "ጽ ና ና",
+    "ጽ ፋ ት",
+    "ጋ ብ ሪ ኤ ሉ",
+    "ጋ ዝ ቄ",
+    "ጋ ዶ",
+    "ጎ ሼ ን",
+    "ጎ ሊ አ ት",
+    "ፑ ብ ሉ ዮ ስ",
+    "ፑ ቲ ዮ ሊ",
+    "ፑ ሬ",
+    "ፑ ሬ ም",
+    "ጦ ርኔ ሕ",
+    "ጣ ርሱ ስ",
+    "ጢ ሞ ቴ ዎ ስ",
+    "ጢ ሮ ስ"
+  ]
+}

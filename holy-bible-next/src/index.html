@@ -305,8 +305,17 @@
           </aside>
           <main class="ai-content">
             <div id="aiCurrentRef" class="study-current-ref"></div>
-            <textarea id="aiQuestionInput" class="ai-question" rows="5" placeholder="Ask about this passage, a topic, historical context, or study preparation..."></textarea>
-            <button type="button" class="backup-btn ai-send" id="aiSendBtn">Send to Gemini</button>
+            <!-- Quick prompts -->
+            <div class="ai-quick-prompts">
+              <button class="ai-quick-btn" data-prompt="Explain this passage in simple language.">Explain passage</button>
+              <button class="ai-quick-btn" data-prompt="What is the historical and cultural background of this passage?">Historical context</button>
+              <button class="ai-quick-btn" data-prompt="What are the key theological themes in this chapter?">Key themes</button>
+              <button class="ai-quick-btn" data-prompt="Provide 5 Bible study questions for this passage.">Study questions</button>
+              <button class="ai-quick-btn" data-prompt="Provide prayer points based on this passage.">Prayer points</button>
+              <button class="ai-quick-btn" data-prompt="Create a short sermon outline for this passage.">Sermon outline</button>
+            </div>
+            <textarea id="aiQuestionInput" class="ai-question" rows="4" placeholder="Ask about this passage, a topic, historical context, or sermon preparation…"></textarea>
+            <button type="button" class="backup-btn ai-send" id="aiSendBtn">✦ Send to Gemini</button>
             <div id="aiResponse" class="ai-response" aria-live="polite"></div>
           </main>
         </div>

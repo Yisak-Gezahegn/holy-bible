@@ -2407,3 +2407,48 @@ body.night .search-text mark { background: #665500; color: #fff; }
   color: green;
   padding: 4px 0;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   AI — QUICK PROMPTS + RESPONSE
+   ═══════════════════════════════════════════════════════════════════════════ */
+.ai-quick-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 0 6px;
+}
+
+.ai-quick-btn {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 0.78em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.ai-quick-btn:hover {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.ai-welcome, .ai-thinking, .ai-error {
+  font-size: 0.88em;
+  line-height: 1.65;
+  padding: 8px 0;
+}
+.ai-thinking { color: var(--text-light); font-style: italic; }
+.ai-error     { color: #c0392b; }
+
+.ai-response h2 { font-size: 1.1em; font-weight: 700; margin: 12px 0 6px; color: var(--accent); }
+.ai-response h3 { font-size: 1em;   font-weight: 700; margin: 10px 0 4px; }
+.ai-response h4 { font-size: 0.95em;font-weight: 700; margin: 8px 0 4px;  }
+.ai-response p  { margin: 6px 0; line-height: 1.65; font-size: 0.88em; }
+.ai-response ul { margin: 6px 0 6px 20px; }
+.ai-response li { font-size: 0.88em; line-height: 1.6; margin-bottom: 3px; }
+.ai-response strong { font-weight: 700; color: var(--text); }
+.ai-response em     { font-style: italic; color: var(--text-light); }

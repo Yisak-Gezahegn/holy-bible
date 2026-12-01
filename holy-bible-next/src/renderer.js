@@ -1089,9 +1089,29 @@ function renderAi() {
   $('aiCurrentRef').textContent = ref.label || 'Current passage'
   refreshAiStatus()
   applyUserSettings()
-  if (!$('aiResponse').textContent) {
-    $('aiResponse').textContent = 'Gemini can be used only after a key is configured. It will retrieve verified local Scripture and supplied commentary for grounding.'
+  if (!$('aiResponse').innerHTML) {
+    $('aiResponse').innerHTML = '<p class="ai-welcome">Configure a Gemini API key in the left panel, then ask any Bible study question. Scripture and commentary from your open passage will be used as context.</p>'
   }
+}
+
+// Simple markdown → HTML (bold, italic, headings, bullet lists)
+function simpleMarkdown (text) {
+  return text
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/^### (.+)$/gm, '<h4>$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
+    .replace(/^# (.+)$/gm, '<h2>$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^[\-\*] (.+)$/gm, '<li>$1</li>')
+    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
+    .replace(/\n{2,}/g, '</p><p>')
+    .replace(/^(?!<[hul])(.+)$/gm, (_, l) => l.startsWith('<') ? l : l)
+    .split('\n').join('<br>')
+    .replace(/<br><(h[234]|ul|li)/g, '<$1')
+    .replace(/<\/(h[234]|ul|li)><br>/g, '</$1>')
+    .replace(/^/, '<p>').replace(/$/, '</p>')
+    .replace(/<p><\/p>/g, '')
 }
 
 function buildAiContext() {
@@ -1434,15 +1454,15 @@ $('aiClearKeyBtn').addEventListener('click', () => {
 
 $('aiSendBtn').addEventListener('click', () => {
   if (!userData.settings.aiEnabled) {
-    $('aiResponse').textContent = 'AI is disabled. Enable it in AI settings before sending a question.'
+    $('aiResponse').innerHTML = '<p class="ai-error">AI is disabled. Enable it in AI settings.</p>'
     return
   }
   const question = $('aiQuestionInput').value.trim()
   if (!question) {
-    $('aiResponse').textContent = 'Enter a Bible study question first.'
+    $('aiResponse').innerHTML = '<p class="ai-error">Enter a Bible study question first.</p>'
     return
   }
-  $('aiResponse').textContent = 'Sending the question to Gemini...'
+  $('aiResponse').innerHTML = '<p class="ai-thinking">⏳ Sending to Gemini…</p>'
   window.holyBible.sendAiQuestion({
     question,
     context: buildAiContext()
@@ -1451,13 +1471,24 @@ $('aiSendBtn').addEventListener('click', () => {
 
 if (window.holyBible && typeof window.holyBible.onAiResponse === 'function') {
   window.holyBible.onAiResponse(response => {
-    $('aiResponse').textContent = response.ok
-      ? response.text
-      : 'Error: ' + (response.error || 'AI request failed.')
+    if (response.ok) {
+      $('aiResponse').innerHTML = simpleMarkdown(response.text)
+    } else {
+      $('aiResponse').innerHTML = `<p class="ai-error">❌ ${response.error || 'AI request failed.'}</p>`
+    }
   })
 }
 
 // studySearchInput removed — search is handled by StudyViewer (study-viewer.js)
+
+// AI quick prompts
+document.querySelectorAll('.ai-quick-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const aiInput = $('aiQuestionInput')
+    if (aiInput) aiInput.value = btn.dataset.prompt
+    aiInput && aiInput.focus()
+  })
+})
 
 // Settings
 $('settingsBtn').addEventListener('click', () => settingsPanel.classList.toggle('hidden'))

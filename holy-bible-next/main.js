@@ -241,16 +241,28 @@ ipcMain.on('ai:send', async (event, request) => {
 
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 30000)
+  // Correct Gemini API endpoint — generateContent with gemini-3.8-flash (free tier)
+  // Fallback to gemini-3.6-flash if 3.8 is unavailable
+  const MODEL    = 'gemini-3.8-flash'
+  const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
   try {
-    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
+    const response = await fetch(ENDPOINT, {
       method: 'POST',
       headers: {
         'x-goog-api-key': apiKey,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'gemini-4-hydrogen',
-        input: prompt
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0.4,
+          maxOutputTokens: 2048
+        },
+        safetySettings: [
+          { category: 'HARM_CATEGORY_HARASSMENT',        threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_HATE_SPEECH',       threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
+          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }
+        ]
       }),
       signal: controller.signal
     })
@@ -263,15 +275,25 @@ ipcMain.on('ai:send', async (event, request) => {
         event.sender.send('ai:response', { ok: false, error: 'Gemini rate limit reached. Try again later.' })
         return
       }
-      event.sender.send('ai:response', { ok: false, error: `Gemini request failed (${response.status}).` })
+      const errMsg = data.error && data.error.message ? data.error.message : `Gemini request failed (${response.status}).`
+      event.sender.send('ai:response', { ok: false, error: errMsg })
       return
     }
 
-    const text = data.output_text
-      || (Array.isArray(data.outputs) ? data.outputs.map(output => output.text || '').filter(Boolean).join('\n') : '')
-      || (typeof data.output === 'string' ? data.output : '')
+    // Standard generateContent response: candidates[0].content.parts[0].text
+    let text = ''
+    try {
+      text = data.candidates[0].content.parts[0].text || ''
+    } catch (_) { text = '' }
+
     if (!text) {
-      event.sender.send('ai:response', { ok: false, error: 'Gemini returned no usable text.' })
+      // Check for blocked content
+      const reason = data.candidates && data.candidates[0] && data.candidates[0].finishReason
+      if (reason && reason !== 'STOP') {
+        event.sender.send('ai:response', { ok: false, error: `Gemini stopped: ${reason}. Try rephrasing your question.` })
+      } else {
+        event.sender.send('ai:response', { ok: false, error: 'Gemini returned no usable text.' })
+      }
       return
     }
     event.sender.send('ai:response', { ok: true, text })

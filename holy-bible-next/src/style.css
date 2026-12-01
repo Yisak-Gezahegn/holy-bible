@@ -560,9 +560,12 @@ body.night .search-text mark { background: #665500; color: #fff; }
   border: 1px solid var(--border);
   border-radius: 12px;
   z-index: 200;
-  min-width: 260px;
+  width: 300px;
+  max-height: calc(100vh - 70px);   /* never go off-screen */
   box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;                  /* header stays; body scrolls */
 }
 
 .settings-header {
@@ -574,6 +577,7 @@ body.night .search-text mark { background: #665500; color: #fff; }
   color: #fff;
   font-weight: 700;
   font-size: 0.95em;
+  flex-shrink: 0;        /* never compressed — always visible at top */
 }
 
 .settings-header button {
@@ -589,7 +593,17 @@ body.night .search-text mark { background: #665500; color: #fff; }
 
 .settings-header button:hover { background: rgba(255,255,255,0.2); }
 
-.settings-body { padding: 16px 18px; }
+.settings-body {
+  padding: 16px 18px;
+  overflow-y: auto;      /* scroll when content is tall */
+  flex: 1;
+}
+
+/* About section scrolls inside the body */
+.about-section {
+  border-top: 1px solid var(--border);
+  padding: 14px 18px 18px;
+}
 
 .setting-row {
   display: flex;
@@ -683,11 +697,7 @@ body.night .search-text mark { background: #665500; color: #fff; }
   outline: 2px solid transparent;
 }
 
-/* ===== ABOUT SECTION ===== */
-.about-section {
-  border-top: 1px solid var(--border);
-  padding: 14px 18px 18px;
-}
+/* ===== ABOUT SECTION — defined in settings-body block above ===== */
 
 .about-title {
   font-size: 0.82em;

@@ -1771,6 +1771,216 @@ function renderReadingHistoryMenu () {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// READING PLANS
+// ═══════════════════════════════════════════════════════════════════════════
+const PLANS_KEY = 'hb_reading_plans_v1'
+
+const BUILT_IN_PLANS = [
+  {
+    id: 'nt-30',
+    name: 'New Testament in 30 Days',
+    nameAm: 'አዲስ ኪዳን በ30 ቀናት',
+    description: 'Read the entire New Testament in one month.',
+    days: (function () {
+      // NT books: Matthew(39) through Revelation(65), 260 chapters total
+      // Distribute 260 chapters across 30 days (8-9 ch/day)
+      const NT_BOOKS = [
+        [39,28],[40,16],[41,24],[42,21],[43,28],[44,16],[45,16],[46,13],
+        [47,6],[48,6],[49,4],[50,4],[51,5],[52,3],[53,6],[54,4],[55,3],
+        [56,1],[57,13],[58,5],[59,5],[60,3],[61,5],[62,1],[63,1],[64,1],[65,22]
+      ]
+      const days = []
+      let readings = []
+      NT_BOOKS.forEach(([bi, chCount]) => {
+        for (let ci = 0; ci < chCount; ci++) readings.push({ bi, ci })
+      })
+      const perDay = Math.ceil(readings.length / 30)
+      for (let d = 0; d < 30; d++) {
+        days.push(readings.slice(d * perDay, (d + 1) * perDay))
+      }
+      return days
+    }())
+  },
+  {
+    id: 'psalms-30',
+    name: 'Psalms in 30 Days',
+    nameAm: 'መዝሙረ ዳዊት በ30 ቀናት',
+    description: 'Read all 150 Psalms in one month — 5 Psalms per day.',
+    days: (function () {
+      const days = []
+      for (let d = 0; d < 30; d++) {
+        const batch = []
+        for (let j = 0; j < 5 && d * 5 + j < 150; j++) batch.push({ bi: 18, ci: d * 5 + j })
+        if (batch.length) days.push(batch)
+      }
+      return days
+    }())
+  },
+  {
+    id: 'gospels-28',
+    name: 'The Four Gospels in 28 Days',
+    nameAm: 'አራቱ ወንጌሎች በ28 ቀናት',
+    description: 'Matthew, Mark, Luke and John — one week each.',
+    days: (function () {
+      const books = [[39,28],[40,16],[41,24],[42,21]]
+      const all = []
+      books.forEach(([bi, chCount]) => {
+        for (let ci = 0; ci < chCount; ci++) all.push({ bi, ci })
+      })
+      const days = []
+      const perDay = Math.ceil(all.length / 28)
+      for (let d = 0; d < 28; d++) days.push(all.slice(d * perDay, (d + 1) * perDay).filter(Boolean))
+      return days.filter(d => d.length > 0)
+    }())
+  },
+  {
+    id: 'bible-1year',
+    name: 'Bible in One Year',
+    nameAm: 'መጽሐፍ ቅዱስ በ1 ዓመት',
+    description: 'Read the entire Bible in 365 days — about 3–4 chapters per day.',
+    days: (function () {
+      const all = []
+      const CHAPTER_COUNTS = [
+        50,40,27,36,34,24,21,4,31,24,22,25,29,36,10,13,10,42,150,31,12,8,66,52,
+        5,48,12,14,3,9,1,4,7,3,3,3,2,14,4,
+        28,16,24,21,28,16,16,13,6,6,4,4,5,3,6,4,3,1,13,5,5,3,5,1,1,1,22
+      ]
+      CHAPTER_COUNTS.forEach((chCount, bi) => {
+        for (let ci = 0; ci < chCount; ci++) all.push({ bi, ci })
+      })
+      const days = []
+      const perDay = Math.ceil(all.length / 365)
+      for (let d = 0; d < 365; d++) {
+        const batch = all.slice(d * perDay, (d + 1) * perDay)
+        if (batch.length) days.push(batch)
+      }
+      return days
+    }())
+  }
+]
+
+function loadPlansData () {
+  try { return JSON.parse(localStorage.getItem(PLANS_KEY) || '{}') } catch (_) { return {} }
+}
+function savePlansData (data) {
+  try { localStorage.setItem(PLANS_KEY, JSON.stringify(data)) } catch (_) {}
+}
+
+function getBookTitle (bi) {
+  const bible = getBible('kjv')
+  return (bible && bible[bi]) ? bible[bi].title : 'Book ' + (bi + 1)
+}
+
+function renderPlansPanel () {
+  const list     = $('plansList')
+  const progress = $('plansProgress')
+  if (!list) return
+  const data = loadPlansData()
+  list.innerHTML = ''
+  progress.innerHTML = ''
+
+  BUILT_IN_PLANS.forEach(plan => {
+    const active   = data[plan.id]
+    const card     = document.createElement('div')
+    card.className = 'plan-card' + (active ? ' active' : '')
+
+    if (!active) {
+      // Show plan option — not started
+      card.innerHTML = `
+        <div class="plan-title">${plan.name}</div>
+        <div class="plan-title-am">${plan.nameAm}</div>
+        <div class="plan-desc">${plan.description}</div>
+        <button class="plan-start-btn" data-plan="${plan.id}">▶ Start Plan</button>
+      `
+      card.querySelector('.plan-start-btn').addEventListener('click', () => {
+        const d = loadPlansData()
+        d[plan.id] = { startDate: Date.now(), completedDays: [] }
+        savePlansData(d)
+        renderPlansPanel()
+      })
+    } else {
+      // Plan is active — show progress and today's reading
+      const daysSince  = Math.floor((Date.now() - active.startDate) / 86400000)
+      const todayDay   = Math.min(daysSince, plan.days.length - 1)
+      const completed  = active.completedDays || []
+      const todayDone  = completed.includes(todayDay)
+      const todayRead  = plan.days[todayDay] || []
+      const pct        = Math.round((completed.length / plan.days.length) * 100)
+
+      const readingText = todayRead.slice(0, 3).map(r =>
+        `${getBookTitle(r.bi)} ${r.ci + 1}`
+      ).join(' · ') + (todayRead.length > 3 ? ` +${todayRead.length - 3} more` : '')
+
+      card.innerHTML = `
+        <div class="plan-title">${plan.name}</div>
+        <div class="plan-progress-bar"><div class="plan-progress-fill" style="width:${pct}%"></div></div>
+        <div class="plan-pct">${pct}% complete — Day ${todayDay + 1} of ${plan.days.length}</div>
+        <div class="plan-today-label">Today's reading:</div>
+        <div class="plan-today-reading">${readingText || 'Plan complete!'}</div>
+        <div class="plan-actions">
+          ${!todayDone && todayRead.length > 0 ? `<button class="plan-read-btn" data-plan="${plan.id}" data-day="${todayDay}" data-bi="${todayRead[0].bi}" data-ci="${todayRead[0].ci}">📖 Read now</button>` : ''}
+          ${!todayDone ? `<button class="plan-done-btn" data-plan="${plan.id}" data-day="${todayDay}">${todayDone ? '✅ Done' : '✓ Mark done'}</button>` : '<span class="plan-done-label">✅ Today done</span>'}
+          <button class="plan-stop-btn" data-plan="${plan.id}">✕ Stop</button>
+        </div>
+      `
+      // Read now
+      const readBtn = card.querySelector('.plan-read-btn')
+      if (readBtn) readBtn.addEventListener('click', () => {
+        const bi = parseInt(readBtn.dataset.bi, 10)
+        const ci = parseInt(readBtn.dataset.ci, 10)
+        state.bookIdx    = bi
+        state.chapterIdx = ci
+        state.version    = 'kjv'
+        state.lang       = 'eng'
+        if ($('langSelect')) $('langSelect').value = 'eng'
+        populateVersionSelect()
+        renderBookList()
+        renderChapterGrid()
+        render()
+        $('plansPanel').classList.add('hidden')
+      })
+      // Mark done
+      const doneBtn = card.querySelector('.plan-done-btn')
+      if (doneBtn) doneBtn.addEventListener('click', () => {
+        const d   = loadPlansData()
+        const day = parseInt(doneBtn.dataset.day, 10)
+        if (!d[plan.id].completedDays.includes(day)) d[plan.id].completedDays.push(day)
+        savePlansData(d)
+        renderPlansPanel()
+      })
+      // Stop
+      const stopBtn = card.querySelector('.plan-stop-btn')
+      if (stopBtn) stopBtn.addEventListener('click', () => {
+        const d = loadPlansData()
+        delete d[plan.id]
+        savePlansData(d)
+        renderPlansPanel()
+      })
+    }
+    list.appendChild(card)
+  })
+}
+
+// Plans button
+const plansBtn   = $('plansBtn')
+const plansPanel = $('plansPanel')
+const closePlansBtn = $('closePlansBtn')
+if (plansBtn && plansPanel) {
+  plansBtn.addEventListener('click', e => {
+    e.stopPropagation()
+    renderPlansPanel()
+    plansPanel.classList.toggle('hidden')
+  })
+}
+if (closePlansBtn) closePlansBtn.addEventListener('click', () => plansPanel.classList.add('hidden'))
+document.addEventListener('click', e => {
+  if (plansPanel && !plansPanel.classList.contains('hidden') &&
+      !plansPanel.contains(e.target) && e.target.id !== 'plansBtn') {
+    plansPanel.classList.add('hidden')
+  }
+})
+
+// ═══════════════════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
 initParallelSelects()   // needs $ — must come after DOM refs are defined above

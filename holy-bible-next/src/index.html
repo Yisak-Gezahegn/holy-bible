@@ -65,6 +65,7 @@
 
       <button class="icon-btn" id="libraryBtn" title="My Library">🔖</button>
       <button class="icon-btn" id="historyBtn" title="Reading History">🕐</button>
+      <button class="icon-btn" id="plansBtn" title="Reading Plans">📅</button>
       <button class="icon-btn" id="studyBtn" title="Study Resources">📚</button>
       <button class="icon-btn" id="mapsBtn" title="Maps and Locations">🗺</button>
       <button class="icon-btn" id="aiBtn" title="AI Bible Assistant">✨</button>
@@ -312,6 +313,18 @@
       </div>
 
     </main>
+  </div>
+
+  <!-- READING PLANS PANEL (floating overlay) -->
+  <div id="plansPanel" class="plans-panel hidden">
+    <div class="plans-header">
+      <span>📅 Reading Plans</span>
+      <button id="closePlansBtn" class="close-btn">✕</button>
+    </div>
+    <div class="plans-body">
+      <div class="plans-list" id="plansList"></div>
+      <div class="plans-progress" id="plansProgress"></div>
+    </div>
   </div>
 
   <!-- COLOR PICKER POPUP -->

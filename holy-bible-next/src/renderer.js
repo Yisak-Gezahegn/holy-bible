@@ -2029,6 +2029,125 @@ function setupShareOverlay () {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// PRAYER JOURNAL
+// Personal prayer entries stored in localStorage, optionally linked to a verse.
+// ═══════════════════════════════════════════════════════════════════════════
+const PRAYER_KEY = 'hb_prayer_journal_v1'
+
+function loadPrayerData () {
+  try { return JSON.parse(localStorage.getItem(PRAYER_KEY) || '[]') } catch (_) { return [] }
+}
+function savePrayerData (entries) {
+  try { localStorage.setItem(PRAYER_KEY, JSON.stringify(entries)) } catch (_) {}
+}
+
+function getCurrentVerseRef () {
+  // Return current passage as a tag for new prayer entries
+  const bible = getBible(state.version)
+  if (!bible || !bible[state.bookIdx]) return null
+  const book = bible[state.bookIdx]
+  return `${book.title} ${state.chapterIdx + 1}`
+}
+
+function renderPrayerList () {
+  const list = $('prayerList')
+  if (!list) return
+  const entries = loadPrayerData()
+  if (!entries.length) {
+    list.innerHTML = '<div class="prayer-empty">No prayers yet. Write your first prayer above.</div>'
+    return
+  }
+  list.innerHTML = entries.slice().reverse().map((e, ri) => {
+    const i     = entries.length - 1 - ri   // actual index for delete
+    const date  = new Date(e.ts).toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' })
+    const verse = e.verseRef ? `<span class="prayer-entry-verse">${e.verseRef}</span>` : ''
+    const title = e.title ? `<div class="prayer-entry-title">${e.title}</div>` : ''
+    return `<div class="prayer-entry" data-idx="${i}">
+      <div class="prayer-entry-header">
+        ${title}
+        <div class="prayer-entry-meta">
+          <span class="prayer-entry-date">${date}</span>
+          ${verse}
+        </div>
+      </div>
+      <div class="prayer-entry-text">${e.text.replace(/\n/g,'<br>')}</div>
+      <div class="prayer-entry-actions">
+        <button class="prayer-del-btn" data-idx="${i}" title="Delete">🗑 Delete</button>
+      </div>
+    </div>`
+  }).join('')
+
+  // Wire delete buttons
+  list.querySelectorAll('.prayer-del-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation()
+      const idx = parseInt(btn.dataset.idx, 10)
+      const entries = loadPrayerData()
+      entries.splice(idx, 1)
+      savePrayerData(entries)
+      renderPrayerList()
+    })
+  })
+}
+
+function openPrayerPanel () {
+  const panel = $('prayerPanel')
+  if (!panel) return
+
+  // Show current passage as the verse tag for the new entry
+  const ref = getCurrentVerseRef()
+  const tag  = $('prayerVerseTag')
+  if (tag) {
+    if (ref) { tag.textContent = '📖 ' + ref; tag.classList.remove('hidden') }
+    else       tag.classList.add('hidden')
+  }
+
+  renderPrayerList()
+  panel.classList.toggle('hidden')
+}
+
+// Save prayer button
+const prayerSaveBtn = document.getElementById('prayerSaveBtn')
+if (prayerSaveBtn) {
+  prayerSaveBtn.addEventListener('click', () => {
+    const textEl  = $('prayerTextInput')
+    const titleEl = $('prayerTitleInput')
+    const text    = textEl ? textEl.value.trim() : ''
+    if (!text) { showToast('Write a prayer before saving.', 2500); return }
+
+    const entry = {
+      id:       Date.now(),
+      ts:       Date.now(),
+      title:    titleEl ? titleEl.value.trim() : '',
+      text,
+      verseRef: getCurrentVerseRef()
+    }
+    const entries = loadPrayerData()
+    entries.push(entry)
+    savePrayerData(entries)
+
+    // Clear form
+    if (textEl)  textEl.value  = ''
+    if (titleEl) titleEl.value = ''
+    renderPrayerList()
+    showToast('🙏 Prayer saved.', 2500)
+  })
+}
+
+// Prayer button in topbar
+const prayerBtn    = document.getElementById('prayerBtn')
+const prayerPanel  = document.getElementById('prayerPanel')
+const closePrayerBtn = document.getElementById('closePrayerBtn')
+if (prayerBtn)      prayerBtn.addEventListener('click', e => { e.stopPropagation(); openPrayerPanel() })
+if (closePrayerBtn) closePrayerBtn.addEventListener('click', () => prayerPanel && prayerPanel.classList.add('hidden'))
+document.addEventListener('click', e => {
+  if (prayerPanel && !prayerPanel.classList.contains('hidden') &&
+      !prayerPanel.contains(e.target) && e.target.id !== 'prayerBtn') {
+    prayerPanel.classList.add('hidden')
+  }
+})
+
+// ═══════════════════════════════════════════════════════════════════════════
 // READING PLANS
 // ═══════════════════════════════════════════════════════════════════════════
 const PLANS_KEY = 'hb_reading_plans_v1'

@@ -66,6 +66,7 @@
       <button class="icon-btn" id="libraryBtn" title="My Library">🔖</button>
       <button class="icon-btn" id="historyBtn" title="Reading History">🕐</button>
       <button class="icon-btn" id="plansBtn" title="Reading Plans">📅</button>
+      <button class="icon-btn" id="prayerBtn" title="Prayer Journal">🙏</button>
       <button class="icon-btn" id="studyBtn" title="Study Resources">📚</button>
       <button class="icon-btn" id="mapsBtn" title="Maps and Locations">🗺</button>
       <button class="icon-btn" id="aiBtn" title="AI Bible Assistant">✨</button>
@@ -332,6 +333,29 @@
     <div class="plans-body">
       <div class="plans-list" id="plansList"></div>
       <div class="plans-progress" id="plansProgress"></div>
+    </div>
+  </div>
+
+  <!-- PRAYER JOURNAL PANEL -->
+  <div id="prayerPanel" class="prayer-panel hidden">
+    <div class="prayer-header">
+      <span>🙏 Prayer Journal</span>
+      <button id="closePrayerBtn" class="close-btn">✕</button>
+    </div>
+    <div class="prayer-body">
+      <!-- New entry form -->
+      <div class="prayer-new-form">
+        <input id="prayerTitleInput" class="prayer-title-input" type="text"
+               placeholder="Prayer title (optional)…" maxlength="100" autocomplete="off" />
+        <textarea id="prayerTextInput" class="prayer-text-input" rows="4"
+                  placeholder="Write your prayer…"></textarea>
+        <div class="prayer-form-footer">
+          <span id="prayerVerseTag" class="prayer-verse-tag hidden"></span>
+          <button id="prayerSaveBtn" class="prayer-save-btn">🙏 Save Prayer</button>
+        </div>
+      </div>
+      <!-- Entry list -->
+      <div id="prayerList" class="prayer-list"></div>
     </div>
   </div>
 

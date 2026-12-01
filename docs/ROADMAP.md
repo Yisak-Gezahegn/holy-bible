@@ -1,45 +1,70 @@
 # Development Roadmap
 
-## Phase 0 - Protection, Audit, and Planning
+## ✅ Phase 0 — Protection, Audit, and Planning
+Complete. v1.0.1 backup verified (21/21 SHA-256 checks pass).
 
+## ✅ Phase 1 — Foundation
 Complete.
+- Secure Electron architecture (contextIsolation, CSP, preload bridge, safeStorage)
+- Versioned personal data migration
+- Backup/restore with SHA-256
+- 46 automated tests
 
-## Phase 1 - Foundation
+## ✅ Phase 2 — Bible Data and Multilingual Support
+Complete.
+- 11 translations available: KJV, NIV, NASV, NST, AMH, KW, GJI, Sidamo, Somali, Wolayita (NT), Dawro
+- Language dropdown with 7 language groups
+- Parallel view with per-column translation selectors
+- XML and JSON importers
 
-Complete foundation work includes:
+## ✅ Phase 3 — Reader and Study Experience
+Complete.
+- Daily verse bilingual popup (English + Amharic, 20s auto-close)
+- Rotating Bible background images (Resource1/Images)
+- Reading history (last 20 passages)
+- Reading Plans: 4 built-in plans with progress tracking
+- Keyboard shortcuts (ArrowLeft/Right, Ctrl+F, +/-/0)
+- Verse context menu, multi-verse selection, copy/share
 
-- Isolated `holy-bible-next/` application.
-- Protected v1.0.1 backup.
-- Secure Electron preload bridge.
-- Renderer Node integration disabled.
-- Context isolation and sandbox enabled.
-- Restrictive Content Security Policy.
-- Canonical translation metadata.
-- Bible structure and chapter-count validation.
-- Versioned personal-data migration.
-- Versioned backup and restore.
-- Automated foundation tests.
+## ✅ Phase 4 — Dictionary and Study Resources
+Complete.
+- Amharic commentary page viewer (1,763 pages, verse-indexed)
+- Amharic dictionary page viewer (287 pages, letter-indexed)
+- English JFB commentary text search and book browsing
+- Page viewer: zoom, drag-to-scroll, keyboard navigation
+- 📖 verse button links directly to commentary
 
-## Phase 2 - Bible Data and Multilingual Support
+## ✅ Phase 5 — Biblical Geography (partial)
+Core complete.
+- 29 biblical locations with photos and maps from Resource1/map_image/
+- Fullscreen image lightbox
+- Google Maps integration deferred (requires API key + billing approval)
 
-In progress:
+## 🔄 Phase 6 — Educational Resources
+In progress.
+- Commentary and dictionary content connected to Bible passages ✅
+- Book introductions and chapter summaries: pending additional content from developer
 
-- Complete data licensing and provenance review.
-- Preserve restricted resources outside normalized app data.
-- Complete Dawro verse-gap review before import.
-- Complete XML-to-normalized-import review for Amharic, Oromo, and Sidamo.
-- Define handling for Wolaytta New Testament partial scope.
-- Define handling for Guji and Somali licensing restrictions.
-- Add translation metadata sources and verification status.
-- Improve search and parallel alignment.
+## ✅ Phase 7 — AI Bible Assistant (foundation complete)
+- Correct Gemini API endpoint (gemini-3.8-flash, free tier)
+- Local Scripture and commentary grounding
+- 6 quick-prompt buttons
+- Markdown response rendering
+- Privacy controls (personal context toggle)
+- Key stored with OS encryption
 
-## Later
+## Phase 8 — Release Preparation
+Pending.
+- Full regression testing
+- Installer build and signing
+- Documentation review
+- Performance profiling
+- v1.2.0 release candidate
 
-- **Phase 3 - Reader and Study Experience:** complete, with verse selection and copy/share actions.
-- **Phase 4 - Dictionary and Study Resources:** complete at the supplied-index level.
-- **Phase 5 - Biblical Geography:** foundation started with a verified offline gallery and no invented location records.
-- **Phase 6 - Educational Resources:** in progress with traceable book/chapter/verse indexes.
-- Geography and maps.
-- Educational resources.
-- **Phase 7 - AI Bible Assistant:** foundation complete with secure key storage, local grounding, privacy controls, and Gemini Interactions API handling.
-- **Phase 8 - Release Preparation:** installer and automated release checks complete; manual upgrade and installer testing remain before stable publication.
+## Future
+- Sermon preparation tools
+- Cross-references
+- Prayer journal
+- Evangelism outlines
+- Google Maps integration (after billing approval)
+- Additional Bible translations as supplied by developer

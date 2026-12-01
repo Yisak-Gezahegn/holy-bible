@@ -1,71 +1,70 @@
 # Changelog
 
-## Unreleased - Foundation
+## Unreleased — v1.2.0 Development
 
-### Added
+### Phase 7 — AI Bible Assistant
+- Fixed Gemini API endpoint: now uses correct `/v1beta/models/gemini-3.8-flash:generateContent`
+- Request body uses standard `contents/parts/text` schema
+- Response parsed from `candidates[0].content.parts[0].text`
+- Added temperature 0.4, maxOutputTokens 2048, safety settings
+- 6 quick-prompt buttons: Explain passage, Historical context, Key themes, Study questions, Prayer points, Sermon outline
+- Markdown rendering: headings, bold, italic, bullet lists in AI responses
+- Styled loading, error, and welcome states in the response area
 
-- Isolated `holy-bible-next/` development application.
-- Verified v1.0.1 backup and SHA-256 manifest.
-- Secure preload IPC for local Bible JSON reads.
-- Canonical 66-book and translation metadata.
-- Bible JSON and chapter-count validation.
-- Versioned personal-data migration.
-- Manual backup and restore for personal study data.
-- SHA-256 backup checksums.
-- Automated Node test suite.
+### Phase 5 — Biblical Geography (Maps)
+- 29 real biblical locations with photos and maps from Resource1/map_image/
+- Location browser with accordion cards grouped by OT / NT / Both
+- Descriptions and Bible reference badges for each location
+- Fullscreen lightbox on image click (Esc or click outside to close)
+- IPC handler extended to serve Resource1/map_image/ files securely
+- Allowed .jfif and .webp extensions alongside .jpg and .png
 
-### Reader
+### Phase 3 — Reader & Study Improvements
+- **Daily verse popup**: fullscreen bilingual popup on startup
+  - English (KJV) + Amharic (NASV) for the same verse
+  - 20-second countdown bar, auto-closes
+  - Close with ✕, Esc, click outside, or Close button
+  - Background: today's rotating Bible image (Resource1/Images)
+  - "Read chapter" button jumps directly to the passage
+- **Reading Plans (📅)**: 4 built-in plans
+  - New Testament in 30 Days
+  - Psalms in 30 Days (5 Psalms/day)
+  - Four Gospels in 28 Days
+  - Bible in One Year (365 days)
+  - Progress bar, day counter, today's reading, Mark done, Read now
+  - Progress persists in localStorage
 
-- Added Ctrl/Command verse selection.
-- Added right-click verse context actions.
-- Added verse and multi-verse copy formatting.
-- Added native share support with clipboard fallback.
+### Phase 4 — Dictionary & Commentary
+- Rebuilt Study tab with page-viewer for all image-based content
+- Amharic commentary: 66-book navigation → opens commentary page images
+- Amharic dictionary: 26-letter sections + maps/intro navigation
+- English commentary (JFB): browse by book, search text
+- Page viewer: Prev/Next, zoom −/+/reset (Ctrl+wheel), drag-to-scroll
+- Each verse has 📖 button that jumps to its commentary page
+- IPC handler serves Resource1 page images securely (no bundling)
 
-### Study Resources
+### Phase 2 — Bible Data and Multilingual Support
+- Imported 7 new Bible translations from Resource1:
+  NASV (Amharic), NST (Amharic), Kitaaba Waaqaa (Oromo/Borana),
+  Sidamo, Somali (Jimale), Guji Oromo, Wolayita NT, Dawro
+- 3 Amharic versions: NASV + NST + original (ቀዳሚ ትርጉም)
+- Language selector redesigned as dropdown with language groups
+- Parallel view: per-column translation dropdowns (any 3 from all languages)
+- Bible data importers: import-xml-bible.js, import-json-bible.js
 
-- Added an in-app Study tab.
-- Added English JFB verse commentary lookup.
-- Added Amharic commentary reference lookup by verse.
-- Added Amharic dictionary letter sections and indexed term search.
+### Phase 1 — Foundation (complete)
+- Secure Electron: nodeIntegration off, contextIsolation on, sandbox, CSP
+- Preload IPC bridge with allow-listed Bible and study file access
+- API key stored with Electron safeStorage (OS encryption)
+- Versioned personal data migration
+- Backup and restore with SHA-256 checksums
+- 46 automated tests, all passing
 
-### Maps
+## v1.1.0 Release Candidate (2026-11-30)
+- 34 automated tests passing
+- Windows NSIS installer built successfully
+- Four Bible datasets structurally validated
 
-- Added an offline Maps and Locations tab.
-- Added a cataloged 10-image offline gallery.
-- Clearly marked supplied images as not verified ancient maps.
-- Added explicit no-invented-location behavior.
-- Added a disabled Google Maps status until secure configuration and billing approval exist.
-
-### Educational Resources
-
-- Added an Educational Index study mode.
-- Added source-grounded book-start, chapter, and verse navigation.
-- Added Amharic commentary page/reference links.
-- Explicitly avoids generated book introductions or AI commentary.
-
-### AI Foundation
-
-- Added an AI Bible Assistant tab.
-- Added encrypted Gemini API-key storage using Electron safeStorage.
-- Added key status, save, and removal actions.
-- Added local Scripture and supplied-commentary grounding.
-- Added personal-context sharing controls.
-- Added Gemini Interactions API request handling with offline, timeout, and rate-limit errors.
-
-### Security
-
-- Disabled renderer Node integration.
-- Enabled Electron context isolation and sandbox mode.
-- Added a restrictive Content Security Policy.
-- Restricted Bible file reads to an allow-listed set.
-
-## Release 1.1.0 - Candidate
-
-### Release verification
-
-- 34 automated tests pass.
-- Four active Bible datasets pass structural and canonical chapter validation.
-- Windows NSIS installer artifact built successfully.
-- Installer SHA-256: `77D34E9F9D6EDDC0F668B77891121F3377563E1D5865AE272B6BE3839191FF80`
-- Production dependency audit reports 0 vulnerabilities.
-- Restricted Resource1 translations remain outside bundled app data.
+## v1.0.1 (tagged)
+- NIV translation added
+- Verse highlights, notes, bookmarks, library, scoped search

@@ -40,7 +40,8 @@ const RESOURCE1_DIR = path.join(__dirname, '..', 'Resource1')
 const RESOURCE1_IMAGE_DIRS = {
   'amharic_commentary': path.join(RESOURCE1_DIR, 'Comentary', 'amharic_commentary', 'pages'),
   'amharic_dictionary': path.join(RESOURCE1_DIR, 'amharic_dictionary', 'pages'),
-  'map_image':          path.join(RESOURCE1_DIR, 'map_image')
+  'map_image':          path.join(RESOURCE1_DIR, 'map_image'),
+  'bible_images':       path.join(RESOURCE1_DIR, 'Images')
 }
 
 function resolveIcon () {

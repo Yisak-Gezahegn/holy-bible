@@ -1667,21 +1667,23 @@ function initDailyVerse () {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PHASE 3 — ROTATING BACKGROUND IMAGE
-// Changes the daily verse banner background each day.
-// Uses the 10 bible images copied from Resource1/Images into assets/bible-images/
+// Images served directly from Resource1/Images via IPC (file:// URIs).
 // ═══════════════════════════════════════════════════════════════════════════
-const BG_IMAGES = [
-  '../assets/bible-images/bible1.jpg',
-  '../assets/bible-images/bible2.jpg',
-  '../assets/bible-images/bible3.jpg',
-  '../assets/bible-images/bible4.jpg',
-  '../assets/bible-images/bible5.jpg',
-  '../assets/bible-images/bible6.jpg',
-  '../assets/bible-images/bible7.jpg',
-  '../assets/bible-images/bible8.jpg',
-  '../assets/bible-images/bible9.jpg',
-  '../assets/bible-images/bible10.jpg'
+
+// Resolve all 10 bible image file:// URIs from Resource1/Images via IPC
+const BG_IMAGE_FILENAMES = [
+  'bible1.jpg','bible2.jpg','bible3.jpg','bible4.jpg','bible5.jpg',
+  'bible6.jpg','bible7.jpg','bible8.jpg','bible9.jpg','bible10.jpg'
 ]
+
+const BG_IMAGES = BG_IMAGE_FILENAMES.map(filename => {
+  if (window.holyBible && typeof window.holyBible.getPageImage === 'function') {
+    const result = window.holyBible.getPageImage('bible_images', filename)
+    if (result && result.ok) return result.uri
+  }
+  // Fallback to bundled copy in assets
+  return `assets/bible-images/${filename}`
+})
 
 function initBgImage () {
   const dayIndex = Math.floor(Date.now() / 86400000)
@@ -1781,19 +1783,9 @@ function renderReadingHistoryMenu () {
 // then lets the user copy or save the resulting PNG.
 // ═══════════════════════════════════════════════════════════════════════════
 
-// The 10 Bible images used as backgrounds (from assets/bible-images/)
-const SHARE_BG_IMAGES = [
-  'assets/bible-images/bible1.jpg',
-  'assets/bible-images/bible2.jpg',
-  'assets/bible-images/bible3.jpg',
-  'assets/bible-images/bible4.jpg',
-  'assets/bible-images/bible5.jpg',
-  'assets/bible-images/bible6.jpg',
-  'assets/bible-images/bible7.jpg',
-  'assets/bible-images/bible8.jpg',
-  'assets/bible-images/bible9.jpg',
-  'assets/bible-images/bible10.jpg'
-]
+// The 10 Bible images used as backgrounds — served from Resource1/Images via IPC.
+// BG_IMAGES is already resolved above; reuse the same array.
+const SHARE_BG_IMAGES = BG_IMAGES
 
 let _shareBgIndex = 0   // currently selected background index
 let _shareVerses  = []  // verses being shared

@@ -1110,13 +1110,16 @@ function buildAiContext() {
   })
 }
 
-function renderMaps(mode) {
+// ── Maps catalog cache ───────────────────────────────────────────────────────
+let _mapsLocationOpen = null   // currently open location id
+
+function renderMaps (mode) {
   document.querySelectorAll('.maps-mode').forEach(button => {
     button.classList.toggle('active', button.dataset.mapsMode === mode)
   })
 
   const catalog = loadMapsCatalog()
-  const status = $('mapsStatus')
+  const status  = $('mapsStatus')
   const results = $('mapsResults')
   results.innerHTML = ''
   results.style.display = ''
@@ -1127,7 +1130,8 @@ function renderMaps(mode) {
   }
 
   if (mode === 'gallery') {
-    status.textContent = 'Supplied offline images — not verified as ancient maps'
+    // Show Bible image gallery (the 10 general images)
+    status.textContent = '📷 Bible image gallery — from Resource1/Images'
     catalog.imageGallery.forEach(image => {
       const card = document.createElement('article')
       card.className = 'offline-image-card'
@@ -1135,35 +1139,130 @@ function renderMaps(mode) {
       img.src = image.file
       img.alt = image.title
       img.loading = 'lazy'
-      img.addEventListener('click', () => {
-        img.classList.toggle('expanded')
-      })
+      img.addEventListener('click', () => img.classList.toggle('expanded'))
       const caption = document.createElement('div')
       caption.className = 'offline-image-caption'
-      caption.textContent = `${image.title} — ${image.verificationStatus}`
+      caption.textContent = image.title
       card.appendChild(img)
       card.appendChild(caption)
       results.appendChild(card)
     })
+    return
   }
 
   if (mode === 'locations') {
-    status.textContent = 'Verified location database: none supplied'
-    results.style.display = 'block'
-    const card = document.createElement('div')
-    card.className = 'study-card'
-    card.textContent = 'No verified biblical location records or coordinates are available in the supplied resources. Coordinates will not be invented.'
-    results.appendChild(card)
+    // Location browser using Resource1/map_image
+    status.textContent = `📍 ${catalog.locations.length} biblical locations — click any to view images and maps`
+    renderLocationList(catalog, results)
+    return
   }
 
   if (mode === 'online') {
-    status.textContent = 'Google Maps is not enabled'
-    results.style.display = 'block'
+    status.textContent = 'Google Maps — not yet enabled'
     const card = document.createElement('div')
     card.className = 'study-card'
-    card.textContent = 'Online maps require a developer-configured, restricted API key and billing approval. This foundation remains fully offline until that approval is granted.'
+    card.innerHTML = '<p style="margin-bottom:8px"><strong>Google Maps integration</strong> requires a developer-configured API key and billing approval.</p><p>All offline features work without it. This will be enabled in a future phase after approval.</p>'
     results.appendChild(card)
   }
+}
+
+function renderLocationList (catalog, container) {
+  // Group by testament
+  const groups = { OT: [], NT: [], both: [] }
+  catalog.locations.forEach(loc => {
+    const g = groups[loc.testament] || groups.both
+    g.push(loc)
+  })
+
+  const renderGroup = (label, locs) => {
+    if (!locs.length) return
+    const header = document.createElement('div')
+    header.className = 'loc-group-header'
+    header.textContent = label
+    container.appendChild(header)
+    locs.forEach(loc => {
+      const card = document.createElement('div')
+      card.className = 'loc-card' + (_mapsLocationOpen === loc.id ? ' open' : '')
+      card.innerHTML = `
+        <div class="loc-card-title">
+          <span class="loc-name">${loc.name}</span>
+          <span class="loc-region">${loc.region}</span>
+          <span class="loc-refs">${(loc.bibleRefs || []).slice(0,2).join(' · ')}</span>
+          <span class="loc-toggle">${_mapsLocationOpen === loc.id ? '▲' : '▼'}</span>
+        </div>
+      `
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.loc-image-area')) return
+        _mapsLocationOpen = _mapsLocationOpen === loc.id ? null : loc.id
+        renderMaps('locations')
+      })
+
+      if (_mapsLocationOpen === loc.id) {
+        const detail = document.createElement('div')
+        detail.className = 'loc-detail'
+        detail.innerHTML = `<p class="loc-desc">${loc.description || ''}</p>
+          <div class="loc-refs-full">${(loc.bibleRefs || []).map(r => `<span class="loc-ref-badge">${r}</span>`).join('')}</div>`
+
+        // Load images
+        const imgArea = document.createElement('div')
+        imgArea.className = 'loc-image-area'
+
+        const allFiles = [...(loc.images || []), ...(loc.maps || [])]
+        allFiles.forEach(filename => {
+          if (!window.holyBible || typeof window.holyBible.getPageImage !== 'function') return
+          const res = window.holyBible.getPageImage('map_image', filename)
+          if (!res || !res.ok) return
+          const wrap = document.createElement('div')
+          wrap.className = 'loc-img-wrap'
+          const img = document.createElement('img')
+          img.src = res.uri
+          img.alt = filename
+          img.loading = 'lazy'
+          img.className = 'loc-img'
+          img.addEventListener('click', () => openFullscreenImage(res.uri, loc.name))
+          const isMap = filename.toLowerCase().includes('map') || filename.toLowerCase().includes('plan')
+          const lbl = document.createElement('div')
+          lbl.className = 'loc-img-label'
+          lbl.textContent = isMap ? '🗺 Map' : '📷 Photo'
+          wrap.appendChild(img)
+          wrap.appendChild(lbl)
+          imgArea.appendChild(wrap)
+        })
+
+        detail.appendChild(imgArea)
+        card.appendChild(detail)
+      }
+
+      container.appendChild(card)
+    })
+  }
+
+  renderGroup('📜 Old Testament', groups.OT)
+  renderGroup('✝ New Testament', groups.NT)
+  renderGroup('📖 Both Testaments', groups.both)
+}
+
+// Fullscreen image lightbox
+function openFullscreenImage (uri, title) {
+  let lb = $('imgLightbox')
+  if (!lb) {
+    lb = document.createElement('div')
+    lb.id = 'imgLightbox'
+    lb.className = 'img-lightbox'
+    lb.innerHTML = `<div class="lb-backdrop"></div>
+      <div class="lb-content">
+        <button class="lb-close">✕</button>
+        <div class="lb-title"></div>
+        <img class="lb-img" src="" alt="" />
+      </div>`
+    document.body.appendChild(lb)
+    lb.querySelector('.lb-backdrop').addEventListener('click', () => lb.classList.add('hidden'))
+    lb.querySelector('.lb-close').addEventListener('click',   () => lb.classList.add('hidden'))
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.add('hidden') })
+  }
+  lb.querySelector('.lb-img').src = uri
+  lb.querySelector('.lb-title').textContent = title
+  lb.classList.remove('hidden')
 }
 
 function renderStudy (mode) {
@@ -1182,7 +1281,13 @@ function switchTab (tab) {
   mapsTab.classList.toggle('hidden', tab !== 'maps')
   aiTab.classList.toggle('hidden', tab !== 'ai')
   if (tab === 'library') renderLibrary()
-  if (tab === 'study') renderStudy('commentary')
+  if (tab === 'study') {
+    // Only initialise if first visit; don't reset mode on return visits
+    if (window.StudyViewer && !window.StudyViewer._initialised) {
+      window.StudyViewer._initialised = true
+      renderStudy('amharic-commentary')
+    }
+  }
   if (tab === 'maps') renderMaps('gallery')
   if (tab === 'ai') renderAi()
 }
@@ -1286,9 +1391,8 @@ $('mapsBackBtn').addEventListener('click', () => switchTab('reader'))
 $('aiBtn').addEventListener('click', () => switchTab('ai'))
 $('aiBackBtn').addEventListener('click', () => switchTab('reader'))
 
-document.querySelectorAll('.study-mode').forEach(button => {
-  button.addEventListener('click', () => renderStudy(button.dataset.studyMode))
-})
+// Study mode buttons are handled entirely by study-viewer.js
+// renderer.js does not add extra listeners to .study-mode buttons
 
 document.querySelectorAll('.maps-mode').forEach(button => {
   button.addEventListener('click', () => renderMaps(button.dataset.mapsMode))
@@ -1473,7 +1577,7 @@ function initDailyVerse () {
       <div class="dv-ref">${book.title} ${ci + 1}:${vi + 1} — KJV</div>
       <button class="dv-goto" data-bi="${bi}" data-ci="${ci}">Read chapter →</button>
     `
-    el.style.display = ''
+    el.style.display = 'block'
     el.querySelector('.dv-goto').addEventListener('click', () => {
       state.bookIdx    = bi
       state.chapterIdx = ci
@@ -1484,7 +1588,7 @@ function initDailyVerse () {
       renderBookList()
       renderChapterGrid()
       render()
-      showTab('reader')
+      switchTab('reader')
     })
   } catch (_) {
     el.style.display = 'none'
@@ -1595,13 +1699,12 @@ function renderReadingHistoryMenu () {
       renderBookList()
       renderChapterGrid()
       render()
-      showTab('reader')
+      switchTab('reader')
       $('historyPanel') && $('historyPanel').classList.add('hidden')
     })
   })
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════

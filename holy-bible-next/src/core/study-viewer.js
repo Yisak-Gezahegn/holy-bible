@@ -448,6 +448,7 @@
 
   // ── Public API (accessed from renderer.js) ────────────────────────────────
   window.StudyViewer = {
+    _initialised: false,
     openCommentaryForVerse,
     setMode,
     openPageViewer

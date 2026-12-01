@@ -39,7 +39,8 @@ const ALLOWED_STUDY_FILES = new Set([
 const RESOURCE1_DIR = path.join(__dirname, '..', 'Resource1')
 const RESOURCE1_IMAGE_DIRS = {
   'amharic_commentary': path.join(RESOURCE1_DIR, 'Comentary', 'amharic_commentary', 'pages'),
-  'amharic_dictionary': path.join(RESOURCE1_DIR, 'amharic_dictionary', 'pages')
+  'amharic_dictionary': path.join(RESOURCE1_DIR, 'amharic_dictionary', 'pages'),
+  'map_image':          path.join(RESOURCE1_DIR, 'map_image')
 }
 
 function resolveIcon () {
@@ -120,8 +121,8 @@ ipcMain.on('resource1:page-image', (event, { collection, filename }) => {
     event.returnValue = { ok: false, error: 'Unknown image collection.' }
     return
   }
-  // Only allow safe filenames: letters, digits, underscore, hyphen, dot — no path separators
-  if (!/^[\w\-]+\.jpg$/i.test(filename)) {
+  // Only allow safe filenames — no path separators, only jpg/jfif/png/webp
+  if (!/^[\w\- ]+\.(jpg|jfif|png|webp)$/i.test(filename)) {
     event.returnValue = { ok: false, error: 'Invalid image filename.' }
     return
   }

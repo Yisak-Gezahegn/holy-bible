@@ -1,79 +1,320 @@
 {
-  "catalogVersion": 1,
-  "status": "offline-images-only",
-  "maps": [],
-  "locations": [],
-  "journeys": [],
-  "imageGallery": [
+  "catalogVersion": 2,
+  "status": "resource1-map-images",
+  "source": "Resource1/map_image",
+  "note": "All images are served directly from Resource1 via IPC — not bundled in app.",
+  "locations": [
     {
-      "id": "bible1",
-      "title": "Bible image 1",
-      "file": "assets/bible-images/bible1.jpg",
-      "source": "Resource1/Images/bible1.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "alexandria",
+      "name": "Alexandria",
+      "region": "Egypt",
+      "testament": "NT",
+      "bibleRefs": ["Acts 6:9", "Acts 18:24", "Acts 27:6"],
+      "description": "Major port city in Egypt, home of Apollos and an important early Christian community.",
+      "images": ["Alexandria.jpg","Alexandria1.jpg"],
+      "maps": ["Alexandria_map.jpg","Alexandria_map2.jpg"]
     },
     {
-      "id": "bible2",
-      "title": "Bible image 2",
-      "file": "assets/bible-images/bible2.jpg",
-      "source": "Resource1/Images/bible2.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "antioch",
+      "name": "Antioch",
+      "region": "Syria",
+      "testament": "NT",
+      "bibleRefs": ["Acts 11:26", "Acts 13:1", "Galatians 2:11"],
+      "description": "City where followers of Jesus were first called Christians. Base of Paul's missionary journeys.",
+      "images": ["Antioch.jpg","Antioch1.jpg"],
+      "maps": ["Antioch_map.jpg","Antioch_map2.jpg"]
     },
     {
-      "id": "bible3",
-      "title": "Bible image 3",
-      "file": "assets/bible-images/bible3.jpg",
-      "source": "Resource1/Images/bible3.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "athens",
+      "name": "Athens",
+      "region": "Greece",
+      "testament": "NT",
+      "bibleRefs": ["Acts 17:15-34", "1 Thessalonians 3:1"],
+      "description": "Paul preached at the Areopagus in Athens, addressing the altar 'To an Unknown God'.",
+      "images": ["Athens.jpg","Athens1.jpg","Athens2.jpg","Athens3.jpg"],
+      "maps": ["Athens_map.jpg","Athens_map1.jpg","Athens_map2.jpg"]
     },
     {
-      "id": "bible4",
-      "title": "Bible image 4",
-      "file": "assets/bible-images/bible4.jpg",
-      "source": "Resource1/Images/bible4.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "babylon",
+      "name": "Babylon",
+      "region": "Mesopotamia",
+      "testament": "both",
+      "bibleRefs": ["2 Kings 24:1", "Jeremiah 25:9", "Daniel 1:1", "1 Peter 5:13"],
+      "description": "Capital of the Babylonian Empire. The Jewish people were exiled here. Used symbolically in Revelation.",
+      "images": ["Babylon.jpg","Babylon1.jpg","Babylon2.jpg"],
+      "maps": ["Babylon_map.jpg","Babylon_map1.jpg","Babylon_map2.jpg"]
     },
     {
-      "id": "bible5",
-      "title": "Bible image 5",
-      "file": "assets/bible-images/bible5.jpg",
-      "source": "Resource1/Images/bible5.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "bethel",
+      "name": "Bethel",
+      "region": "Canaan",
+      "testament": "OT",
+      "bibleRefs": ["Genesis 12:8", "Genesis 28:19", "1 Kings 12:29"],
+      "description": "Jacob named this place Bethel (House of God) after his vision of a ladder reaching to heaven.",
+      "images": ["Bethel.jpg"],
+      "maps": ["Bethel_map.jpg"]
     },
     {
-      "id": "bible6",
-      "title": "Bible image 6",
-      "file": "assets/bible-images/bible6.jpg",
-      "source": "Resource1/Images/bible6.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "bethlehem",
+      "name": "Bethlehem",
+      "region": "Judea",
+      "testament": "both",
+      "bibleRefs": ["Ruth 1:1", "Micah 5:2", "Matthew 2:1", "Luke 2:4"],
+      "description": "Birthplace of David and of Jesus Christ. Called the City of David.",
+      "images": ["Betelehem.jfif","Betelehem_temp.jfif"],
+      "maps": ["Betelehem_map.jfif","Betelehem_map1.jfif","Betelehem_map3.jfif"]
     },
     {
-      "id": "bible7",
-      "title": "Bible image 7",
-      "file": "assets/bible-images/bible7.jpg",
-      "source": "Resource1/Images/bible7.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "caesarea",
+      "name": "Caesarea",
+      "region": "Judea",
+      "testament": "NT",
+      "bibleRefs": ["Acts 8:40", "Acts 10:1", "Acts 21:8", "Acts 23:33"],
+      "description": "Major Roman port city. Home of Cornelius, the first Gentile convert. Paul was imprisoned here.",
+      "images": ["Caesarea.jpg","Caesarea1.jpg","Caesarea2.jpg","Caesarea3.jpg"],
+      "maps": ["Caesarea_map.jpg","Caesarea_map1.jpg"]
     },
     {
-      "id": "bible8",
-      "title": "Bible image 8",
-      "file": "assets/bible-images/bible8.jpg",
-      "source": "Resource1/Images/bible8.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "capernaum",
+      "name": "Capernaum",
+      "region": "Galilee",
+      "testament": "NT",
+      "bibleRefs": ["Matthew 4:13", "Mark 1:21", "Luke 4:31", "John 6:59"],
+      "description": "Jesus' base of ministry in Galilee. Home of Peter and Andrew. Many miracles performed here.",
+      "images": ["Capernaum.jfif","Capernaum1.jfif","Capernaum2.jfif","Capernaum3.jfif"],
+      "maps": ["Capernaum_map.jfif","Capernaum_map1.jfif","Capernaum_map2.jfif"]
     },
     {
-      "id": "bible9",
-      "title": "Bible image 9",
-      "file": "assets/bible-images/bible9.jpg",
-      "source": "Resource1/Images/bible9.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "corinth",
+      "name": "Corinth",
+      "region": "Greece",
+      "testament": "NT",
+      "bibleRefs": ["Acts 18:1", "1 Corinthians 1:2", "2 Corinthians 1:1"],
+      "description": "Major commercial city of Greece. Paul founded a church here and wrote two epistles to the Corinthians.",
+      "images": ["Corinth.jpg","Corinth1.jpg","Corinth2.jpg"],
+      "maps": ["Corinth_map.jpg","Corinth_map1.jpg","Corinth_map2.jpg"]
     },
     {
-      "id": "bible10",
-      "title": "Bible image 10",
-      "file": "assets/bible-images/bible10.jpg",
-      "source": "Resource1/Images/bible10.jpg",
-      "verificationStatus": "supplied-image-not-location-map"
+      "id": "damascus",
+      "name": "Damascus",
+      "region": "Syria",
+      "testament": "both",
+      "bibleRefs": ["Genesis 15:2", "Isaiah 17:1", "Acts 9:3", "Acts 22:6"],
+      "description": "One of the oldest continuously inhabited cities. Paul's dramatic conversion happened on the road to Damascus.",
+      "images": ["Damascus.jpg","Damascus1.jpg","Damascus2.jpg"],
+      "maps": ["Damascus_map.jpg","Damascus_map1.jpg"]
+    },
+    {
+      "id": "egypt",
+      "name": "Egypt",
+      "region": "Africa",
+      "testament": "both",
+      "bibleRefs": ["Genesis 12:10", "Exodus 1:1", "Matthew 2:13", "Hebrews 11:27"],
+      "description": "Land of Israel's slavery and exodus. Joseph ruled here. Mary and Joseph fled to Egypt with Jesus.",
+      "images": ["Egypt.jpg","Egypt1.jpg"],
+      "maps": ["Egypt_map.jpg","Egypt_map1.jpg"]
+    },
+    {
+      "id": "ephesus",
+      "name": "Ephesus",
+      "region": "Asia Minor",
+      "testament": "NT",
+      "bibleRefs": ["Acts 18:19", "Acts 19:1", "Ephesians 1:1", "Revelation 2:1"],
+      "description": "Major city in Asia Minor. Paul ministered here for over two years. Home of Artemis temple.",
+      "images": ["Ephesus.jpg","Ephesus1.jpg","Ephesus2.jpg","Ephesus3.jpg","Ephesus4.jpg"],
+      "maps": ["Ephesus_map.jpg"]
+    },
+    {
+      "id": "gethsemane",
+      "name": "Gethsemane",
+      "region": "Jerusalem",
+      "testament": "NT",
+      "bibleRefs": ["Matthew 26:36", "Mark 14:32", "Luke 22:39", "John 18:1"],
+      "description": "Garden at the foot of the Mount of Olives where Jesus prayed before his arrest.",
+      "images": ["Gethsemane.jpg","Gethsemane1.jpg","Gethsemane2.jpg"],
+      "maps": ["Gethsemane_map.jpg"]
+    },
+    {
+      "id": "hebron",
+      "name": "Hebron",
+      "region": "Canaan / Judea",
+      "testament": "both",
+      "bibleRefs": ["Genesis 13:18", "Genesis 23:19", "2 Samuel 2:1"],
+      "description": "Abraham, Isaac, and Jacob are buried here in the Cave of Machpelah. David ruled from Hebron for 7 years.",
+      "images": ["Hebron.jpg","Hebron1.jpg"],
+      "maps": ["Hebron_map.jpg"]
+    },
+    {
+      "id": "jericho",
+      "name": "Jericho",
+      "region": "Jordan Valley",
+      "testament": "both",
+      "bibleRefs": ["Joshua 6:1", "Luke 10:30", "Luke 19:1"],
+      "description": "One of the world's oldest cities. The walls fell at Joshua's command. Zacchaeus lived here.",
+      "images": ["Jericho.jfif","Jericho1.jfif","Jericho2.jfif","Jericho3.jfif","Jericho4.jfif","Jericho5.jfif","Jericho6.jfif"],
+      "maps": ["Jericho_map.jfif","Jericho_map1.jfif"]
+    },
+    {
+      "id": "jerusalem",
+      "name": "Jerusalem",
+      "region": "Judea",
+      "testament": "both",
+      "bibleRefs": ["2 Samuel 5:6", "Psalm 122:1", "Matthew 21:1", "Luke 2:22", "Acts 1:4"],
+      "description": "The holy city. David's capital. Location of the Temple, the Last Supper, Crucifixion, and Resurrection.",
+      "images": ["Jerusalem.jfif","Jerusalem1.jfif","Jerusalem2.jfif","jerusalem_temp.jfif"],
+      "maps": ["Jerusalem_map.jfif","jerusalem_map2.jfif","jerusalem_map3.jfif"]
+    },
+    {
+      "id": "joppa",
+      "name": "Joppa (Jaffa)",
+      "region": "Mediterranean Coast",
+      "testament": "both",
+      "bibleRefs": ["Jonah 1:3", "Acts 9:36", "Acts 10:5"],
+      "description": "Port city where Jonah fled to Tarshish. Peter raised Dorcas here and received the vision of the sheet.",
+      "images": ["Joppa.jpg","Joppa1.jpg","Joppa2.jpg"],
+      "maps": ["Joppa_map.jpg","Joppa_map1.jpg"]
+    },
+    {
+      "id": "megiddo",
+      "name": "Megiddo",
+      "region": "Jezreel Valley",
+      "testament": "both",
+      "bibleRefs": ["Joshua 12:21", "1 Kings 9:15", "Revelation 16:16"],
+      "description": "Strategic fortress city guarding the Jezreel Valley. Associated with Armageddon in Revelation.",
+      "images": ["Megiddo.jpg","Megiddo1.jpg","Megiddo2.jpg"],
+      "maps": ["Megiddo_map.jpg","Megiddo_map2.jpg"]
+    },
+    {
+      "id": "mount-of-olives",
+      "name": "Mount of Olives",
+      "region": "Jerusalem",
+      "testament": "both",
+      "bibleRefs": ["Zechariah 14:4", "Matthew 24:3", "Luke 19:37", "Acts 1:12"],
+      "description": "Jesus taught here, ascended to heaven from here. Site of prophecy about His return.",
+      "images": ["Mount of Olives.jpg","Mount of Olives1.jpg","Mount of Olives3.jpg"],
+      "maps": ["Mount of Olives_map.jpg"]
+    },
+    {
+      "id": "mount-sinai",
+      "name": "Mount Sinai",
+      "region": "Sinai Peninsula",
+      "testament": "both",
+      "bibleRefs": ["Exodus 19:11", "Exodus 20:1", "1 Kings 19:8", "Galatians 4:25"],
+      "description": "God gave Moses the Ten Commandments here. Elijah fled here. Called Mount Horeb in some texts.",
+      "images": ["Mount Sinai.jpg","Mount Sinai1.jpg","Mount Sinai3.jpg"],
+      "maps": ["Mount Sinai_map.jpg","Mount Sinai_map2.jpg"]
+    },
+    {
+      "id": "nazareth",
+      "name": "Nazareth",
+      "region": "Galilee",
+      "testament": "NT",
+      "bibleRefs": ["Luke 1:26", "Luke 2:51", "Matthew 2:23", "Luke 4:16"],
+      "description": "Hometown of Jesus. He grew up here and announced His mission reading Isaiah in the synagogue.",
+      "images": ["Nazreth.jfif","Nazreth2.jfif","Nazreth_society.jfif"],
+      "maps": ["Nazreth_map.jfif","Nazreth_map2.jfif","Nazreth_map3.jfif"]
+    },
+    {
+      "id": "nineveh",
+      "name": "Nineveh",
+      "region": "Assyria",
+      "testament": "OT",
+      "bibleRefs": ["Jonah 1:2", "Jonah 3:3", "Nahum 1:1", "Matthew 12:41"],
+      "description": "Capital of the Assyrian Empire. Jonah preached here. The city repented but later fell to Babylon.",
+      "images": ["Nineveh.jpg","Nineveh1.jpg","Nineveh2.jpg","Nineveh3.jpg"],
+      "maps": ["Nineveh_map.jpg","Nineveh_map1.jpg"]
+    },
+    {
+      "id": "philippi",
+      "name": "Philippi",
+      "region": "Macedonia",
+      "testament": "NT",
+      "bibleRefs": ["Acts 16:12", "Philippians 1:1"],
+      "description": "First European city where Paul preached. Lydia was baptised here. Paul and Silas imprisoned here.",
+      "images": ["Philippi2.jpg"],
+      "maps": ["Philippi_map.jpg","Philippi_map1.jpg","Philippi_map2.jpg"]
+    },
+    {
+      "id": "rome",
+      "name": "Rome",
+      "region": "Italy",
+      "testament": "NT",
+      "bibleRefs": ["Acts 18:2", "Acts 28:14", "Romans 1:7"],
+      "description": "Capital of the Roman Empire. Paul wrote his greatest epistle to the Romans. He was imprisoned and martyred here.",
+      "images": ["Rome.jpg","Rome1.jpg","Rome2.jpg"],
+      "maps": ["Rome_map.jpg","Rome_map1.jpg"]
+    },
+    {
+      "id": "samaria",
+      "name": "Samaria",
+      "region": "Israel",
+      "testament": "both",
+      "bibleRefs": ["1 Kings 16:24", "John 4:5", "Acts 1:8", "Acts 8:5"],
+      "description": "Capital of the northern kingdom of Israel. Jesus spoke to the Samaritan woman at Jacob's Well.",
+      "images": ["Samaria.jpg","Samaria2.jpg"],
+      "maps": ["Samaria_map.jpg","Samaria_map1.jpg","Samaria_map2.jpg"]
+    },
+    {
+      "id": "sea-of-galilee",
+      "name": "Sea of Galilee",
+      "region": "Galilee",
+      "testament": "NT",
+      "bibleRefs": ["Matthew 4:18", "Matthew 14:25", "Mark 6:48", "John 6:1"],
+      "description": "Jesus walked on water here, calmed the storm, and called his disciples who were fishermen.",
+      "images": ["Sea of Galilee.jfif"],
+      "maps": ["Sea of Galilee_map.jpg","Locator-map-Sea-of-Galilee.webp"]
+    },
+    {
+      "id": "sidon",
+      "name": "Sidon",
+      "region": "Phoenicia",
+      "testament": "both",
+      "bibleRefs": ["Genesis 10:15", "Matthew 11:21", "Luke 4:26"],
+      "description": "Ancient Phoenician city. Jesus visited the region. Elijah stayed with the widow of Zarephath nearby.",
+      "images": ["Sidon.jpg","Sidon1.jpg","Sidon2.jpg"],
+      "maps": ["Sidon_map.jpg"]
+    },
+    {
+      "id": "sodom",
+      "name": "Sodom and Gomorrah",
+      "region": "Dead Sea Region",
+      "testament": "both",
+      "bibleRefs": ["Genesis 13:10", "Genesis 19:24", "Matthew 10:15", "2 Peter 2:6"],
+      "description": "Cities destroyed by God because of their wickedness. Lot's wife became a pillar of salt.",
+      "images": ["Sodom.jfif"],
+      "maps": ["Sodom_map.jpg","4d598-sodom-gomorrah-map.jpg"]
+    },
+    {
+      "id": "tyre",
+      "name": "Tyre",
+      "region": "Phoenicia",
+      "testament": "both",
+      "bibleRefs": ["Isaiah 23:1", "Ezekiel 26:1", "Matthew 11:21", "Acts 21:3"],
+      "description": "Great Phoenician port city. Condemned by the prophets. Jesus visited its region.",
+      "images": ["Tyre.jpg","Tyre1.jpg"],
+      "maps": ["Tyre_map.jpg","Tyre_map1.jpg"]
+    },
+    {
+      "id": "paul-journeys",
+      "name": "Paul's Missionary Journeys",
+      "region": "Mediterranean World",
+      "testament": "NT",
+      "bibleRefs": ["Acts 13:1", "Acts 15:36", "Acts 18:23", "Acts 27:1"],
+      "description": "Three missionary journeys and a voyage to Rome. Paul planted churches across the Roman world.",
+      "images": ["paul journey.jfif"],
+      "maps": ["paul_journy.png"]
     }
+  ],
+  "imageGallery": [
+    {"id":"bible1","title":"Bible image 1","file":"assets/bible-images/bible1.jpg","source":"Resource1/Images/bible1.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible2","title":"Bible image 2","file":"assets/bible-images/bible2.jpg","source":"Resource1/Images/bible2.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible3","title":"Bible image 3","file":"assets/bible-images/bible3.jpg","source":"Resource1/Images/bible3.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible4","title":"Bible image 4","file":"assets/bible-images/bible4.jpg","source":"Resource1/Images/bible4.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible5","title":"Bible image 5","file":"assets/bible-images/bible5.jpg","source":"Resource1/Images/bible5.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible6","title":"Bible image 6","file":"assets/bible-images/bible6.jpg","source":"Resource1/Images/bible6.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible7","title":"Bible image 7","file":"assets/bible-images/bible7.jpg","source":"Resource1/Images/bible7.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible8","title":"Bible image 8","file":"assets/bible-images/bible8.jpg","source":"Resource1/Images/bible8.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible9","title":"Bible image 9","file":"assets/bible-images/bible9.jpg","source":"Resource1/Images/bible9.jpg","verificationStatus":"supplied-image"},
+    {"id":"bible10","title":"Bible image 10","file":"assets/bible-images/bible10.jpg","source":"Resource1/Images/bible10.jpg","verificationStatus":"supplied-image"}
   ]
 }

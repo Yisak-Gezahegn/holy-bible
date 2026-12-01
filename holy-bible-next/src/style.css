@@ -1547,6 +1547,7 @@ body.night .search-text mark { background: #665500; color: #fff; }
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  background-color: #2a0e00;
   background-image: var(--daily-bg), linear-gradient(160deg, #3a1a00 0%, #1a0a00 100%);
   background-size: cover;
   background-position: center;

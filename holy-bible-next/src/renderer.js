@@ -1615,6 +1615,16 @@ function initDailyVerse () {
     // Show popup
     popup.classList.remove('hidden')
 
+    // Apply background immediately if already resolved (async initBgImage may have finished)
+    // The initBgImage onload callback also sets this, but set it here too for reliability
+    const card = popup.querySelector('.dv-card')
+    if (card) {
+      const currentBg = document.documentElement.style.getPropertyValue('--daily-bg')
+      if (currentBg && currentBg !== 'none') {
+        card.style.backgroundImage = `${currentBg}, linear-gradient(160deg, #3a1a00 0%, #1a0a00 100%)`
+      }
+    }
+
     // Countdown — 20 seconds
     const DURATION = 20000
     let start = Date.now()
@@ -1687,8 +1697,37 @@ const BG_IMAGES = BG_IMAGE_FILENAMES.map(filename => {
 
 function initBgImage () {
   const dayIndex = Math.floor(Date.now() / 86400000)
-  const imgPath  = BG_IMAGES[dayIndex % BG_IMAGES.length]
-  document.documentElement.style.setProperty('--daily-bg', `url("${imgPath}")`)
+  const imgUri   = BG_IMAGES[dayIndex % BG_IMAGES.length]
+
+  // Load the image, convert to base64 data URI via canvas,
+  // then apply to CSS variable (file:// URIs cannot be used directly in CSS background-image)
+  const img = new Image()
+  img.onload = () => {
+    try {
+      const canvas  = document.createElement('canvas')
+      // Scale down for the CSS background (max 1200px wide to save memory)
+      const maxW    = 1200
+      const scale   = Math.min(1, maxW / (img.naturalWidth || img.width))
+      canvas.width  = Math.round((img.naturalWidth  || img.width)  * scale)
+      canvas.height = Math.round((img.naturalHeight || img.height) * scale)
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      const dataUri = canvas.toDataURL('image/jpeg', 0.82)
+      document.documentElement.style.setProperty('--daily-bg', `url("${dataUri}")`)
+
+      // Also apply directly to the card as a belt-and-suspenders fallback
+      const card = document.querySelector('.dv-card')
+      if (card) card.style.backgroundImage = `url("${dataUri}"), linear-gradient(160deg, #3a1a00 0%, #1a0a00 100%)`
+    } catch (_) {
+      // Canvas failed — apply solid fallback
+      document.documentElement.style.setProperty('--daily-bg', 'none')
+    }
+  }
+  img.onerror = () => {
+    document.documentElement.style.setProperty('--daily-bg', 'none')
+  }
+  // No crossOrigin needed for file:// same-origin in Electron
+  img.src = imgUri
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -2209,7 +2248,7 @@ renderBookList()
 renderChapterGrid()
 render()
 applyUserSettings()
-initDailyVerse()
-initBgImage()
+initBgImage()           // loads background image async — runs first so it's ready for popup
+initDailyVerse()        // shows popup — background may already be loaded if fast
 loadReadingHistory()
 renderReadingHistoryMenu()

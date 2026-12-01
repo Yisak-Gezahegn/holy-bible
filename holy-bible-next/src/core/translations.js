@@ -50,13 +50,6 @@
       licenseStatus: 'verify-before-distribution'
     },
     // ── Amharic ───────────────────────────────────────────────────────────────
-    amh: {
-      id: 'amh', name: 'Amharic Bible', abbreviation: 'AMH',
-      languageName: 'Amharic', languageCode: 'amh', script: 'Ethiopic',
-      file: 'amharic_bible.json', testament: 'full',
-      verificationStatus: 'structural-validation',
-      licenseStatus: 'verify-before-distribution'
-    },
     amharic_nasv: {
       id: 'amharic_nasv', name: 'አዲሱ መደበኛ ትርጒም', abbreviation: 'NASV',
       languageName: 'Amharic', languageCode: 'amh', script: 'Ethiopic',
@@ -77,13 +70,6 @@
       licenseStatus: 'verify-before-distribution'
     },
     // ── Afaan Oromo ───────────────────────────────────────────────────────────
-    orm: {
-      id: 'orm', name: 'Kitaaba Qulqulluu', abbreviation: 'KQ',
-      languageName: 'Afaan Oromo', languageCode: 'orm', script: 'Latin',
-      file: 'oromo_bible.json', testament: 'full',
-      verificationStatus: 'structural-validation',
-      licenseStatus: 'verify-before-distribution'
-    },
     oromo_kw: {
       id: 'oromo_kw', name: 'Kitaaba Waaqaa (Borana)', abbreviation: 'KW',
       languageName: 'Afaan Oromo (Borana)', languageCode: 'orm', script: 'Latin',
@@ -133,6 +119,18 @@
       verificationStatus: 'structural-validation-with-gaps',
       licenseStatus: 'cc-by-nc-nd-3.0',
       dataNote: 'New Testament only. OT books are empty placeholders. ~180 verse gaps in source.'
+    },
+    // ── Dawro ────────────────────────────────────────────────────────────────
+    dawro: {
+      id: 'dawro', name: "Geeshsha Mas'aafaa (Dawro)", abbreviation: 'DAW',
+      languageName: 'Dawro', languageCode: 'dwr', script: 'Latin',
+      file: 'dawro.json', testament: 'full',
+      publisher: 'The Word for the World International',
+      copyright: '© 2024 The Word for the World International',
+      licenseNote: 'CC BY-SA 4.0 — Attribution, ShareAlike',
+      verificationStatus: 'structural-validation-with-gaps',
+      licenseStatus: 'cc-by-sa-4.0',
+      dataNote: '273 verse gaps (empty strings) from PDF source extraction.'
     }
   }
 

@@ -48,27 +48,28 @@ const BIBLE_CACHE = {}
 
 const VERSION_DEFS = {
   eng: [
-    { id: 'kjv',  label: 'KJV',  file: 'en_kjv.json',  norm: normalizeEng,    meta: window.HolyBibleTranslations.getTranslation('kjv') },
-    { id: 'niv',  label: 'NIV',  file: 'en_niv.json',   norm: normalizeEng,    meta: window.HolyBibleTranslations.getTranslation('niv') }
+    { id: 'kjv',  label: 'KJV — King James Version',       file: 'en_kjv.json',       norm: normalizeEng,    meta: window.HolyBibleTranslations.getTranslation('kjv') },
+    { id: 'niv',  label: 'NIV — New International Version', file: 'en_niv.json',        norm: normalizeEng,    meta: window.HolyBibleTranslations.getTranslation('niv') }
   ],
   amh: [
-    { id: 'amh',         label: 'አማርኛ',  file: 'amharic_bible.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amh') },
-    { id: 'amharic_nasv',label: 'NASV',   file: 'amharic_nasv.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nasv') },
-    { id: 'amharic_nst', label: 'NST',    file: 'amharic_nst.json',   norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nst') }
+    { id: 'amharic_nasv', label: 'NASV — አዲሱ መደበኛ ትርጒም',        file: 'amharic_nasv.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nasv') },
+    { id: 'amharic_nst',  label: 'NST — አዲሱ መደበኛ ትርጉም (2005)',   file: 'amharic_nst.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nst') }
   ],
   orm: [
-    { id: 'orm',      label: 'Kitaaba Qulqulluu', file: 'oromo_bible.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('orm') },
-    { id: 'oromo_kw', label: 'Kitaaba Waaqaa',    file: 'oromo_kw.json',    norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('oromo_kw') },
-    { id: 'guji',     label: 'Kitaaba Woyyuu',    file: 'guji.json',        norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('guji') }
+    { id: 'oromo_kw', label: 'KW — Kitaaba Waaqaa (Borana)', file: 'oromo_kw.json',    norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('oromo_kw') },
+    { id: 'guji',     label: 'GJI — Kitaaba Woyyuu (Guji)',  file: 'guji.json',         norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('guji') }
   ],
   sid: [
-    { id: 'sidamo',   label: 'Qullaawa Maxaafa',       file: 'sidamo.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('sidamo') }
+    { id: 'sidamo',   label: 'QMX — Qullaawa Maxaafa',       file: 'sidamo.json',       norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('sidamo') }
   ],
   som: [
-    { id: 'somali',   label: 'Kitaabka Quduuska Ah',   file: 'somali.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('somali') }
+    { id: 'somali',   label: 'JIM — Kitaabka Quduuska Ah',   file: 'somali.json',       norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('somali') }
   ],
   wal: [
-    { id: 'wolayita', label: 'Wolaytta (NT)',           file: 'wolayita.json',norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('wolayita') }
+    { id: 'wolayita', label: 'WAL — Wolaytta (NT only)',      file: 'wolayita.json',     norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('wolayita') }
+  ],
+  dwr: [
+    { id: 'dawro',    label: "DAW — Geeshsha Mas'aafaa",      file: 'dawro.json',        norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('dawro') }
   ]
 }
 
@@ -78,14 +79,15 @@ for (const defs of Object.values(VERSION_DEFS)) {
   for (const v of defs) VERSION_BY_ID[v.id] = v
 }
 
-// Language tab → default version
+// Language code → default version
 const LANG_DEFAULT_VERSION = {
   eng: 'kjv',
-  amh: 'amh',
-  orm: 'orm',
+  amh: 'amharic_nasv',
+  orm: 'oromo_kw',
   sid: 'sidamo',
   som: 'somali',
-  wal: 'wolayita'
+  wal: 'wolayita',
+  dwr: 'dawro'
 }
 
 function getBible (versionId) {
@@ -101,8 +103,8 @@ function getBible (versionId) {
   return BIBLE_CACHE[versionId]
 }
 
-// Pre-load the three main bibles on startup (others load on demand)
-;['kjv','amh','orm'].forEach(getBible)
+// Pre-load the two main bibles on startup (others load on demand)
+;['kjv','amharic_nasv'].forEach(getBible)
 
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1229,17 +1231,15 @@ function switchTab (tab) {
 // EVENT LISTENERS
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Language buttons (original topbar design)
-document.querySelectorAll('.lang-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'))
-    btn.classList.add('active')
-    state.lang       = btn.dataset.lang
+// Language dropdown
+const langSelect = $('langSelect')
+if (langSelect) {
+  langSelect.addEventListener('change', () => {
+    state.lang       = langSelect.value
     state.bookIdx    = 0
     state.chapterIdx = 0
     state.testament  = 'ot'
-    otBtn.classList.add('active'); ntBtn.classList.remove('active')
-    // Set default version for this language
+    if (otBtn) { otBtn.classList.add('active'); ntBtn.classList.remove('active') }
     const defaultVersion = LANG_DEFAULT_VERSION[state.lang]
     if (defaultVersion) state.version = defaultVersion
     populateVersionSelect()
@@ -1247,7 +1247,7 @@ document.querySelectorAll('.lang-btn').forEach(btn => {
     renderChapterGrid()
     render()
   })
-})
+}
 
 // Testament tabs
 otBtn.addEventListener('click', () => {

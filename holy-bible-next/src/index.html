@@ -13,13 +13,32 @@
   <header class="topbar">
     <div class="app-title">✝ Holy Bible</div>
 
-    <div class="lang-tabs">
-      <button class="lang-btn active" data-lang="eng">English</button>
-      <button class="lang-btn" data-lang="amh">አማርኛ</button>
-      <button class="lang-btn" data-lang="orm">Afaan Oromo</button>
-      <button class="lang-btn" data-lang="sid">Sidamo</button>
-      <button class="lang-btn" data-lang="som">Somali</button>
-      <button class="lang-btn" data-lang="wal">Wolayita</button>
+    <!-- Language + Translation combined selector -->
+    <div class="lang-selector-wrap">
+      <label class="lang-selector-label" for="langSelect">🌐</label>
+      <select id="langSelect" class="lang-select" title="Select language">
+        <optgroup label="English">
+          <option value="eng" selected>English</option>
+        </optgroup>
+        <optgroup label="አማርኛ — Amharic">
+          <option value="amh">አማርኛ (Amharic)</option>
+        </optgroup>
+        <optgroup label="Afaan Oromo">
+          <option value="orm">Afaan Oromo</option>
+        </optgroup>
+        <optgroup label="Sidamo">
+          <option value="sid">Sidamo</option>
+        </optgroup>
+        <optgroup label="Somali">
+          <option value="som">Somali</option>
+        </optgroup>
+        <optgroup label="Wolayita">
+          <option value="wal">Wolayita</option>
+        </optgroup>
+        <optgroup label="Dawro">
+          <option value="dwr">Dawro</option>
+        </optgroup>
+      </select>
     </div>
 
     <div class="view-tabs">

@@ -21,10 +21,13 @@ test('canonical references contain 66 unique books', () => {
 })
 
 test('translation metadata identifies language and source file', () => {
-  const amharic = getTranslation('amh')
+  const amharic = getTranslation('amharic_nasv')
   assert.equal(amharic.languageCode, 'amh')
   assert.equal(amharic.script, 'Ethiopic')
-  assert.equal(amharic.file, 'amharic_bible.json')
+  assert.equal(amharic.file, 'amharic_nasv.json')
+  const oromo = getTranslation('oromo_kw')
+  assert.equal(oromo.languageCode, 'orm')
+  assert.equal(oromo.file, 'oromo_kw.json')
 })
 
 test('all translation metadata entries have required fields', () => {
@@ -45,9 +48,10 @@ test('English datasets match canonical chapter counts', () => {
 })
 
 test('Amharic and Oromo datasets match canonical chapter counts', () => {
-  for (const filename of ['amharic_bible.json', 'oromo_bible.json']) {
+  for (const filename of ['amharic_nasv.json', 'amharic_nst.json', 'oromo_kw.json']) {
     const data = JSON.parse(fs.readFileSync(path.join(dataDir, filename), 'utf8'))
-    assert.deepEqual(validateChapterCounts(data.books, 'object'), [])
+    assert.deepEqual(validateChapterCounts(data.books, 'object'), [],
+      `${filename} failed chapter count validation`)
   }
 })
 

@@ -146,11 +146,10 @@ function initParallelSelects () {
   s2.addEventListener('change', () => { parallelState.col2 = s2.value; renderParallel() })
   s3.addEventListener('change', () => { parallelState.col3 = s3.value; renderParallel() })
 }
-initParallelSelects()
+// initParallelSelects() is called in the INIT section below, after $ is defined
 
 // Pre-load the two main bibles on startup (others load on demand)
 ;['kjv', 'amharic_nasv'].forEach(getBible)
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PERSISTENCE — localStorage
@@ -1603,8 +1602,10 @@ function renderReadingHistoryMenu () {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
+initParallelSelects()   // needs $ — must come after DOM refs are defined above
 populateVersionSelect()
 renderBookList()
 renderChapterGrid()

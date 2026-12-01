@@ -264,9 +264,8 @@
         </div>
         <div class="maps-layout">
           <aside class="maps-sidebar">
-            <button class="maps-mode active" data-maps-mode="gallery">Offline Gallery</button>
-            <button class="maps-mode" data-maps-mode="locations">Locations</button>
-            <button class="maps-mode" data-maps-mode="online">Online Maps</button>
+            <button class="maps-mode active" data-maps-mode="locations">📍 Locations</button>
+            <button class="maps-mode" data-maps-mode="online">🌐 Online Maps</button>
           </aside>
           <main class="maps-content">
             <div id="mapsStatus" class="maps-status"></div>
@@ -356,8 +355,31 @@
     <button type="button" id="contextSelectBtn" role="menuitem">Select verse</button>
     <button type="button" id="contextCopyBtn" role="menuitem">Copy verse</button>
     <button type="button" id="contextCopySelectedBtn" role="menuitem">Copy selected verses</button>
-    <button type="button" id="contextShareBtn" role="menuitem">Share verse</button>
+    <button type="button" id="contextShareBtn" role="menuitem">🖼 Share as Image</button>
     <button type="button" id="contextClearSelectionBtn" role="menuitem">Clear selection</button>
+  </div>
+
+  <!-- VERSE IMAGE SHARE OVERLAY -->
+  <div id="verseShareOverlay" class="verse-share-overlay hidden">
+    <div class="vso-backdrop"></div>
+    <div class="vso-panel">
+      <div class="vso-header">
+        <span>Share Verse as Image</span>
+        <button id="vsoCloseBtn" class="close-btn">✕</button>
+      </div>
+      <div class="vso-body">
+        <canvas id="verseShareCanvas" class="vso-canvas"></canvas>
+        <div class="vso-controls">
+          <label class="vso-label">Background image:</label>
+          <div id="vsoBgPicker" class="vso-bg-picker"></div>
+        </div>
+        <div class="vso-actions">
+          <button id="vsoCopyBtn" class="vso-btn primary">📋 Copy image</button>
+          <button id="vsoSaveBtn" class="vso-btn">💾 Save image</button>
+          <button id="vsoCancelBtn" class="vso-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- SETTINGS PANEL -->

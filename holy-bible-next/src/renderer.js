@@ -785,14 +785,9 @@ $('contextCopySelectedBtn').addEventListener('click', () => {
 
 $('contextShareBtn').addEventListener('click', async () => {
   const verses = getSelectionData()
-  const formatted = window.HolyBibleVerseActions.formatVerseSelection(verses)
-  if (navigator.share) {
-    try { await navigator.share({ title: 'Holy Bible', text: formatted }) }
-    catch (_) {}
-  } else {
-    copyVerseText(verses.map(verse => verse.id))
-  }
   closeVerseContextMenu()
+  if (!verses.length) return
+  openVerseShareOverlay(verses)
 })
 
 $('contextClearSelectionBtn').addEventListener('click', () => {
@@ -1149,29 +1144,8 @@ function renderMaps (mode) {
     return
   }
 
-  if (mode === 'gallery') {
-    // Show Bible image gallery (the 10 general images)
-    status.textContent = '📷 Bible image gallery — from Resource1/Images'
-    catalog.imageGallery.forEach(image => {
-      const card = document.createElement('article')
-      card.className = 'offline-image-card'
-      const img = document.createElement('img')
-      img.src = image.file
-      img.alt = image.title
-      img.loading = 'lazy'
-      img.addEventListener('click', () => img.classList.toggle('expanded'))
-      const caption = document.createElement('div')
-      caption.className = 'offline-image-caption'
-      caption.textContent = image.title
-      card.appendChild(img)
-      card.appendChild(caption)
-      results.appendChild(card)
-    })
-    return
-  }
-
-  if (mode === 'locations') {
-    // Location browser using Resource1/map_image
+  if (mode === 'locations' || mode === 'gallery') {
+    // Location browser using Resource1/map_image (gallery mode redirects here)
     status.textContent = `📍 ${catalog.locations.length} biblical locations — click any to view images and maps`
     renderLocationList(catalog, results)
     return
@@ -1308,7 +1282,7 @@ function switchTab (tab) {
       renderStudy('amharic-commentary')
     }
   }
-  if (tab === 'maps') renderMaps('gallery')
+  if (tab === 'maps') renderMaps('locations')
   if (tab === 'ai') renderAi()
 }
 
@@ -1802,6 +1776,228 @@ function renderReadingHistoryMenu () {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// VERSE IMAGE SHARE
+// Renders selected verse(s) onto a canvas with a Bible image background,
+// then lets the user copy or save the resulting PNG.
+// ═══════════════════════════════════════════════════════════════════════════
+
+// The 10 Bible images used as backgrounds (from assets/bible-images/)
+const SHARE_BG_IMAGES = [
+  'assets/bible-images/bible1.jpg',
+  'assets/bible-images/bible2.jpg',
+  'assets/bible-images/bible3.jpg',
+  'assets/bible-images/bible4.jpg',
+  'assets/bible-images/bible5.jpg',
+  'assets/bible-images/bible6.jpg',
+  'assets/bible-images/bible7.jpg',
+  'assets/bible-images/bible8.jpg',
+  'assets/bible-images/bible9.jpg',
+  'assets/bible-images/bible10.jpg'
+]
+
+let _shareBgIndex = 0   // currently selected background index
+let _shareVerses  = []  // verses being shared
+
+function openVerseShareOverlay (verses) {
+  _shareVerses = verses
+  // Choose today's image as default
+  _shareBgIndex = Math.floor(Date.now() / 86400000) % SHARE_BG_IMAGES.length
+
+  const overlay = $('verseShareOverlay')
+  if (!overlay) return
+  overlay.classList.remove('hidden')
+
+  buildShareBgPicker()
+  drawVerseImage(_shareBgIndex)
+}
+
+function buildShareBgPicker () {
+  const picker = $('vsoBgPicker')
+  if (!picker) return
+  picker.innerHTML = ''
+  SHARE_BG_IMAGES.forEach((src, i) => {
+    const thumb = document.createElement('img')
+    thumb.src = src
+    thumb.alt = `Background ${i + 1}`
+    thumb.className = 'vso-thumb' + (i === _shareBgIndex ? ' selected' : '')
+    thumb.addEventListener('click', () => {
+      _shareBgIndex = i
+      picker.querySelectorAll('.vso-thumb').forEach((t, ti) =>
+        t.classList.toggle('selected', ti === i))
+      drawVerseImage(i)
+    })
+    picker.appendChild(thumb)
+  })
+}
+
+function drawVerseImage (bgIndex) {
+  const canvas = $('verseShareCanvas')
+  if (!canvas) return
+  const ctx = canvas.getContext('2d')
+
+  // Canvas size: 1080×1080 (Instagram square — sharp on all screens)
+  const W = 1080, H = 1080
+  canvas.width  = W
+  canvas.height = H
+
+  const bgSrc = SHARE_BG_IMAGES[bgIndex]
+  const bgImg = new Image()
+  bgImg.onload = () => {
+    // ── Background ────────────────────────────────────────────────────────
+    // Draw image, cover-fit
+    const scale = Math.max(W / bgImg.width, H / bgImg.height)
+    const dw = bgImg.width * scale, dh = bgImg.height * scale
+    ctx.drawImage(bgImg, (W - dw) / 2, (H - dh) / 2, dw, dh)
+
+    // Dark semi-transparent overlay for text legibility
+    const gradient = ctx.createLinearGradient(0, 0, 0, H)
+    gradient.addColorStop(0,   'rgba(0,0,0,0.25)')
+    gradient.addColorStop(0.4, 'rgba(0,0,0,0.60)')
+    gradient.addColorStop(1,   'rgba(0,0,0,0.80)')
+    ctx.fillStyle = gradient
+    ctx.fillRect(0, 0, W, H)
+
+    // ── Cross symbol ─────────────────────────────────────────────────────
+    ctx.fillStyle = 'rgba(255,220,100,0.90)'
+    ctx.font      = 'bold 56px serif'
+    ctx.textAlign = 'center'
+    ctx.fillText('✝', W / 2, 110)
+
+    // ── Verse text ────────────────────────────────────────────────────────
+    const verse     = _shareVerses[0]
+    const extraText = _shareVerses.length > 1
+      ? _shareVerses.slice(1).map(v => v.text).join(' ')
+      : ''
+    const fullText  = verse.text + (extraText ? ' ' + extraText : '')
+    const reference = verse.reference
+
+    ctx.fillStyle   = '#ffffff'
+    ctx.textAlign   = 'center'
+
+    // Wrap text into lines
+    function wrapText (text, maxWidth, fontSize, fontFace) {
+      ctx.font = `${fontSize}px ${fontFace}`
+      const words = text.split(' ')
+      const lines = []
+      let line = ''
+      words.forEach(word => {
+        const test = line ? line + ' ' + word : word
+        if (ctx.measureText(test).width > maxWidth) {
+          if (line) lines.push(line)
+          line = word
+        } else {
+          line = test
+        }
+      })
+      if (line) lines.push(line)
+      return lines
+    }
+
+    // Choose font size so lines fit: start large, reduce if needed
+    const padding    = 90
+    const maxWidth   = W - padding * 2
+    let fontSize     = 52
+    let lines        = []
+    const fontFace   = "'Noto Sans', 'Segoe UI', Arial, sans-serif"
+    while (fontSize >= 28) {
+      lines = wrapText('"' + fullText + '"', maxWidth, fontSize, fontFace)
+      if (lines.length <= 7) break
+      fontSize -= 4
+    }
+
+    const lineHeight = fontSize * 1.42
+    const totalH     = lines.length * lineHeight
+    // Centre vertically in lower 60% of canvas
+    let y = Math.max(200, (H - totalH) / 2 + 60)
+
+    // Subtle text shadow
+    ctx.shadowColor   = 'rgba(0,0,0,0.7)'
+    ctx.shadowBlur    = 10
+    ctx.font          = `italic ${fontSize}px ${fontFace}`
+    lines.forEach(line => {
+      ctx.fillText(line, W / 2, y)
+      y += lineHeight
+    })
+
+    // ── Reference ─────────────────────────────────────────────────────────
+    ctx.shadowBlur  = 6
+    ctx.font        = `bold ${Math.round(fontSize * 0.52)}px ${fontFace}`
+    ctx.fillStyle   = 'rgba(255,215,80,0.95)'
+    ctx.fillText('— ' + reference, W / 2, y + 24)
+
+    // ── Branding footer ───────────────────────────────────────────────────
+    ctx.shadowBlur  = 0
+    ctx.font        = `${Math.round(fontSize * 0.36)}px ${fontFace}`
+    ctx.fillStyle   = 'rgba(255,255,255,0.4)'
+    ctx.fillText('Holy Bible — ✝ — መጽሐፍ ቅዱስ', W / 2, H - 36)
+  }
+  bgImg.onerror = () => {
+    // Fallback: solid dark background
+    ctx.fillStyle = '#1a0a00'
+    ctx.fillRect(0, 0, W, H)
+    bgImg.onload({ target: bgImg })
+  }
+  bgImg.src = bgSrc
+}
+
+// Close share overlay
+function closeShareOverlay () {
+  const overlay = $('verseShareOverlay')
+  if (overlay) overlay.classList.add('hidden')
+}
+
+// Wire up share overlay buttons — called in INIT after $ is defined
+function setupShareOverlay () {
+  const closeBtn  = $('vsoCloseBtn')
+  const cancelBtn = $('vsoCancelBtn')
+  const copyBtn   = $('vsoCopyBtn')
+  const saveBtn   = $('vsoSaveBtn')
+  const backdrop  = $('verseShareOverlay') && $('verseShareOverlay').querySelector('.vso-backdrop')
+
+  if (closeBtn)  closeBtn.addEventListener('click',  closeShareOverlay)
+  if (cancelBtn) cancelBtn.addEventListener('click', closeShareOverlay)
+  if (backdrop)  backdrop.addEventListener('click',  closeShareOverlay)
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      const overlay = $('verseShareOverlay')
+      if (overlay && !overlay.classList.contains('hidden')) closeShareOverlay()
+    }
+  })
+
+  if (copyBtn) copyBtn.addEventListener('click', async () => {
+    const canvas = $('verseShareCanvas')
+    if (!canvas) return
+    try {
+      canvas.toBlob(async blob => {
+        if (!blob) { showToast('❌ Could not create image.', 3000); return }
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+          showToast('✅ Verse image copied to clipboard.', 3000)
+        } catch (_) {
+          showToast('❌ Clipboard image copy not supported on this system.', 3000)
+        }
+      }, 'image/png')
+    } catch (_) {
+      showToast('❌ Could not copy image.', 3000)
+    }
+  })
+
+  if (saveBtn) saveBtn.addEventListener('click', () => {
+    const canvas = $('verseShareCanvas')
+    if (!canvas) return
+    const verse = _shareVerses[0]
+    const safeName = (verse ? verse.reference : 'verse')
+      .replace(/[^a-zA-Z0-9 :]/g, '').replace(/\s+/g, '_').slice(0, 40)
+    const link  = document.createElement('a')
+    link.href   = canvas.toDataURL('image/png')
+    link.download = `HolyBible_${safeName}.png`
+    link.click()
+    showToast('✅ Image saved.', 3000)
+  })
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // READING PLANS
 // ═══════════════════════════════════════════════════════════════════════════
 const PLANS_KEY = 'hb_reading_plans_v1'
@@ -2015,6 +2211,7 @@ document.addEventListener('click', e => {
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
 initParallelSelects()   // needs $ — must come after DOM refs are defined above
+setupShareOverlay()     // needs $ — must come after DOM refs are defined above
 populateVersionSelect()
 renderBookList()
 renderChapterGrid()

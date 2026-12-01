@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: file:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'" />
   <title>Holy Bible</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -167,24 +167,83 @@
         <div id="libraryList" class="library-list"></div>
       </div>
 
-      <!-- Study tab -->
+      <!-- Study tab — Dictionary & Commentary viewer -->
       <div id="studyTab" class="tab-pane hidden">
         <div class="study-header">
-          <span class="study-title">Study Resources</span>
-          <button class="nav-arrow" id="studyBackBtn">← Back to Reader</button>
+          <span class="study-title" id="studyPanelTitle">Study Resources</span>
+          <div class="study-header-actions">
+            <!-- Verse link badge (shown when opened from a Bible verse) -->
+            <span id="studyVerseLink" class="study-verse-badge hidden"></span>
+            <button class="nav-arrow" id="studyBackBtn">← Back to Reader</button>
+          </div>
         </div>
+
         <div class="study-layout">
+          <!-- LEFT: mode selector + navigation tree -->
           <aside class="study-sidebar">
-            <button class="study-mode active" data-study-mode="commentary">English Commentary</button>
-            <button class="study-mode" data-study-mode="dictionary">Amharic Dictionary</button>
-            <button class="study-mode" data-study-mode="amharic-commentary">Amharic Commentary</button>
-            <button class="study-mode" data-study-mode="education">Educational Index</button>
-            <div id="studyLetterList" class="study-letter-list"></div>
+            <div class="study-mode-tabs">
+              <button class="study-mode active" data-study-mode="amharic-commentary">📖 Commentary</button>
+              <button class="study-mode" data-study-mode="amharic-dictionary">📚 Dictionary</button>
+              <button class="study-mode" data-study-mode="english-commentary">🔤 English Notes</button>
+            </div>
+
+            <!-- Commentary navigation: book list -->
+            <div id="studyNavCommentary" class="study-nav-panel">
+              <div class="study-nav-label">Select Book</div>
+              <div id="commentaryBookList" class="study-nav-list"></div>
+            </div>
+
+            <!-- Dictionary navigation: letter sections -->
+            <div id="studyNavDictionary" class="study-nav-panel hidden">
+              <div class="study-nav-label">Browse by Letter</div>
+              <div id="dictionaryLetterList" class="study-nav-list"></div>
+              <div class="study-nav-label" style="margin-top:8px">Maps & Index</div>
+              <div id="dictionaryMapList" class="study-nav-list"></div>
+            </div>
+
+            <!-- English commentary navigation -->
+            <div id="studyNavEnglish" class="study-nav-panel hidden">
+              <div class="study-nav-label">English Commentary (JFB)</div>
+              <input id="studyEnglishSearch" type="search" class="study-search-input" placeholder="Search verses…" />
+              <div id="englishCommentaryList" class="study-nav-list"></div>
+            </div>
           </aside>
+
+          <!-- RIGHT: page viewer with zoom -->
           <main class="study-content">
-            <div class="study-current-ref" id="studyCurrentRef"></div>
-            <input id="studySearchInput" class="study-search" type="search" placeholder="Search commentary or dictionary terms..." />
-            <div id="studyResults" class="study-results"></div>
+            <!-- Page image viewer (for Amharic commentary + dictionary) -->
+            <div id="pageViewer" class="page-viewer hidden">
+              <div class="page-viewer-toolbar">
+                <button id="pvPrevBtn"  class="pv-btn" title="Previous page">‹ Prev</button>
+                <span   id="pvPageInfo" class="pv-page-info">Page 1 / 1</span>
+                <button id="pvNextBtn"  class="pv-btn" title="Next page">Next ›</button>
+                <div class="pv-zoom-wrap">
+                  <button id="pvZoomOut" class="pv-btn pv-zoom" title="Zoom out">−</button>
+                  <span   id="pvZoomVal" class="pv-zoom-val">100%</span>
+                  <button id="pvZoomIn"  class="pv-btn pv-zoom" title="Zoom in">+</button>
+                  <button id="pvZoomReset" class="pv-btn pv-zoom" title="Reset zoom">⊡</button>
+                </div>
+              </div>
+              <!-- Book-frame wrapper -->
+              <div class="page-book-frame" id="pageBookFrame">
+                <div class="page-scroll-area" id="pageScrollArea">
+                  <img id="pageImage" class="page-img" src="" alt="Page" draggable="false" />
+                </div>
+              </div>
+            </div>
+
+            <!-- English commentary text results -->
+            <div id="englishCommentaryResults" class="study-results-panel hidden">
+              <div class="study-current-ref" id="studyCurrentRef"></div>
+              <div id="studyResults" class="study-results"></div>
+            </div>
+
+            <!-- Welcome / empty state -->
+            <div id="studyWelcome" class="study-welcome">
+              <div class="study-welcome-icon">📖</div>
+              <div class="study-welcome-title">Study Resources</div>
+              <div class="study-welcome-sub">Select a book or letter from the left panel to open commentary or dictionary pages.</div>
+            </div>
           </main>
         </div>
       </div>
@@ -333,6 +392,7 @@
   <script src="core/user-data.js"></script>
   <script src="core/educational-resources.js"></script>
   <script src="core/ai-context.js"></script>
+  <script src="core/study-viewer.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

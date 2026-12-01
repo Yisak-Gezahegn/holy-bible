@@ -34,6 +34,14 @@ const ALLOWED_STUDY_FILES = new Set([
   'offline_maps_catalog.json'
 ])
 
+// Resource1 image directories — served read-only via IPC
+// These large image collections stay in Resource1 and are never copied into the app bundle.
+const RESOURCE1_DIR = path.join(__dirname, '..', 'Resource1')
+const RESOURCE1_IMAGE_DIRS = {
+  'amharic_commentary': path.join(RESOURCE1_DIR, 'Comentary', 'amharic_commentary', 'pages'),
+  'amharic_dictionary': path.join(RESOURCE1_DIR, 'amharic_dictionary', 'pages')
+}
+
 function resolveIcon () {
   const candidates = [
     path.join(__dirname, 'assets', 'icon.ico'),
@@ -95,6 +103,39 @@ ipcMain.on('study:read-json', (event, filename) => {
   } catch (_) {
     event.returnValue = { ok: false, error: 'Study resource could not be loaded.' }
   }
+})
+
+// Resource1 page image handler
+// Returns a file:// URI for a page image so the renderer can display it.
+// collection: 'amharic_commentary' | 'amharic_dictionary'
+// filename: e.g. 'page_0001.jpg' or 'page_001.jpg'
+ipcMain.on('resource1:page-image', (event, { collection, filename }) => {
+  if (typeof collection !== 'string' || typeof filename !== 'string') {
+    event.returnValue = { ok: false, error: 'Invalid request.' }
+    return
+  }
+  // Strict allow-list for collections
+  const baseDir = RESOURCE1_IMAGE_DIRS[collection]
+  if (!baseDir) {
+    event.returnValue = { ok: false, error: 'Unknown image collection.' }
+    return
+  }
+  // Only allow safe filenames: letters, digits, underscore, hyphen, dot — no path separators
+  if (!/^[\w\-]+\.jpg$/i.test(filename)) {
+    event.returnValue = { ok: false, error: 'Invalid image filename.' }
+    return
+  }
+  const imagePath = path.join(baseDir, filename)
+  // Confirm it stays within the allowed directory (defense against path traversal)
+  if (!imagePath.startsWith(baseDir + path.sep) && imagePath !== baseDir) {
+    event.returnValue = { ok: false, error: 'Path not allowed.' }
+    return
+  }
+  if (!fs.existsSync(imagePath)) {
+    event.returnValue = { ok: false, error: 'Image not found.' }
+    return
+  }
+  event.returnValue = { ok: true, uri: 'file://' + imagePath.replace(/\\/g, '/') }
 })
 
 ipcMain.on('clipboard:write-text', (event, text) => {

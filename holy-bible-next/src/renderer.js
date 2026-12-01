@@ -455,6 +455,29 @@ function buildVerseEl (text, verseNum, verseVid) {
   actions.appendChild(bmBtn)
   actions.appendChild(ntBtn2)
 
+  // Commentary shortcut button (opens Amharic commentary for this verse)
+  const commentaryBtn = document.createElement('button')
+  commentaryBtn.className   = 'va-btn'
+  commentaryBtn.title       = 'Open commentary for this verse'
+  commentaryBtn.innerHTML   = '📖'
+  commentaryBtn.addEventListener('click', e => {
+    e.stopPropagation()
+    if (window.StudyViewer && window.StudyViewer.openCommentaryForVerse) {
+      // Parse verseVid: "versionId|bookIdx|chapterIdx|verseIdx"
+      const parts = verseVid.split('|')
+      const bookIdx    = parseInt(parts[1], 10)
+      const chapterIdx = parseInt(parts[2], 10)
+      const verseIdx   = parseInt(parts[3], 10)
+      const bookNum    = bookIdx + 1
+      const chapterNum = chapterIdx + 1
+      const verseNum2  = verseIdx + 1
+      const label      = verseNum + ' — Ch ' + chapterNum
+      window.StudyViewer.openCommentaryForVerse(bookNum, chapterNum, verseNum2, label)
+      switchTab('study')
+    }
+  })
+  actions.appendChild(commentaryBtn)
+
   wrap.appendChild(numSpan)
   wrap.appendChild(txtSpan)
   wrap.appendChild(actions)
@@ -1144,125 +1167,10 @@ function renderMaps(mode) {
   }
 }
 
-function renderStudy(mode) {
-  document.querySelectorAll('.study-mode').forEach(button => {
-    button.classList.toggle('active', button.dataset.studyMode === mode)
-  })
-  const ref = getCurrentBibleReference()
-  $('studyCurrentRef').textContent = ref.label || 'Current passage'
-  const results = $('studyResults')
-  results.innerHTML = ''
-  $('studyLetterList').innerHTML = ''
-
-  if (mode === 'commentary') {
-    const commentary = loadStudyJson('english_commentary.json')
-    if (!commentary) {
-      results.textContent = 'English commentary data could not be loaded.'
-      return
-    }
-    const entries = []
-    for (let verse = 1; verse <= 176; verse++) {
-      const entry = commentary.entries[`${ref.book}:${ref.chapter}:${verse}`]
-      if (entry) entries.push(entry)
-    }
-    if (!entries.length) {
-      results.appendChild(renderStudyCard('English commentary', 'No indexed commentary entry for this chapter.', commentary.meta.shortTitle))
-      return
-    }
-    entries.slice(0, 40).forEach(entry => {
-      results.appendChild(renderStudyCard(`${ref.label}:${entry.verse}`, entry.text, commentary.meta.shortTitle))
-    })
-  }
-
-  if (mode === 'amharic-commentary') {
-    const commentary = loadStudyJson('amharic_commentary_index.json')
-    if (!commentary) {
-      results.textContent = 'Amharic commentary index could not be loaded.'
-      return
-    }
-    const entries = []
-    for (let verse = 1; verse <= 176; verse++) {
-      const entry = commentary.entries[`${ref.book}:${ref.chapter}:${verse}`]
-      if (entry) entries.push(entry)
-    }
-    if (!entries.length) {
-      results.appendChild(renderStudyCard('Amharic commentary', 'No indexed page for this chapter.', commentary.meta.shortTitle))
-      return
-    }
-    entries.slice(0, 40).forEach(entry => {
-      results.appendChild(renderStudyCard(`${ref.label}:${entry.verse}`, `Page ${entry.page}: ${entry.img}`, commentary.meta.shortTitle))
-    })
-  }
-
-  if (mode === 'education') {
-    const english = loadStudyJson('english_commentary.json')
-    const amharic = loadStudyJson('amharic_commentary_index.json')
-    if (!window.HolyBibleEducationalResources) {
-      results.textContent = 'Educational resource index could not be loaded.'
-      return
-    }
-    const education = window.HolyBibleEducationalResources.buildEducationalIndex(
-      ref.label.replace(/ \d+$/, ''),
-      ref.book,
-      ref.chapter,
-      english,
-      amharic
-    )
-
-    if (education.bookIntroduction) {
-      results.appendChild(renderStudyCard(
-        education.bookIntroduction.title,
-        `Supplied commentary starts on PDF page ${education.bookIntroduction.page}. No generated introduction is included.`,
-        education.bookIntroduction.source
-      ))
-    }
-
-    results.appendChild(renderStudyCard(
-      `Chapter ${ref.chapter} educational index`,
-      `English commentary entries: ${education.chapter.englishCount}; Amharic commentary page entries: ${education.chapter.amharicCount}.`,
-      'Developer-supplied commentary indexes'
-    ))
-
-    education.verseEntries.slice(0, 40).forEach(entry => {
-      results.appendChild(renderStudyCard(
-        `${ref.label}:${entry.verse}`,
-        entry.text,
-        entry.source
-      ))
-    })
-
-    if (!education.verseEntries.length && education.amharicPageEntries.length) {
-      education.amharicPageEntries.slice(0, 40).forEach(entry => {
-        results.appendChild(renderStudyCard(
-          `${ref.label}:${entry.verse}`,
-          `Page ${entry.page}: ${entry.image}`,
-          entry.source
-        ))
-      })
-    }
-  }
-
-  if (mode === 'dictionary') {
-    const dictionary = loadStudyJson('amharic_dictionary_index.json')
-    if (!dictionary) {
-      results.textContent = 'Amharic dictionary index could not be loaded.'
-      return
-    }
-    Object.entries(dictionary.letterSections).forEach(([letter, section]) => {
-      const button = document.createElement('button')
-      button.type = 'button'
-      button.textContent = letter
-      button.title = `Pages ${section.startPage}-${section.endPage}`
-      button.addEventListener('click', () => {
-        results.innerHTML = ''
-        results.appendChild(renderStudyCard(
-          `${letter} — Pages ${section.startPage}-${section.endPage}`,
-          section.note || 'Dictionary section',
-          `${dictionary.meta.titleEnglish} · ${dictionary.meta.publisher}`
-        ))
-      })
-      $('studyLetterList').appendChild(button)
-    })
+function renderStudy (mode) {
+  // StudyViewer (study-viewer.js) handles all Study tab rendering.
+  if (window.StudyViewer) {
+    window.StudyViewer.setMode(mode === 'dictionary' ? 'amharic-dictionary' : 'amharic-commentary')
   }
 }
 
@@ -1446,45 +1354,7 @@ if (window.holyBible && typeof window.holyBible.onAiResponse === 'function') {
   })
 }
 
-$('studySearchInput').addEventListener('input', () => {
-  const query = $('studySearchInput').value.trim().toLowerCase()
-  if (!query) {
-    const activeMode = document.querySelector('.study-mode.active')
-    renderStudy(activeMode ? activeMode.dataset.studyMode : 'commentary')
-    return
-  }
-
-  const modeButton = document.querySelector('.study-mode.active')
-  const mode = modeButton ? modeButton.dataset.studyMode : 'commentary'
-  const results = $('studyResults')
-  results.innerHTML = ''
-
-  if (mode === 'dictionary') {
-    const dictionary = loadStudyJson('amharic_dictionary_index.json')
-    if (!dictionary) return
-    const matches = dictionary.tocWords.filter(word => word.toLowerCase().includes(query)).slice(0, 40)
-    if (!matches.length) {
-      results.textContent = 'No dictionary entry term matched.'
-      return
-    }
-    matches.forEach(word => results.appendChild(renderStudyCard(word, 'Indexed dictionary term', dictionary.meta.titleEnglish)))
-  } else if (mode === 'commentary' || mode === 'education') {
-    const commentary = loadStudyJson('english_commentary.json')
-    if (!commentary) return
-    const matches = Object.values(commentary.entries)
-      .filter(entry => entry.text && entry.text.toLowerCase().includes(query))
-      .slice(0, 40)
-    if (!matches.length) {
-      results.textContent = 'No commentary entry matched.'
-      return
-    }
-    matches.forEach(entry => results.appendChild(renderStudyCard(
-      `${entry.bookName} ${entry.chapter}:${entry.verse}`,
-      entry.text,
-      commentary.meta.shortTitle
-    )))
-  }
-})
+// studySearchInput removed — search is handled by StudyViewer (study-viewer.js)
 
 // Settings
 $('settingsBtn').addEventListener('click', () => settingsPanel.classList.toggle('hidden'))

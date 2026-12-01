@@ -44,5 +44,11 @@ contextBridge.exposeInMainWorld('holyBible', {
   onAiResponse(callback) {
     if (typeof callback !== 'function') return
     ipcRenderer.on('ai:response', (_event, response) => callback(response))
+  },
+  getPageImage(collection, filename) {
+    if (typeof collection !== 'string' || typeof filename !== 'string') {
+      return { ok: false, error: 'Invalid parameters.' }
+    }
+    return ipcRenderer.sendSync('resource1:page-image', { collection, filename })
   }
 })

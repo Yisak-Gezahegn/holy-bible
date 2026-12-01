@@ -1645,3 +1645,294 @@ body.night .search-text mark { background: #665500; color: #fff; }
   font-size: 0.85em;
   font-style: italic;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   PHASE 4 — STUDY PANEL REDESIGN
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Study header */
+.study-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--accent);
+  color: #fff;
+  flex-shrink: 0;
+  gap: 12px;
+  min-height: 44px;
+}
+
+.study-title { font-weight: 700; font-size: 1em; }
+
+.study-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.study-verse-badge {
+  background: rgba(255,255,255,0.2);
+  border: 1px solid rgba(255,255,255,0.35);
+  color: #fff;
+  border-radius: 20px;
+  padding: 3px 12px;
+  font-size: 0.78em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Study layout */
+.study-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.study-sidebar {
+  width: 220px;
+  min-width: 180px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.study-mode-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 8px 4px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.study-mode {
+  background: transparent;
+  border: none;
+  color: var(--text-light);
+  padding: 7px 10px;
+  border-radius: 6px;
+  text-align: left;
+  font-size: 0.85em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.study-mode:hover  { background: var(--verse-hover); color: var(--text); }
+.study-mode.active { background: var(--accent); color: #fff; }
+
+.study-nav-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 0;
+}
+
+.study-nav-label {
+  font-size: 0.72em;
+  font-weight: 700;
+  color: var(--text-light);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px 2px;
+}
+
+.study-nav-list { display: flex; flex-direction: column; }
+
+.study-nav-item {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 7px 14px;
+  font-size: 0.84em;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 0;
+  transition: background 0.12s;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.study-nav-item:hover  { background: var(--verse-hover); }
+.study-nav-item.active { background: var(--accent); color: #fff; font-weight: 700; }
+
+.study-search-input {
+  margin: 6px 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.83em;
+  outline: none;
+}
+.study-search-input:focus { border-color: var(--accent); }
+
+/* Main content area */
+.study-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── PAGE VIEWER ─────────────────────────────────────────────────────────── */
+.page-viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+  background: var(--bg2);
+}
+
+.page-viewer-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.pv-btn {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 4px 12px;
+  font-size: 0.82em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.pv-btn:hover:not(:disabled) { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pv-btn:disabled { opacity: 0.35; cursor: default; }
+
+.pv-page-info {
+  font-size: 0.82em;
+  color: var(--text-light);
+  font-weight: 600;
+  min-width: 80px;
+  text-align: center;
+}
+
+.pv-zoom-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.pv-zoom { padding: 4px 8px; min-width: 30px; }
+
+.pv-zoom-val {
+  font-size: 0.8em;
+  color: var(--text-light);
+  min-width: 42px;
+  text-align: center;
+  font-weight: 600;
+}
+
+/* Book-frame: gives the page a "book page" look */
+.page-book-frame {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px;
+  background: #2a2018;
+  background-image: radial-gradient(ellipse at 20% 50%, #3a2a10 0%, #1a1208 100%);
+}
+
+.page-scroll-area {
+  overflow: auto;
+  max-height: 100%;
+  border-radius: 2px;
+  box-shadow:
+    0 2px 8px rgba(0,0,0,0.6),
+    0 0 0 1px rgba(0,0,0,0.4),
+    4px 4px 24px rgba(0,0,0,0.5),
+    -1px 0 6px rgba(255,255,255,0.03);
+  cursor: grab;
+  position: relative;
+}
+.page-scroll-area:active { cursor: grabbing; }
+
+.page-img {
+  display: block;
+  transition: width 0.15s ease, height 0.15s ease;
+  image-rendering: auto;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* ── ENGLISH COMMENTARY RESULTS ────────────────────────────────────────── */
+.study-results-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+}
+
+.study-results { display: flex; flex-direction: column; gap: 12px; }
+
+.study-result-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 16px;
+}
+
+.sri-ref {
+  font-size: 0.78em;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+
+.sri-text {
+  font-size: 0.88em;
+  line-height: 1.65;
+  color: var(--text);
+}
+
+/* ── WELCOME STATE ───────────────────────────────────────────────────────── */
+.study-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 10px;
+  color: var(--text-light);
+  padding: 40px;
+  text-align: center;
+}
+.study-welcome-icon   { font-size: 2.5em; }
+.study-welcome-title  { font-size: 1.1em; font-weight: 700; color: var(--text); }
+.study-welcome-sub    { font-size: 0.85em; max-width: 320px; line-height: 1.6; }
+
+/* ── VERSE COMMENTARY BUTTON (shown on each verse) ──────────────────────── */
+.verse-commentary-btn {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  font-size: 0.72em;
+  font-weight: 700;
+  background: var(--accent2);
+  color: #fff;
+  cursor: pointer;
+  border: none;
+  vertical-align: middle;
+  opacity: 0.75;
+  transition: opacity 0.15s;
+}
+.verse-commentary-btn:hover { opacity: 1; }

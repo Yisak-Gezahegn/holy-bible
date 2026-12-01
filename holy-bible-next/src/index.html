@@ -64,12 +64,25 @@
       </div>
 
       <button class="icon-btn" id="libraryBtn" title="My Library">🔖</button>
+      <button class="icon-btn" id="historyBtn" title="Reading History">🕐</button>
       <button class="icon-btn" id="studyBtn" title="Study Resources">📚</button>
       <button class="icon-btn" id="mapsBtn" title="Maps and Locations">🗺</button>
       <button class="icon-btn" id="aiBtn" title="AI Bible Assistant">✨</button>
       <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
     </div>
   </header>
+
+  <!-- DAILY VERSE BANNER -->
+  <div id="dailyVerseBox" class="daily-verse-box"></div>
+
+  <!-- READING HISTORY PANEL -->
+  <div id="historyPanel" class="history-panel hidden">
+    <div class="history-header">
+      <span>🕐 Reading History</span>
+      <button id="closeHistoryBtn" class="close-btn">✕</button>
+    </div>
+    <ul id="readingHistoryList" class="history-list"></ul>
+  </div>
 
   <!-- BODY: SIDEBAR + CONTENT -->
   <div class="app-body">

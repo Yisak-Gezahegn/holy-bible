@@ -549,6 +549,13 @@ function renderParallel () {
 function render () {
   searchResults.classList.add('hidden')
   renderVerses()
+  pushReadingHistory(state.version, state.bookIdx, state.chapterIdx)
+  // Update AI reference label if AI tab is visible
+  const aiRef = $('aiCurrentRef')
+  if (aiRef) {
+    const ref = getCurrentBibleReference()
+    aiRef.textContent = ref.label || 'Current passage'
+  }
 }
 
 
@@ -1249,6 +1256,27 @@ if (langSelect) {
   })
 }
 
+// History button
+const historyBtn = $('historyBtn')
+const historyPanel = $('historyPanel')
+const closeHistoryBtn = $('closeHistoryBtn')
+if (historyBtn && historyPanel) {
+  historyBtn.addEventListener('click', (e) => {
+    e.stopPropagation()
+    renderReadingHistoryMenu()
+    historyPanel.classList.toggle('hidden')
+  })
+}
+if (closeHistoryBtn && historyPanel) {
+  closeHistoryBtn.addEventListener('click', () => historyPanel.classList.add('hidden'))
+}
+document.addEventListener('click', (e) => {
+  if (historyPanel && !historyPanel.classList.contains('hidden') &&
+      !historyPanel.contains(e.target) && e.target.id !== 'historyBtn') {
+    historyPanel.classList.add('hidden')
+  }
+})
+
 // Testament tabs
 otBtn.addEventListener('click', () => {
   state.testament = 'ot'
@@ -1489,6 +1517,170 @@ document.addEventListener('click', e => {
 })
 
 // ═══════════════════════════════════════════════════════════════════════════
+// PHASE 3 — DAILY VERSE
+// A new verse is shown each day, chosen deterministically from KJV.
+// ═══════════════════════════════════════════════════════════════════════════
+const DAILY_VERSE_POOL = [
+  [42,2,3],[0,0,0],[1,3,15],[1,3,16],[1,3,17],[4,5,8],[23,40,30],[23,40,31],
+  [19,22,0],[19,22,1],[19,118,105],[18,13,14],[18,19,13],[24,29,10],[24,29,11],
+  [19,45,0],[19,45,1],[3,19,17],[4,8,7],[19,27,0],[19,27,13],[19,90,1],[19,90,2],
+  [19,46,0],[19,46,1],[12,8,23],[28,4,6],[19,55,21],[19,55,22],[19,91,0],[19,91,1],
+  [19,37,3],[19,37,4],[1,15,0],[3,26,11],[3,26,12],[4,31,5],[4,31,6],[43,13,33],
+  [43,13,34],[43,14,5],[43,14,6],[43,15,4],[43,15,5],[43,16,32],[43,16,33],
+  [44,0,7],[44,0,8],[44,1,37],[44,1,38],[45,0,16],[45,8,27],[45,8,28],[46,12,12],
+  [46,12,13],[48,5,21],[48,5,22],[48,5,23],[49,2,7],[49,2,8],[49,6,10],[49,6,11],
+  [50,4,4],[50,4,5],[50,4,6],[50,4,7],[50,4,13],[51,3,14],[51,3,15],[51,3,16],
+  [52,5,15],[52,5,16],[52,5,17],[52,5,18],[53,0,6],[53,0,7],[54,6,5],[54,6,6],
+  [57,4,12],[57,4,13],[61,0,2],[61,0,3],[61,0,4],[62,3,7],[62,3,8],[63,0,3],[65,21,20]
+]
+
+function initDailyVerse () {
+  const el = $('dailyVerseBox')
+  if (!el) return
+  const bible = getBible('kjv')
+  if (!bible) { el.style.display = 'none'; return }
+
+  const today    = new Date()
+  const dayIndex = Math.floor(today.getTime() / 86400000)
+  const ref      = DAILY_VERSE_POOL[dayIndex % DAILY_VERSE_POOL.length]
+  const [bi, ci, vi] = ref
+
+  try {
+    const book    = bible[bi]
+    const chapter = book.chapters[ci]
+    const text    = chapter[vi]
+    if (!text || !text.trim()) { el.style.display = 'none'; return }
+
+    const dateStr = today.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' })
+    el.innerHTML  = `
+      <div class="dv-date">${dateStr}</div>
+      <div class="dv-text">"${text.trim()}"</div>
+      <div class="dv-ref">${book.title} ${ci + 1}:${vi + 1} — KJV</div>
+      <button class="dv-goto" data-bi="${bi}" data-ci="${ci}">Read chapter →</button>
+    `
+    el.style.display = ''
+    el.querySelector('.dv-goto').addEventListener('click', () => {
+      state.bookIdx    = bi
+      state.chapterIdx = ci
+      state.version    = 'kjv'
+      state.lang       = 'eng'
+      if ($('langSelect')) $('langSelect').value = 'eng'
+      populateVersionSelect()
+      renderBookList()
+      renderChapterGrid()
+      render()
+      showTab('reader')
+    })
+  } catch (_) {
+    el.style.display = 'none'
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PHASE 3 — ROTATING BACKGROUND IMAGE
+// Changes the app background image daily using Resource1/Images via assets.
+// ═══════════════════════════════════════════════════════════════════════════
+const BG_IMAGES = [
+  'assets/bible-images/bible1.jpg',  'assets/bible-images/bible2.jpg',
+  'assets/bible-images/bible3.jpg',  'assets/bible-images/bible4.jpg',
+  'assets/bible-images/bible5.jpg',  'assets/bible-images/bible6.jpg',
+  'assets/bible-images/bible7.jpg',  'assets/bible-images/bible8.jpg',
+  'assets/bible-images/bible9.jpg',  'assets/bible-images/bible10.jpg'
+]
+
+function initBgImage () {
+  const dayIndex = Math.floor(Date.now() / 86400000)
+  const imgPath  = BG_IMAGES[dayIndex % BG_IMAGES.length]
+  document.documentElement.style.setProperty('--daily-bg', `url("${imgPath}")`)
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// PHASE 3 — READING HISTORY
+// Stores the last 20 unique passages opened, persisted in localStorage.
+// ═══════════════════════════════════════════════════════════════════════════
+const HISTORY_KEY  = 'hb_reading_history_v1'
+const HISTORY_MAX  = 20
+
+function loadReadingHistory () {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY)
+    return raw ? JSON.parse(raw) : []
+  } catch (_) { return [] }
+}
+
+function saveReadingHistory (history) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(history)) } catch (_) {}
+}
+
+function pushReadingHistory (versionId, bi, ci) {
+  const entry  = { versionId, bi, ci, ts: Date.now() }
+  let history  = loadReadingHistory()
+  // Remove duplicate of same passage
+  history = history.filter(h => !(h.versionId === versionId && h.bi === bi && h.ci === ci))
+  history.unshift(entry)
+  if (history.length > HISTORY_MAX) history = history.slice(0, HISTORY_MAX)
+  saveReadingHistory(history)
+  renderReadingHistoryMenu()
+}
+
+function getBookTitle (versionId, bi) {
+  const bible = getBible(versionId)
+  if (!bible || !bible[bi]) return `Book ${bi + 1}`
+  return bible[bi].title || `Book ${bi + 1}`
+}
+
+function renderReadingHistoryMenu () {
+  const el = $('readingHistoryList')
+  if (!el) return
+  const history = loadReadingHistory()
+  if (!history.length) {
+    el.innerHTML = '<li class="hist-empty">No reading history yet.</li>'
+    return
+  }
+  el.innerHTML = history.slice(0, 10).map((h, i) => {
+    const bookTitle = getBookTitle(h.versionId, h.bi)
+    const abbr      = (VERSION_BY_ID[h.versionId] && VERSION_BY_ID[h.versionId].label.split(' — ')[0]) || h.versionId
+    return `<li class="hist-item" data-idx="${i}">
+      <span class="hist-book">${bookTitle}</span>
+      <span class="hist-ch">Ch. ${h.ci + 1}</span>
+      <span class="hist-ver">${abbr}</span>
+    </li>`
+  }).join('')
+
+  el.querySelectorAll('.hist-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const idx = parseInt(item.dataset.idx, 10)
+      const h   = history[idx]
+      if (!h) return
+      state.versionId   = h.versionId
+      state.version     = h.versionId
+      state.bookIdx     = h.bi
+      state.chapterIdx  = h.ci
+      // Set language dropdown
+      const vDef = VERSION_BY_ID[h.versionId]
+      if (vDef) {
+        const langCode = vDef.meta && vDef.meta.languageCode
+        const langMap  = { amh:'amh', eng:'eng', orm:'orm', guj:'orm', dwr:'dwr', sid:'sid', som:'som', wal:'wal' }
+        // find which langGroup key this version belongs to
+        for (const [lk, defs] of Object.entries(VERSION_DEFS)) {
+          if (defs.find(d => d.id === h.versionId)) {
+            state.lang = lk
+            if ($('langSelect')) $('langSelect').value = lk
+            break
+          }
+        }
+      }
+      populateVersionSelect()
+      renderBookList()
+      renderChapterGrid()
+      render()
+      showTab('reader')
+      $('historyPanel') && $('historyPanel').classList.add('hidden')
+    })
+  })
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
 populateVersionSelect()
@@ -1496,3 +1688,7 @@ renderBookList()
 renderChapterGrid()
 render()
 applyUserSettings()
+initDailyVerse()
+initBgImage()
+loadReadingHistory()
+renderReadingHistoryMenu()

@@ -3,3 +3,8 @@ dist/
 dist2/
 Downloads/
 resource/
+
+# Large binary source files that are served locally but not needed on GitHub
+# (Uncomment any line below to exclude it from the repository)
+# Resource1/Comentary/amharic_commentary/pages/
+# Resource1/amharic_dictionary/pages/

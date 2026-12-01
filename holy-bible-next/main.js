@@ -31,7 +31,8 @@ const ALLOWED_STUDY_FILES = new Set([
   'amharic_dictionary_index.json',
   'amharic_commentary_index.json',
   'english_commentary.json',
-  'offline_maps_catalog.json'
+  'offline_maps_catalog.json',
+  'cross_references.json'
 ])
 
 // Resource1 image directories — served read-only via IPC

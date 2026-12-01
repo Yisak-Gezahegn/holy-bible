@@ -2029,6 +2029,98 @@ function setupShareOverlay () {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// CROSS-REFERENCES
+// ═══════════════════════════════════════════════════════════════════════════
+let _crossRefData = null
+
+function loadCrossRefs () {
+  if (_crossRefData) return _crossRefData
+  if (!window.holyBible) return null
+  const r = window.holyBible.readStudyJson('cross_references.json')
+  if (r && r.ok) _crossRefData = r.data
+  return _crossRefData
+}
+
+function openCrossRefs (verseVid) {
+  const panel = $('crossRefPanel')
+  const list  = $('crossRefList')
+  const title = $('crossRefTitle')
+  if (!panel || !list) return
+
+  const parts = verseVid.split('|')
+  const bi = parseInt(parts[1], 10)
+  const ci = parseInt(parts[2], 10)
+  const vi = parseInt(parts[3], 10)
+
+  const bible   = getBible('kjv')
+  const book    = bible && bible[bi]
+  const refLabel = book ? `${book.title} ${ci + 1}:${vi + 1}` : `${bi + 1}:${ci + 1}:${vi + 1}`
+  if (title) title.textContent = `🔗 Cross-references — ${refLabel}`
+
+  const data = loadCrossRefs()
+  const key  = `${bi}:${ci}:${vi}`
+  const refs  = (data && data.refs && data.refs[key]) || []
+
+  if (!refs.length) {
+    list.innerHTML = `<div class="crossref-empty">No cross-references indexed for this verse.</div>`
+  } else {
+    list.innerHTML = refs.map(r => {
+      const refBible = getBible('kjv')
+      const refBook  = refBible && refBible[r.b]
+      if (!refBook) return ''
+      const chapterArr = refBook.chapters[r.c]
+      const text = chapterArr ? chapterArr[r.v] : ''
+      const label = `${refBook.title} ${r.c + 1}:${r.v + 1}`
+      return `<div class="crossref-item" data-b="${r.b}" data-c="${r.c}" data-v="${r.v}">
+        <div class="crossref-item-ref">${label}</div>
+        <div class="crossref-item-text">${text || '(text not available)'}</div>
+      </div>`
+    }).filter(Boolean).join('')
+
+    // Click to navigate to that verse
+    list.querySelectorAll('.crossref-item').forEach(item => {
+      item.addEventListener('click', () => {
+        state.bookIdx    = parseInt(item.dataset.b, 10)
+        state.chapterIdx = parseInt(item.dataset.c, 10)
+        state.version    = 'kjv'
+        state.lang       = 'eng'
+        if ($('langSelect')) $('langSelect').value = 'eng'
+        populateVersionSelect()
+        renderBookList()
+        renderChapterGrid()
+        render()
+        panel.classList.add('hidden')
+      })
+    })
+  }
+
+  // Position near the context menu area
+  panel.classList.remove('hidden')
+}
+
+// Context menu cross-ref button
+const contextCrossRefBtn = $('contextCrossRefBtn')
+if (contextCrossRefBtn) {
+  contextCrossRefBtn.addEventListener('click', () => {
+    const vid = contextTargetVid
+    closeVerseContextMenu()
+    if (vid) openCrossRefs(vid)
+  })
+}
+
+// Close cross-ref panel
+const crossRefCloseBtn = $('crossRefCloseBtn')
+const crossRefPanel    = $('crossRefPanel')
+if (crossRefCloseBtn) crossRefCloseBtn.addEventListener('click', () => crossRefPanel && crossRefPanel.classList.add('hidden'))
+document.addEventListener('click', e => {
+  if (crossRefPanel && !crossRefPanel.classList.contains('hidden') &&
+      !crossRefPanel.contains(e.target) &&
+      !e.target.closest('#verseContextMenu')) {
+    crossRefPanel.classList.add('hidden')
+  }
+})
+
+// ═══════════════════════════════════════════════════════════════════════════
 // PRAYER JOURNAL
 // Personal prayer entries stored in localStorage, optionally linked to a verse.
 // ═══════════════════════════════════════════════════════════════════════════

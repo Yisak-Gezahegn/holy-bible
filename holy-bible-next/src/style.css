@@ -2784,3 +2784,74 @@ body.night .search-text mark { background: #665500; color: #fff; }
   transition: background 0.15s, color 0.15s;
 }
 .prayer-del-btn:hover { background: #fee2e2; color: #c00; border-color: #fca5a5; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CROSS-REFERENCE PANEL
+   ═══════════════════════════════════════════════════════════════════════════ */
+.crossref-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 360px;
+  max-height: 460px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.35);
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: dvFadeIn 0.2s ease;
+}
+
+.crossref-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--accent2);
+  color: #fff;
+  font-size: 0.88em;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.crossref-list {
+  overflow-y: auto;
+  flex: 1;
+  padding: 8px;
+}
+
+.crossref-empty {
+  padding: 16px;
+  text-align: center;
+  color: var(--text-light);
+  font-size: 0.84em;
+  font-style: italic;
+}
+
+.crossref-item {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin-bottom: 7px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  background: var(--bg2);
+}
+.crossref-item:hover { background: var(--verse-hover); border-color: var(--accent); }
+
+.crossref-item-ref {
+  font-size: 0.78em;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+
+.crossref-item-text {
+  font-size: 0.85em;
+  line-height: 1.6;
+  color: var(--text);
+}

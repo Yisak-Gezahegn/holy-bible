@@ -17,8 +17,9 @@ for (const filename of ['en_kjv.json', 'en_niv.json']) {
   })
 }
 
-// Phase 2 object-format Bibles (amharic_bible.json and oromo_bible.json removed)
+// Phase 2 object-format Bibles (now 8 files including restored amharic_bible.json)
 for (const filename of [
+  'amharic_bible.json',
   'amharic_nasv.json',
   'amharic_nst.json',
   'oromo_kw.json',

@@ -69,6 +69,13 @@
       verificationStatus: 'structural-validation',
       licenseStatus: 'verify-before-distribution'
     },
+    amh: {
+      id: 'amh', name: 'መጽሐፍ ቅዱስ (ቀዳሚ ትርጉም)', abbreviation: 'AMH',
+      languageName: 'Amharic', languageCode: 'amh', script: 'Ethiopic',
+      file: 'amharic_bible.json', testament: 'full',
+      verificationStatus: 'structural-validation',
+      licenseStatus: 'verify-before-distribution'
+    },
     // ── Afaan Oromo ───────────────────────────────────────────────────────────
     oromo_kw: {
       id: 'oromo_kw', name: 'Kitaaba Waaqaa (Borana)', abbreviation: 'KW',

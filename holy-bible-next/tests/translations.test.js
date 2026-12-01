@@ -21,13 +21,16 @@ test('canonical references contain 66 unique books', () => {
 })
 
 test('translation metadata identifies language and source file', () => {
-  const amharic = getTranslation('amharic_nasv')
-  assert.equal(amharic.languageCode, 'amh')
-  assert.equal(amharic.script, 'Ethiopic')
-  assert.equal(amharic.file, 'amharic_nasv.json')
+  const nasv = getTranslation('amharic_nasv')
+  assert.equal(nasv.languageCode, 'amh')
+  assert.equal(nasv.script, 'Ethiopic')
+  assert.equal(nasv.file, 'amharic_nasv.json')
   const oromo = getTranslation('oromo_kw')
   assert.equal(oromo.languageCode, 'orm')
   assert.equal(oromo.file, 'oromo_kw.json')
+  const amh = getTranslation('amh')
+  assert.equal(amh.languageCode, 'amh')
+  assert.equal(amh.file, 'amharic_bible.json')
 })
 
 test('all translation metadata entries have required fields', () => {

@@ -52,8 +52,9 @@ const VERSION_DEFS = {
     { id: 'niv',  label: 'NIV — New International Version', file: 'en_niv.json',        norm: normalizeEng,    meta: window.HolyBibleTranslations.getTranslation('niv') }
   ],
   amh: [
-    { id: 'amharic_nasv', label: 'NASV — አዲሱ መደበኛ ትርጒም',        file: 'amharic_nasv.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nasv') },
-    { id: 'amharic_nst',  label: 'NST — አዲሱ መደበኛ ትርጉም (2005)',   file: 'amharic_nst.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nst') }
+    { id: 'amharic_nasv', label: 'NASV — አዲሱ መደበኛ ትርጒም',          file: 'amharic_nasv.json', norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nasv') },
+    { id: 'amharic_nst',  label: 'NST — አዲሱ መደበኛ ትርጉም (2005)',     file: 'amharic_nst.json',  norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amharic_nst') },
+    { id: 'amh',          label: 'AMH — መጽሐፍ ቅዱስ (ቀዳሚ ትርጉም)',      file: 'amharic_bible.json',norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('amh') }
   ],
   orm: [
     { id: 'oromo_kw', label: 'KW — Kitaaba Waaqaa (Borana)', file: 'oromo_kw.json',    norm: normalizeAmhOrm, meta: window.HolyBibleTranslations.getTranslation('oromo_kw') },
@@ -103,8 +104,52 @@ function getBible (versionId) {
   return BIBLE_CACHE[versionId]
 }
 
+// ── Parallel view state ───────────────────────────────────────────────────────
+// Default columns: KJV | NASV | Kitaaba Waaqaa
+const parallelState = {
+  col1: 'kjv',
+  col2: 'amharic_nasv',
+  col3: 'oromo_kw'
+}
+
+// Build all-translations flat list for parallel selectors (grouped by language)
+function buildParallelOptions (selectEl, currentId) {
+  selectEl.innerHTML = ''
+  for (const [langKey, defs] of Object.entries(VERSION_DEFS)) {
+    const group = document.createElement('optgroup')
+    // Label the group by the first translation's language name
+    const meta = defs[0].meta
+    group.label = meta ? meta.languageName : langKey
+    defs.forEach(v => {
+      const opt = document.createElement('option')
+      opt.value = v.id
+      // Shorter label for the parallel column header
+      opt.textContent = v.label.split(' — ')[0] + ' — ' + (v.meta ? v.meta.name : v.id)
+      if (v.id === currentId) opt.selected = true
+      group.appendChild(opt)
+    })
+    selectEl.appendChild(group)
+  }
+}
+
+function initParallelSelects () {
+  const s1 = $('parallelSelect1')
+  const s2 = $('parallelSelect2')
+  const s3 = $('parallelSelect3')
+  if (!s1 || !s2 || !s3) return
+
+  buildParallelOptions(s1, parallelState.col1)
+  buildParallelOptions(s2, parallelState.col2)
+  buildParallelOptions(s3, parallelState.col3)
+
+  s1.addEventListener('change', () => { parallelState.col1 = s1.value; renderParallel() })
+  s2.addEventListener('change', () => { parallelState.col2 = s2.value; renderParallel() })
+  s3.addEventListener('change', () => { parallelState.col3 = s3.value; renderParallel() })
+}
+initParallelSelects()
+
 // Pre-load the two main bibles on startup (others load on demand)
-;['kjv','amharic_nasv'].forEach(getBible)
+;['kjv', 'amharic_nasv'].forEach(getBible)
 
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -515,16 +560,16 @@ function renderParallel () {
   parallelView.classList.remove('hidden')
   searchResults.classList.add('hidden')
 
-  const versions = [
-    { id: 'kjv', colId: 'parallelCol1' },
-    { id: 'amh', colId: 'parallelCol2' },
-    { id: 'orm', colId: 'parallelCol3' }
+  const cols = [
+    { stateKey: 'col1', colId: 'parallelCol1' },
+    { stateKey: 'col2', colId: 'parallelCol2' },
+    { stateKey: 'col3', colId: 'parallelCol3' }
   ]
 
-  // Use current book/chapter for all
-  versions.forEach(({ id: vId, colId }) => {
-    const col    = $(colId)
-    const bible  = getBible(vId)
+  cols.forEach(({ stateKey, colId }) => {
+    const vId   = parallelState[stateKey]
+    const col   = $(colId)
+    const bible = getBible(vId)
     col.innerHTML = ''
     if (!bible) { col.innerHTML = '<p class="no-data">N/A</p>'; return }
 
@@ -540,9 +585,10 @@ function renderParallel () {
     col.scrollTop = 0
   })
 
-  const kjvBible = getBible('kjv')
-  if (kjvBible) {
-    chapterHeader.textContent = kjvBible[state.bookIdx].title + '  —  Chapter ' + (state.chapterIdx + 1)
+  // Show current passage in the chapter header using whichever col1 Bible has the name
+  const refBible = getBible(parallelState.col1) || getBible('kjv')
+  if (refBible && refBible[state.bookIdx]) {
+    chapterHeader.textContent = refBible[state.bookIdx].title + '  —  Chapter ' + (state.chapterIdx + 1)
   }
 }
 
@@ -1578,14 +1624,20 @@ function initDailyVerse () {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PHASE 3 — ROTATING BACKGROUND IMAGE
-// Changes the app background image daily using Resource1/Images via assets.
+// Changes the daily verse banner background each day.
+// Uses the 10 bible images copied from Resource1/Images into assets/bible-images/
 // ═══════════════════════════════════════════════════════════════════════════
 const BG_IMAGES = [
-  'assets/bible-images/bible1.jpg',  'assets/bible-images/bible2.jpg',
-  'assets/bible-images/bible3.jpg',  'assets/bible-images/bible4.jpg',
-  'assets/bible-images/bible5.jpg',  'assets/bible-images/bible6.jpg',
-  'assets/bible-images/bible7.jpg',  'assets/bible-images/bible8.jpg',
-  'assets/bible-images/bible9.jpg',  'assets/bible-images/bible10.jpg'
+  '../assets/bible-images/bible1.jpg',
+  '../assets/bible-images/bible2.jpg',
+  '../assets/bible-images/bible3.jpg',
+  '../assets/bible-images/bible4.jpg',
+  '../assets/bible-images/bible5.jpg',
+  '../assets/bible-images/bible6.jpg',
+  '../assets/bible-images/bible7.jpg',
+  '../assets/bible-images/bible8.jpg',
+  '../assets/bible-images/bible9.jpg',
+  '../assets/bible-images/bible10.jpg'
 ]
 
 function initBgImage () {

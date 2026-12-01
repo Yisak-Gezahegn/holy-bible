@@ -13,9 +13,10 @@ const ALLOWED_BIBLE_FILES = new Set([
   // English
   'en_kjv.json',
   'en_niv.json',
-  // Amharic
+  // Amharic (3 versions)
   'amharic_nasv.json',
   'amharic_nst.json',
+  'amharic_bible.json',
   // Oromo
   'oromo_kw.json',
   'guji.json',

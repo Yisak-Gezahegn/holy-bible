@@ -148,7 +148,7 @@ function initParallelSelects () {
 }
 // initParallelSelects() is called in the INIT section below, after $ is defined
 
-// Pre-load the two main bibles on startup (others load on demand)
+// Pre-load the two main bibles on startup (also needed for daily verse popup)
 ;['kjv', 'amharic_nasv'].forEach(getBible)
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1554,10 +1554,15 @@ const DAILY_VERSE_POOL = [
 ]
 
 function initDailyVerse () {
-  const el = $('dailyVerseBox')
-  if (!el) return
-  const bible = getBible('kjv')
-  if (!bible) { el.style.display = 'none'; return }
+  const popup    = $('dailyVersePopup')
+  const inner    = $('dvInner')
+  const closeBtn = $('dvCloseBtn')
+  const fill     = $('dvCountdownFill')
+  if (!popup || !inner) return
+
+  const kjvBible = getBible('kjv')
+  const amhBible = getBible('amharic_nasv')
+  if (!kjvBible) return
 
   const today    = new Date()
   const dayIndex = Math.floor(today.getTime() / 86400000)
@@ -1565,20 +1570,79 @@ function initDailyVerse () {
   const [bi, ci, vi] = ref
 
   try {
-    const book    = bible[bi]
-    const chapter = book.chapters[ci]
-    const text    = chapter[vi]
-    if (!text || !text.trim()) { el.style.display = 'none'; return }
+    // English text
+    const kjvBook    = kjvBible[bi]
+    const kjvChapter = kjvBook.chapters[ci]
+    const kjvText    = kjvChapter[vi]
+    if (!kjvText || !kjvText.trim()) return
 
-    const dateStr = today.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' })
-    el.innerHTML  = `
+    // Amharic text — same book/chapter/verse index
+    let amhText = ''
+    let amhBookName = ''
+    if (amhBible) {
+      try {
+        const amhBook    = amhBible[bi]
+        const amhChapter = amhBook.chapters[ci]
+        amhText    = (amhChapter && amhChapter[vi]) ? amhChapter[vi].trim() : ''
+        amhBookName = amhBook.title || ''
+      } catch (_) {}
+    }
+
+    const dateStr  = today.toLocaleDateString(undefined, { weekday:'long', month:'long', day:'numeric' })
+    const refLabel = `${kjvBook.title} ${ci + 1}:${vi + 1}`
+
+    inner.innerHTML = `
       <div class="dv-date">${dateStr}</div>
-      <div class="dv-text">"${text.trim()}"</div>
-      <div class="dv-ref">${book.title} ${ci + 1}:${vi + 1} — KJV</div>
-      <button class="dv-goto" data-bi="${bi}" data-ci="${ci}">Read chapter →</button>
+      <div class="dv-cross">✝</div>
+      <div class="dv-text-en">"${kjvText.trim()}"</div>
+      <div class="dv-ref-en">${refLabel} — KJV</div>
+      ${amhText ? `
+        <hr class="dv-divider">
+        <div class="dv-text-am">"${amhText}"</div>
+        <div class="dv-ref-am">${amhBookName} ${ci + 1}:${vi + 1} — NASV</div>
+      ` : ''}
+      <div class="dv-actions">
+        <button class="dv-btn primary" id="dvReadBtn">📖 ምዕራፉን ክፈት / Read chapter</button>
+        <button class="dv-btn" id="dvDismissBtn">ዝጋ / Close</button>
+      </div>
     `
-    el.style.display = 'block'
-    el.querySelector('.dv-goto').addEventListener('click', () => {
+
+    // Show popup
+    popup.classList.remove('hidden')
+
+    // Countdown — 20 seconds
+    const DURATION = 20000
+    let start = Date.now()
+    let timer = null
+
+    function closePop () {
+      clearInterval(timer)
+      popup.classList.add('hidden')
+    }
+
+    // Animate countdown bar
+    timer = setInterval(() => {
+      const elapsed  = Date.now() - start
+      const fraction = Math.max(0, 1 - elapsed / DURATION)
+      if (fill) fill.style.transform = `scaleX(${fraction})`
+      if (elapsed >= DURATION) closePop()
+    }, 100)
+
+    // Manual close
+    if (closeBtn) closeBtn.addEventListener('click', closePop)
+    popup.querySelector('.dv-backdrop').addEventListener('click', closePop)
+    document.addEventListener('keydown', function escHandler (e) {
+      if (e.key === 'Escape') { closePop(); document.removeEventListener('keydown', escHandler) }
+    })
+
+    // Dismiss button
+    const dismissBtn = $('dvDismissBtn')
+    if (dismissBtn) dismissBtn.addEventListener('click', closePop)
+
+    // Read chapter button
+    const readBtn = $('dvReadBtn')
+    if (readBtn) readBtn.addEventListener('click', () => {
+      closePop()
       state.bookIdx    = bi
       state.chapterIdx = ci
       state.version    = 'kjv'
@@ -1590,8 +1654,9 @@ function initDailyVerse () {
       render()
       switchTab('reader')
     })
+
   } catch (_) {
-    el.style.display = 'none'
+    // silently skip — never crash the app for a verse popup
   }
 }
 

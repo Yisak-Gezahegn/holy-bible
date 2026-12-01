@@ -72,8 +72,15 @@
     </div>
   </header>
 
-  <!-- DAILY VERSE BANNER -->
-  <div id="dailyVerseBox" class="daily-verse-box"></div>
+  <!-- DAILY VERSE POPUP (shown at startup, auto-closes after 20 s) -->
+  <div id="dailyVersePopup" class="dv-popup hidden" role="dialog" aria-modal="true" aria-label="Daily Bible Verse">
+    <div class="dv-backdrop"></div>
+    <div class="dv-card">
+      <button class="dv-close" id="dvCloseBtn" title="Close (Esc)">✕</button>
+      <div class="dv-countdown-bar"><div class="dv-countdown-fill" id="dvCountdownFill"></div></div>
+      <div class="dv-inner" id="dvInner"></div>
+    </div>
+  </div>
 
   <!-- READING HISTORY PANEL -->
   <div id="historyPanel" class="history-panel hidden">

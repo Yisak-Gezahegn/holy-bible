@@ -1511,59 +1511,177 @@ body.night .search-text mark { background: #665500; color: #fff; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   PHASE 3 — DAILY VERSE BANNER
+   PHASE 3 — DAILY VERSE POPUP
    ═══════════════════════════════════════════════════════════════════════════ */
-.daily-verse-box {
-  display: none;    /* JS sets display:block when verse is ready */
+
+/* Fullscreen overlay */
+.dv-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: dvFadeIn 0.4s ease;
+}
+.dv-popup.hidden { display: none; }
+
+@keyframes dvFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.dv-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+/* Card */
+.dv-card {
   position: relative;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb,60,80,160),0.92) 0%, rgba(var(--accent2-rgb,120,60,180),0.88) 100%);
-  background-image: var(--daily-bg), linear-gradient(135deg, rgba(30,40,100,0.95) 0%, rgba(60,20,100,0.95) 100%);
+  z-index: 1;
+  width: min(600px, 92vw);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  background-image: var(--daily-bg), linear-gradient(160deg, #3a1a00 0%, #1a0a00 100%);
   background-size: cover;
   background-position: center;
   background-blend-mode: multiply;
   color: #fff;
-  padding: 18px 28px 14px;
+  animation: dvSlideUp 0.4s cubic-bezier(0.16,1,0.3,1);
+}
+
+@keyframes dvSlideUp {
+  from { transform: translateY(40px) scale(0.96); opacity: 0; }
+  to   { transform: translateY(0)    scale(1);    opacity: 1; }
+}
+
+/* Countdown bar at top */
+.dv-countdown-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  width: 100%;
+}
+.dv-countdown-fill {
+  height: 100%;
+  background: rgba(255,220,120,0.85);
+  width: 100%;
+  transform-origin: left;
+  transition: transform 0.1s linear;
+}
+
+/* Close button */
+.dv-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #fff;
+  font-size: 0.95em;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+  z-index: 2;
+}
+.dv-close:hover { background: rgba(255,255,255,0.3); }
+
+/* Content */
+.dv-inner {
+  padding: 24px 28px 28px;
   text-align: center;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-  flex-shrink: 0;
 }
 
 .dv-date {
-  font-size: 0.75em;
-  opacity: 0.65;
-  letter-spacing: 0.08em;
+  font-size: 0.72em;
+  opacity: 0.6;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 12px;
 }
 
-.dv-text {
-  font-size: 1.05em;
+.dv-cross {
+  font-size: 1.8em;
+  margin-bottom: 10px;
+  opacity: 0.85;
+}
+
+/* English verse */
+.dv-text-en {
+  font-size: 1.08em;
   font-style: italic;
-  line-height: 1.6;
-  max-width: 700px;
-  margin: 0 auto 6px;
+  line-height: 1.65;
+  margin-bottom: 6px;
   opacity: 0.95;
 }
 
-.dv-ref {
-  font-size: 0.8em;
-  font-weight: 600;
-  opacity: 0.75;
-  margin-bottom: 10px;
+.dv-ref-en {
+  font-size: 0.78em;
+  font-weight: 700;
+  opacity: 0.65;
   letter-spacing: 0.05em;
+  margin-bottom: 16px;
 }
 
-.dv-goto {
+/* Divider */
+.dv-divider {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.15);
+  margin: 14px 0;
+}
+
+/* Amharic verse */
+.dv-text-am {
+  font-size: 1.1em;
+  font-family: 'Noto Sans Ethiopic', 'Segoe UI', sans-serif;
+  line-height: 1.7;
+  margin-bottom: 6px;
+  opacity: 0.95;
+}
+
+.dv-ref-am {
+  font-size: 0.8em;
+  font-family: 'Noto Sans Ethiopic', 'Segoe UI', sans-serif;
+  font-weight: 700;
+  opacity: 0.65;
+  letter-spacing: 0.03em;
+  margin-bottom: 20px;
+}
+
+/* Action buttons */
+.dv-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.dv-btn {
   background: rgba(255,255,255,0.18);
   border: 1px solid rgba(255,255,255,0.3);
   color: #fff;
-  border-radius: 6px;
-  padding: 5px 16px;
-  font-size: 0.82em;
+  border-radius: 8px;
+  padding: 7px 20px;
+  font-size: 0.84em;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.2s;
 }
-.dv-goto:hover { background: rgba(255,255,255,0.3); }
+.dv-btn:hover { background: rgba(255,255,255,0.3); }
+.dv-btn.primary {
+  background: rgba(255,200,80,0.25);
+  border-color: rgba(255,200,80,0.5);
+}
+.dv-btn.primary:hover { background: rgba(255,200,80,0.4); }
 
 /* ═══════════════════════════════════════════════════════════════════════════
    PHASE 3 — READING HISTORY PANEL

@@ -1,6 +1,6 @@
 {
   "name": "holy-bible",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A multilingual Holy Bible app in English, Amharic, and Afaan Oromo",
   "main": "main.js",
   "author": "Yisak Gezahegn",

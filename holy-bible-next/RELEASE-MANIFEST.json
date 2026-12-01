@@ -1,62 +1,31 @@
 {
   "app": "Holy Bible",
-  "version": "1.1.0",
-  "createdAt": "2026-11-30T21:46:01.642Z",
+  "version": "1.2.0",
+  "createdAt": "2026-12-01T00:00:00.000Z",
+  "installer": {
+    "file": "Holy Bible Setup 1.2.0.exe",
+    "sizeMB": 108.3,
+    "sha256": "F5A3844FE8BEF1FD7EA428EA0A4E4916D733F23D31C220F311FE902274E6B81A"
+  },
+  "translations": [
+    "English KJV", "English NIV",
+    "Amharic NASV", "Amharic NST", "Amharic (original)",
+    "Oromo Kitaaba Waaqaa", "Oromo Guji",
+    "Sidamo", "Somali", "Wolayita (NT)", "Dawro"
+  ],
   "requiredFiles": [
-    {
-      "path": "main.js",
-      "size": 10785,
-      "sha256": "0be971c0b5a8df741227ce38d55264639c861289b553c134b6e82a1a1d314610"
-    },
-    {
-      "path": "src/index.html",
-      "size": 12992,
-      "sha256": "6d71f7ebfb97e02a78b95060fd39eed8e38558a4b26b5f5dfb7aa41987741661"
-    },
-    {
-      "path": "src/renderer.js",
-      "size": 55630,
-      "sha256": "b29ab21c758c8a86b91651bf4b8f029819b88d4ab062caafb989c89d1add9def"
-    },
-    {
-      "path": "src/style.css",
-      "size": 30028,
-      "sha256": "7fad4f28f1f382a915e252bdd4b21d38ce0d672553d8244944042ca2f8de0ffa"
-    },
-    {
-      "path": "src/preload/index.js",
-      "size": 1578,
-      "sha256": "9e51fc7a7a395d0b40845ce9764cfc3fb5fe37df6bd9e134480a9dceb8662161"
-    },
-    {
-      "path": "data/en_kjv.json",
-      "size": 4555098,
-      "sha256": "cb31a8aec26786c967e8cd52c325bbbca82a34d4e6c0aec2d2901166f2dec483"
-    },
-    {
-      "path": "data/en_niv.json",
-      "size": 3942085,
-      "sha256": "ad99753f1511c88de9e1588506ffd2cc2004d568ac39eed19353be15dd1e8105"
-    },
-    {
-      "path": "data/amharic_bible.json",
-      "size": 5708077,
-      "sha256": "498e40cdfe554f89d03863de27b054b9ab0f608b9c38f50f43ada8c4af614f36"
-    },
-    {
-      "path": "data/oromo_bible.json",
-      "size": 5109062,
-      "sha256": "a36796bf8b46b9bc3a7f84c5aacf4abb7ed57a0af6211550643f9543d1829da9"
-    },
-    {
-      "path": "assets/icon.ico",
-      "size": 4571,
-      "sha256": "5016802f1f64569a0050e6eb949008ac295c88e1cc955741af5e4543c5192069"
-    },
-    {
-      "path": "assets/icon.png",
-      "size": 1751,
-      "sha256": "2c89ab02f917a51e75cbd29d798d0fcba690dcae083a0a0e9bcdda5dd2dc9a77"
-    }
+    { "path": "main.js",              "size": 13998,   "sha256": "67d38a4943b7b94c0a57d8d61c20ddae89b2942aaffddfea3fde988d5c584a1b" },
+    { "path": "src/index.html",       "size": 20562,   "sha256": "27182cdfc7bc24612240a4e377110e0971b5fe757a49a2b25e5d7586e832f635" },
+    { "path": "src/renderer.js",      "size": 90285,   "sha256": "52441717ddea46c663be1a371991f735145c7f05b4afa61a0e7de43492564e5a" },
+    { "path": "src/style.css",        "size": 58114,   "sha256": "54e3b36c0dd7a16ceb9df63784c4acba799c4c7659c15bd4807372171109267f" },
+    { "path": "src/preload/index.js", "size": 1847,    "sha256": "f30588f91774dd1fd6c1148298b91512f6d7098292ccf4fc4ee464006eb77231" },
+    { "path": "data/en_kjv.json",     "size": 4555098, "sha256": "cb31a8aec26786c967e8cd52c325bbbca82a34d4e6c0aec2d2901166f2dec483" },
+    { "path": "data/en_niv.json",     "size": 3942085, "sha256": "ad99753f1511c88de9e1588506ffd2cc2004d568ac39eed19353be15dd1e8105" },
+    { "path": "data/amharic_nasv.json","size": 6236483, "sha256": "856c092ebcdec982d624491ffee16a40a72b32a648b4fe392985a95025c12460" },
+    { "path": "data/amharic_nst.json", "size": 6752560, "sha256": "5e904de2b9856971e2e08de38587d4555e097653ea287086c92e81ade8b724ed" },
+    { "path": "data/amharic_bible.json","size": 5708077,"sha256": "498e40cdfe554f89d03863de27b054b9ab0f608b9c38f50f43ada8c4af614f36" },
+    { "path": "data/oromo_kw.json",   "size": 3823188, "sha256": "da4afcdf19579a98b03071239f7f7b45ed3bc907f1f5f751d8a03ba8950ee4d9" },
+    { "path": "assets/icon.ico",      "size": 4571,    "sha256": "5016802f1f64569a0050e6eb949008ac295c88e1cc955741af5e4543c5192069" },
+    { "path": "assets/icon.png",      "size": 1751,    "sha256": "2c89ab02f917a51e75cbd29d798d0fcba690dcae083a0a0e9bcdda5dd2dc9a77" }
   ]
 }

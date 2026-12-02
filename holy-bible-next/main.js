@@ -57,10 +57,28 @@ function resolveResourceDir () {
 }
 
 const RESOURCE1_IMAGE_DIRS = {
-  'amharic_commentary': () => path.join(resolveResourceDir(), 'Comentary', 'amharic_commentary', 'pages'),
-  'amharic_dictionary': () => path.join(resolveResourceDir(), 'amharic_dictionary', 'pages'),
-  'map_image':    () => path.join(getAppDir(), 'assets', 'map-images'),
-  'bible_images': () => path.join(getAppDir(), 'assets', 'bible-images')
+  // All image collections are bundled in assets/ so the .exe stands alone.
+  // Fallback to the Resource1 folder on disk if assets are missing (dev mode).
+  'amharic_commentary': function () {
+    const bundled = path.join(getAppDir(), 'assets', 'commentary-pages')
+    if (fs.existsSync(path.join(bundled, 'page_0001.jpg'))) return bundled
+    return path.join(resolveResourceDir(), 'Comentary', 'amharic_commentary', 'pages')
+  },
+  'amharic_dictionary': function () {
+    const bundled = path.join(getAppDir(), 'assets', 'dictionary-pages')
+    if (fs.existsSync(path.join(bundled, 'page_001.jpg'))) return bundled
+    return path.join(resolveResourceDir(), 'amharic_dictionary', 'pages')
+  },
+  'map_image':    function () {
+    const bundled = path.join(getAppDir(), 'assets', 'map-images')
+    if (fs.existsSync(bundled)) return bundled
+    return path.join(resolveResourceDir(), 'map_image')
+  },
+  'bible_images': function () {
+    const bundled = path.join(getAppDir(), 'assets', 'bible-images')
+    if (fs.existsSync(bundled)) return bundled
+    return path.join(resolveResourceDir(), 'Images')
+  }
 }
 
 function resolveIcon () {

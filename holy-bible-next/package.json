@@ -18,10 +18,10 @@
   "build": {
     "appId": "com.holybible.app",
     "productName": "Holy Bible",
-    "asar": true,
+    "asar": false,
     "icon": "assets/icon.png",
     "directories": {
-      "output": "dist2"
+      "output": "dist3"
     },
     "files": [
       "main.js",

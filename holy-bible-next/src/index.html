@@ -424,7 +424,7 @@
     </div>
     <div class="settings-body">
       <label class="setting-row">
-        <span>Font Size</span>
+        <span id="fontSizeLabel">Font Size</span>
         <div class="slider-row">
           <span class="size-label">A</span>
           <input type="range" id="fontSizeSlider" min="14" max="32" value="18" />
@@ -433,12 +433,19 @@
         </div>
       </label>
       <label class="setting-row toggle-row">
-        <span>Night Mode</span>
+        <span id="nightModeLabel">Night Mode</span>
         <div class="toggle-switch">
           <input type="checkbox" id="nightModeToggle" />
           <span class="toggle-slider"></span>
         </div>
       </label>
+      <div class="setting-row lang-setting-row">
+        <span id="appLanguageLabel">App Language</span>
+        <div class="lang-setting-options">
+          <button type="button" class="lang-opt-btn" id="langOptEn">English</button>
+          <button type="button" class="lang-opt-btn" id="langOptAm">አማርኛ</button>
+        </div>
+      </div>
       <div class="setting-row backup-row">
         <span>Personal Data</span>
         <div class="backup-actions">
@@ -479,6 +486,7 @@
   <script src="core/user-data.js"></script>
   <script src="core/educational-resources.js"></script>
   <script src="core/ai-context.js"></script>
+  <script src="core/i18n.js"></script>
   <script src="core/study-viewer.js"></script>
   <script src="renderer.js"></script>
 </body>

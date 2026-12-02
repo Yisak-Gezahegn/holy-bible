@@ -10,17 +10,13 @@ const backup = require('./src/core/backup')
 
 const DATA_DIR = path.join(__dirname, 'data')
 const ALLOWED_BIBLE_FILES = new Set([
-  // English
   'en_kjv.json',
   'en_niv.json',
-  // Amharic (3 versions)
   'amharic_nasv.json',
   'amharic_nst.json',
   'amharic_bible.json',
-  // Oromo
   'oromo_kw.json',
   'guji.json',
-  // Other Ethiopian languages
   'sidamo.json',
   'somali.json',
   'wolayita.json',
@@ -35,14 +31,36 @@ const ALLOWED_STUDY_FILES = new Set([
   'cross_references.json'
 ])
 
-// Resource1 image directories — served read-only via IPC
-// These large image collections stay in Resource1 and are never copied into the app bundle.
-const RESOURCE1_DIR = path.join(__dirname, '..', 'Resource1')
+// ── Resource image path resolution ──────────────────────────────────────────
+// Works in dev (repo sibling) AND in the installed .exe (app.getAppPath()
+// returns the real on-disk directory, not the asar-internal path).
+// Bible images + map images are bundled in assets/ so they always work.
+// Commentary/dictionary pages stay on disk at the Resource1 location.
+function getAppDir () {
+  try { return app.getAppPath() } catch (_) { return __dirname }
+}
+
+function resolveResourceDir () {
+  const appDir  = getAppDir()
+  const sibling = path.join(appDir, '..', 'Resource1')
+  if (fs.existsSync(sibling)) return sibling
+  try {
+    const exeDir = path.dirname(process.execPath)
+    const candidates = [
+      path.join(exeDir, 'Resource1'),
+      path.join(exeDir, '..', 'Resource1'),
+      path.join(exeDir, '..', '..', 'Resource1')
+    ]
+    for (const c of candidates) if (fs.existsSync(c)) return c
+  } catch (_) {}
+  return sibling
+}
+
 const RESOURCE1_IMAGE_DIRS = {
-  'amharic_commentary': path.join(RESOURCE1_DIR, 'Comentary', 'amharic_commentary', 'pages'),
-  'amharic_dictionary': path.join(RESOURCE1_DIR, 'amharic_dictionary', 'pages'),
-  'map_image':          path.join(RESOURCE1_DIR, 'map_image'),
-  'bible_images':       path.join(RESOURCE1_DIR, 'Images')
+  'amharic_commentary': () => path.join(resolveResourceDir(), 'Comentary', 'amharic_commentary', 'pages'),
+  'amharic_dictionary': () => path.join(resolveResourceDir(), 'amharic_dictionary', 'pages'),
+  'map_image':    () => path.join(getAppDir(), 'assets', 'map-images'),
+  'bible_images': () => path.join(getAppDir(), 'assets', 'bible-images')
 }
 
 function resolveIcon () {
@@ -108,34 +126,32 @@ ipcMain.on('study:read-json', (event, filename) => {
   }
 })
 
-// Resource1 page image handler
-// Returns a file:// URI for a page image so the renderer can display it.
-// collection: 'amharic_commentary' | 'amharic_dictionary'
-// filename: e.g. 'page_0001.jpg' or 'page_001.jpg'
+// Page/bundled image handler
+// Returns a file:// URI for an image so the renderer can display it.
 ipcMain.on('resource1:page-image', (event, { collection, filename }) => {
   if (typeof collection !== 'string' || typeof filename !== 'string') {
     event.returnValue = { ok: false, error: 'Invalid request.' }
     return
   }
-  // Strict allow-list for collections
-  const baseDir = RESOURCE1_IMAGE_DIRS[collection]
-  if (!baseDir) {
+  const dirResolver = RESOURCE1_IMAGE_DIRS[collection]
+  if (typeof dirResolver !== 'function') {
     event.returnValue = { ok: false, error: 'Unknown image collection.' }
     return
   }
-  // Only allow safe filenames — no path separators, only jpg/jfif/png/webp
-  if (!/^[\w\- ]+\.(jpg|jfif|png|webp)$/i.test(filename)) {
+  if (!/^[\w\- .]+\.(jpg|jfif|png|webp)$/i.test(filename)) {
     event.returnValue = { ok: false, error: 'Invalid image filename.' }
     return
   }
+  const baseDir   = dirResolver()
   const imagePath = path.join(baseDir, filename)
-  // Confirm it stays within the allowed directory (defense against path traversal)
-  if (!imagePath.startsWith(baseDir + path.sep) && imagePath !== baseDir) {
+  const normalBase  = path.normalize(baseDir)
+  const normalImage = path.normalize(imagePath)
+  if (!normalImage.startsWith(normalBase + path.sep) && normalImage !== normalBase) {
     event.returnValue = { ok: false, error: 'Path not allowed.' }
     return
   }
   if (!fs.existsSync(imagePath)) {
-    event.returnValue = { ok: false, error: 'Image not found.' }
+    event.returnValue = { ok: false, error: 'Image not found: ' + filename }
     return
   }
   event.returnValue = { ok: true, uri: 'file://' + imagePath.replace(/\\/g, '/') }

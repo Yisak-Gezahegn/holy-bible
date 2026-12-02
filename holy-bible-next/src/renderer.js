@@ -1145,9 +1145,8 @@ function renderMaps (mode) {
   }
 
   if (mode === 'locations' || mode === 'gallery') {
-    // Location browser using Resource1/map_image (gallery mode redirects here)
-    status.textContent = `📍 ${catalog.locations.length} biblical locations — click any to view images and maps`
-    renderLocationList(catalog, results)
+    status.textContent = catalog.locations.length + ' biblical locations - click to view photos & maps'
+    renderLocationGrid(catalog, results)
     return
   }
 
@@ -1160,81 +1159,128 @@ function renderMaps (mode) {
   }
 }
 
-function renderLocationList (catalog, container) {
-  // Group by testament
+function renderLocationGrid (catalog, container) {
+  // Simple grid - every location is a card with a preview image.
+  // Click opens a full detail overlay. PC-friendly for all users.
   const groups = { OT: [], NT: [], both: [] }
-  catalog.locations.forEach(loc => {
-    const g = groups[loc.testament] || groups.both
+  catalog.locations.forEach(function(loc) {
+    var g = groups[loc.testament] || groups.both
     g.push(loc)
   })
 
-  const renderGroup = (label, locs) => {
+  function getFirstFile(loc) {
+    var all = (loc.maps || []).concat(loc.images || [])
+    return all.length ? all[0] : null
+  }
+
+  function renderGroup(label, locs) {
     if (!locs.length) return
-    const header = document.createElement('div')
+    var header = document.createElement('div')
     header.className = 'loc-group-header'
     header.textContent = label
     container.appendChild(header)
-    locs.forEach(loc => {
-      const card = document.createElement('div')
-      card.className = 'loc-card' + (_mapsLocationOpen === loc.id ? ' open' : '')
-      card.innerHTML = `
-        <div class="loc-card-title">
-          <span class="loc-name">${loc.name}</span>
-          <span class="loc-region">${loc.region}</span>
-          <span class="loc-refs">${(loc.bibleRefs || []).slice(0,2).join(' · ')}</span>
-          <span class="loc-toggle">${_mapsLocationOpen === loc.id ? '▲' : '▼'}</span>
-        </div>
-      `
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('.loc-image-area')) return
-        _mapsLocationOpen = _mapsLocationOpen === loc.id ? null : loc.id
-        renderMaps('locations')
-      })
 
-      if (_mapsLocationOpen === loc.id) {
-        const detail = document.createElement('div')
-        detail.className = 'loc-detail'
-        detail.innerHTML = `<p class="loc-desc">${loc.description || ''}</p>
-          <div class="loc-refs-full">${(loc.bibleRefs || []).map(r => `<span class="loc-ref-badge">${r}</span>`).join('')}</div>`
+    var grid = document.createElement('div')
+    grid.className = 'loc-grid'
 
-        // Load images
-        const imgArea = document.createElement('div')
-        imgArea.className = 'loc-image-area'
+    locs.forEach(function(loc) {
+      var firstFile = getFirstFile(loc)
+      if (!firstFile) return
+      var res = window.holyBible && window.holyBible.getPageImage('map_image', firstFile)
+      var uri = (res && res.ok) ? res.uri : ''
 
-        const allFiles = [...(loc.images || []), ...(loc.maps || [])]
-        allFiles.forEach(filename => {
-          if (!window.holyBible || typeof window.holyBible.getPageImage !== 'function') return
-          const res = window.holyBible.getPageImage('map_image', filename)
-          if (!res || !res.ok) return
-          const wrap = document.createElement('div')
-          wrap.className = 'loc-img-wrap'
-          const img = document.createElement('img')
-          img.src = res.uri
-          img.alt = filename
-          img.loading = 'lazy'
-          img.className = 'loc-img'
-          img.addEventListener('click', () => openFullscreenImage(res.uri, loc.name))
-          const isMap = filename.toLowerCase().includes('map') || filename.toLowerCase().includes('plan')
-          const lbl = document.createElement('div')
-          lbl.className = 'loc-img-label'
-          lbl.textContent = isMap ? '🗺 Map' : '📷 Photo'
-          wrap.appendChild(img)
-          wrap.appendChild(lbl)
-          imgArea.appendChild(wrap)
-        })
+      var card = document.createElement('button')
+      card.className = 'loc-grid-card'
+      var imgHtml = uri
+        ? ('<img class="loc-grid-img" src="' + uri + '" alt="' + loc.name + '" loading="lazy" />')
+        : '<div class="loc-grid-noimg">MAP</div>'
+      card.innerHTML = '<div class="loc-grid-img-wrap">' + imgHtml + '</div>' +
+        '<div class="loc-grid-name">' + loc.name + '</div>' +
+        '<div class="loc-grid-region">' + loc.region + (loc.bibleRefs && loc.bibleRefs[0] ? ' - ' + loc.bibleRefs[0] : '') + '</div>'
+      card.addEventListener('click', function() { openLocationDetail(loc) })
+      grid.appendChild(card)
+    })
+    container.appendChild(grid)
+  }
 
-        detail.appendChild(imgArea)
-        card.appendChild(detail)
-      }
+  renderGroup('Old Testament', groups.OT)
+  renderGroup('New Testament', groups.NT)
+  renderGroup('Both Testaments', groups.both)
+}
 
-      container.appendChild(card)
+var _detailLocIndex = -1
+var _detailLocList  = []
+
+function openLocationDetail(loc) {
+  var catalog = loadMapsCatalog()
+  if (!catalog) return
+  _detailLocList = catalog.locations.filter(function(l) {
+    var all = (l.maps || []).concat(l.images || [])
+    return all.length > 0
+  })
+  _detailLocIndex = _detailLocList.findIndex(function(l) { return l.id === loc.id })
+  showLocationDetail()
+}
+
+function showLocationDetail() {
+  var loc = _detailLocList[_detailLocIndex]
+  if (!loc) return
+
+  var overlay = $('locDetailOverlay')
+  if (!overlay) {
+    overlay = document.createElement('div')
+    overlay.id = 'locDetailOverlay'
+    overlay.className = 'loc-detail-overlay hidden'
+    document.body.appendChild(overlay)
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) overlay.classList.add('hidden')
+    })
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') { var o = $('locDetailOverlay'); if (o) o.classList.add('hidden') }
+      if (e.key === 'ArrowLeft')  { if (_detailLocIndex > 0) { _detailLocIndex--; showLocationDetail() } }
+      if (e.key === 'ArrowRight') { if (_detailLocIndex < _detailLocList.length - 1) { _detailLocIndex++; showLocationDetail() } }
     })
   }
 
-  renderGroup('📜 Old Testament', groups.OT)
-  renderGroup('✝ New Testament', groups.NT)
-  renderGroup('📖 Both Testaments', groups.both)
+  var allFiles = (loc.maps || []).concat(loc.images || [])
+  var galleryHTML = allFiles.map(function(filename) {
+    var res = window.holyBible && window.holyBible.getPageImage('map_image', filename)
+    if (!res || !res.ok) return ''
+    var isMap = filename.toLowerCase().indexOf('map') !== -1
+    var badge = isMap ? 'Map' : 'Photo'
+    return '<div class="loc-detail-thumb"><img class="loc-detail-img" src="' + res.uri + '" alt="' + loc.name + '" loading="lazy" /><span class="loc-detail-badge">' + badge + '</span></div>'
+  }).filter(Boolean).join('')
+
+  var prevDis = _detailLocIndex <= 0 ? ' disabled' : ''
+  var nextDis = _detailLocIndex >= _detailLocList.length - 1 ? ' disabled' : ''
+  var refs = (loc.bibleRefs || []).join(' | ')
+
+  overlay.innerHTML = '<div class="loc-detail-inner">' +
+    '<div class="loc-detail-topbar">' +
+      '<button class="loc-detail-nav" id="locPrevBtn"' + prevDis + '>&#8249;</button>' +
+      '<div class="loc-detail-title"><div class="loc-detail-name">' + loc.name + '</div>' +
+      '<div class="loc-detail-region">' + loc.region + (refs ? ' | ' + refs : '') + '</div></div>' +
+      '<button class="loc-detail-nav" id="locNextBtn"' + nextDis + '>&#8250;</button>' +
+      '<button class="loc-detail-close" id="locCloseBtn">X</button>' +
+    '</div>' +
+    '<div class="loc-detail-desc">' + (loc.description || '') + '</div>' +
+    '<div class="loc-detail-gallery">' + galleryHTML + '</div>' +
+  '</div>'
+
+  overlay.classList.remove('hidden')
+
+  var closeBtn = $('locCloseBtn')
+  if (closeBtn) closeBtn.addEventListener('click', function() { overlay.classList.add('hidden') })
+  var prevBtn = $('locPrevBtn')
+  if (prevBtn) prevBtn.addEventListener('click', function() { if (_detailLocIndex > 0) { _detailLocIndex--; showLocationDetail() } })
+  var nextBtn = $('locNextBtn')
+  if (nextBtn) nextBtn.addEventListener('click', function() { if (_detailLocIndex < _detailLocList.length - 1) { _detailLocIndex++; showLocationDetail() } })
+  overlay.querySelectorAll('.loc-detail-img').forEach(function(img) {
+    img.addEventListener('click', function() { openFullscreenImage(img.src, loc.name) })
+  })
 }
+
+
 
 // Fullscreen image lightbox
 function openFullscreenImage (uri, title) {
@@ -1607,8 +1653,8 @@ function initDailyVerse () {
         <div class="dv-ref-am">${amhBookName} ${ci + 1}:${vi + 1} — NASV</div>
       ` : ''}
       <div class="dv-actions">
-        <button class="dv-btn primary" id="dvReadBtn">📖 ምዕራፉን ክፈት / Read chapter</button>
-        <button class="dv-btn" id="dvDismissBtn">ዝጋ / Close</button>
+        <button class="dv-btn primary" id="dvReadBtn">Read chapter</button>
+        <button class="dv-btn" id="dvDismissBtn">Close</button>
       </div>
     `
 
@@ -1686,13 +1732,12 @@ const BG_IMAGE_FILENAMES = [
   'bible6.jpg','bible7.jpg','bible8.jpg','bible9.jpg','bible10.jpg'
 ]
 
-const BG_IMAGES = BG_IMAGE_FILENAMES.map(filename => {
+const BG_IMAGES = BG_IMAGE_FILENAMES.map(function(filename) {
   if (window.holyBible && typeof window.holyBible.getPageImage === 'function') {
-    const result = window.holyBible.getPageImage('bible_images', filename)
-    if (result && result.ok) return result.uri
+    var r = window.holyBible.getPageImage('bible_images', filename)
+    if (r && r.ok) return r.uri
   }
-  // Fallback to bundled copy in assets
-  return `assets/bible-images/${filename}`
+  return 'assets/bible-images/' + filename
 })
 
 function initBgImage () {
@@ -2450,6 +2495,62 @@ document.addEventListener('click', e => {
 })
 
 // ═══════════════════════════════════════════════════════════════════════════
+// APP LANGUAGE — translate visible UI text
+// ═══════════════════════════════════════════════════════════════════════════
+function applyAppLanguage () {
+  if (!window.HolyBibleI18n) return
+  var t = function(k) { return window.HolyBibleI18n.t(k) }
+  function set (id, txt) { var el = $(id); if (el) el.textContent = txt }
+  function setPh (id, txt) { var el = $(id); if (el) el.placeholder = txt }
+
+  setPh('searchInput', t('searchPlaceholder'))
+  set('searchBtn', t('searchBtn'))
+  set('singleViewBtn', t('singleView'))
+  set('parallelViewBtn', t('parallelView'))
+  set('otBtn', t('oldTestament'))
+  set('ntBtn', t('newTestament'))
+  set('prevChapter', t('prevChapter'))
+  set('nextChapter', t('nextChapter'))
+  set('contextSelectBtn', t('selectVerse'))
+  set('contextCopyBtn', t('copyVerse'))
+  set('contextCopySelectedBtn', t('copySelected'))
+  set('contextCrossRefBtn', t('crossRefs'))
+  set('contextShareBtn', t('shareImage'))
+  set('contextClearSelectionBtn', t('clearSelection'))
+
+  var modes = document.querySelectorAll('.study-mode')
+  var modeKeys = ['commentary', 'dictionary', 'englishNotes']
+  modes.forEach(function(btn, i) { if (modeKeys[i]) btn.textContent = t(modeKeys[i]) })
+
+  var mapsModes = document.querySelectorAll('.maps-mode')
+  if (mapsModes[0]) mapsModes[0].textContent = t('locations')
+  if (mapsModes[1]) mapsModes[1].textContent = t('onlineMaps')
+
+  document.querySelectorAll('.lib-filter').forEach(function(btn, i) {
+    var keys = ['all', 'highlights', 'bookmarks', 'notes']
+    if (keys[i]) btn.textContent = t(keys[i])
+  })
+
+  set('libraryBackBtn', t('backToReader'))
+  set('studyBackBtn', t('backToReader'))
+  set('mapsBackBtn', t('backToReader'))
+  set('aiBackBtn', t('backToReader'))
+
+  setPh('prayerTitleInput', t('prayerTitle'))
+  setPh('prayerTextInput', t('prayerText'))
+  set('prayerSaveBtn', t('savePrayer'))
+  set('fontSizeLabel', t('fontSize'))
+  set('nightModeLabel', t('nightMode'))
+  set('appLanguageLabel', t('appLanguage'))
+  set('backupBtn', t('createBackup'))
+  set('restoreBtn', t('restoreBackup'))
+
+  var navs = document.querySelectorAll('.study-nav-label')
+  var navVals = [t('selectBook'), t('browseLetter'), t('mapsAndIndex')]
+  navs.forEach(function(n, i) { if (navVals[i]) n.textContent = navVals[i] })
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
 // INIT
 // ═══════════════════════════════════════════════════════════════════════════
 initParallelSelects()   // needs $ — must come after DOM refs are defined above
@@ -2459,6 +2560,19 @@ renderBookList()
 renderChapterGrid()
 render()
 applyUserSettings()
+;(function setupLangToggle() {
+  var en = $('langOptEn'), am = $('langOptAm')
+  if (!en || !am) return
+  function refresh() {
+    var cur = window.HolyBibleI18n.getLang()
+    en.classList.toggle('active', cur !== 'am')
+    am.classList.toggle('active', cur === 'am')
+  }
+  refresh()
+  en.addEventListener('click', function() { window.HolyBibleI18n.setLang('en'); refresh(); applyAppLanguage() })
+  am.addEventListener('click', function() { window.HolyBibleI18n.setLang('am'); refresh(); applyAppLanguage() })
+})()
+applyAppLanguage()      // translate UI to saved language
 initBgImage()           // loads background image async — runs first so it's ready for popup
 initDailyVerse()        // shows popup — background may already be loaded if fast
 loadReadingHistory()

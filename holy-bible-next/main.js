@@ -1,6 +1,8 @@
+
+
+
 const { app, BrowserWindow, Menu, ipcMain } = require('electron')
 const { clipboard } = require('electron')
-const { safeStorage } = require('electron')
 const path = require('path')
 const fs   = require('fs')
 const crypto = require('crypto')
@@ -183,165 +185,13 @@ ipcMain.on('clipboard:write-text', (event, text) => {
   try {
     clipboard.writeText(text)
     event.returnValue = { ok: true }
-  } catch (_) {
-    event.returnValue = { ok: false, error: 'The selected text could not be copied.' }
-  }
 })
 
 function checksumForData(data) {
   return crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex')
 }
 
-function aiKeyPath() {
-  return path.join(app.getPath('userData'), 'gemini-key.enc')
-}
-
-function aiKeyStatus() {
-  const available = safeStorage.isEncryptionAvailable()
-  const configured = fs.existsSync(aiKeyPath())
-  return { available, configured }
-}
-
-function readAiKey() {
-  if (!safeStorage.isEncryptionAvailable()) return null
-  const keyPath = aiKeyPath()
-  if (!fs.existsSync(keyPath)) return null
-  try {
-    return safeStorage.decryptString(fs.readFileSync(keyPath))
-  } catch (_) {
-    return null
-  }
-}
-
-ipcMain.on('ai:key-status', event => {
-  event.returnValue = aiKeyStatus()
-})
-
-ipcMain.on('ai:key-set', (event, apiKey) => {
-  if (typeof apiKey !== 'string' || !apiKey.trim()) {
-    event.returnValue = { ok: false, error: 'Enter a Gemini API key.' }
-    return
-  }
-  if (!safeStorage.isEncryptionAvailable()) {
-    event.returnValue = { ok: false, error: 'Secure storage is unavailable on this system.' }
-    return
-  }
-  try {
-    fs.writeFileSync(aiKeyPath(), safeStorage.encryptString(apiKey.trim()), { mode: 0o600 })
-    event.returnValue = { ok: true }
-  } catch (_) {
-    event.returnValue = { ok: false, error: 'The API key could not be stored securely.' }
-  }
-})
-
-ipcMain.on('ai:key-clear', event => {
-  try {
-    fs.rmSync(aiKeyPath(), { force: true })
-    event.returnValue = { ok: true }
-  } catch (_) {
-    event.returnValue = { ok: false, error: 'The API key could not be removed.' }
-  }
-})
-
-ipcMain.on('ai:send', async (event, request) => {
-  if (!request || typeof request.question !== 'string') {
-    event.sender.send('ai:response', { ok: false, error: 'Enter a Bible study question.' })
-    return
-  }
-  const question = request.question.trim()
-  if (!question || question.length > 10000) {
-    event.sender.send('ai:response', { ok: false, error: 'The question is empty or too long.' })
-    return
-  }
-  const apiKey = readAiKey()
-  if (!apiKey) {
-    event.sender.send('ai:response', { ok: false, error: 'Configure a Gemini API key in AI settings.' })
-    return
-  }
-
-  const groundingContext = typeof request.context === 'string'
-    ? request.context.slice(0, 50000)
-    : ''
-  const prompt = [
-    'You are a Scripture-centered Protestant/Evangelical Bible study assistant.',
-    'Use only the supplied local context for biblical quotations and references.',
-    'Clearly distinguish direct Scripture, historical evidence, and theological interpretation.',
-    'If the context is insufficient, say so. Never invent Bible verses or citations.',
-    '',
-    'LOCAL CONTEXT:',
-    groundingContext || '(No local context supplied)',
-    '',
-    'QUESTION:',
-    question
-  ].join('\n')
-
-  const controller = new AbortController()
-  const timeout = setTimeout(() => controller.abort(), 30000)
-  // Correct Gemini API endpoint — generateContent with gemini-3.8-flash (free tier)
-  // Fallback to gemini-3.6-flash if 3.8 is unavailable
-  const MODEL    = 'gemini-3.8-flash'
-  const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`
-  try {
-    const response = await fetch(ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'x-goog-api-key': apiKey,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 2048
-        },
-        safetySettings: [
-          { category: 'HARM_CATEGORY_HARASSMENT',        threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-          { category: 'HARM_CATEGORY_HATE_SPEECH',       threshold: 'BLOCK_MEDIUM_AND_ABOVE' },
-          { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_MEDIUM_AND_ABOVE' }
-        ]
-      }),
-      signal: controller.signal
-    })
-    const body = await response.text()
-    let data = {}
-    try { data = body ? JSON.parse(body) : {} } catch (_) { data = {} }
-
-    if (!response.ok) {
-      if (response.status === 429) {
-        event.sender.send('ai:response', { ok: false, error: 'Gemini rate limit reached. Try again later.' })
-        return
-      }
-      const errMsg = data.error && data.error.message ? data.error.message : `Gemini request failed (${response.status}).`
-      event.sender.send('ai:response', { ok: false, error: errMsg })
-      return
-    }
-
-    // Standard generateContent response: candidates[0].content.parts[0].text
-    let text = ''
-    try {
-      text = data.candidates[0].content.parts[0].text || ''
-    } catch (_) { text = '' }
-
-    if (!text) {
-      // Check for blocked content
-      const reason = data.candidates && data.candidates[0] && data.candidates[0].finishReason
-      if (reason && reason !== 'STOP') {
-        event.sender.send('ai:response', { ok: false, error: `Gemini stopped: ${reason}. Try rephrasing your question.` })
-      } else {
-        event.sender.send('ai:response', { ok: false, error: 'Gemini returned no usable text.' })
-      }
-      return
-    }
-    event.sender.send('ai:response', { ok: true, text })
-  } catch (error) {
-    if (error && error.name === 'AbortError') {
-      event.sender.send('ai:response', { ok: false, error: 'Gemini did not respond before the timeout.' })
-    } else {
-      event.sender.send('ai:response', { ok: false, error: 'Gemini could not be reached. Check your internet connection.' })
-    }
-  } finally {
-    clearTimeout(timeout)
-  }
+ipcMain.on('backup:create',
 })
 
 ipcMain.on('backup:create', (event, envelope) => {

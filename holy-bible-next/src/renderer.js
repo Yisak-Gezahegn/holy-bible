@@ -189,10 +189,6 @@ function applyUserSettings() {
   versesContainer.style.fontSize = settings.fontSize + 'px'
   nightModeToggle.checked = settings.nightMode
   document.body.classList.toggle('night', settings.nightMode)
-  if ($('aiEnabledToggle')) $('aiEnabledToggle').checked = settings.aiEnabled === true
-  if ($('aiPersonalContextToggle')) {
-    $('aiPersonalContextToggle').checked = settings.sharePersonalContext !== false
-  }
 }
 
 // verseId: "versionId|bookIdx|chapterIdx|verseIdx"
@@ -268,7 +264,6 @@ const readerTab        = $('readerTab')
 const libraryTab       = $('libraryTab')
 const studyTab         = $('studyTab')
 const mapsTab          = $('mapsTab')
-const aiTab            = $('aiTab')
 
 let pickerTargetVid = null   // verse id currently targeted by color picker
 const selectedVerseIds = new Set()
@@ -618,14 +613,7 @@ function render () {
   searchResults.classList.add('hidden')
   renderVerses()
   pushReadingHistory(state.version, state.bookIdx, state.chapterIdx)
-  // Update AI reference label if AI tab is visible
-  const aiRef = $('aiCurrentRef')
-  if (aiRef) {
-    const ref = getCurrentBibleReference()
-    aiRef.textContent = ref.label || 'Current passage'
-  }
 }
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // COLOR PICKER
@@ -1067,64 +1055,6 @@ function loadMapsCatalog() {
   return result && result.ok ? result.data : null
 }
 
-function refreshAiStatus() {
-  if (!window.holyBible) return
-  const status = window.holyBible.aiKeyStatus()
-  if (!status.available) {
-    $('aiStatusText').textContent = 'Secure key storage unavailable'
-  } else if (!status.configured) {
-    $('aiStatusText').textContent = 'Gemini key not configured'
-  } else {
-    $('aiStatusText').textContent = 'Gemini key configured and encrypted'
-  }
-}
-
-function renderAi() {
-  const ref = getCurrentBibleReference()
-  $('aiCurrentRef').textContent = ref.label || 'Current passage'
-  refreshAiStatus()
-  applyUserSettings()
-  if (!$('aiResponse').innerHTML) {
-    $('aiResponse').innerHTML = '<p class="ai-welcome">Configure a Gemini API key in the left panel, then ask any Bible study question. Scripture and commentary from your open passage will be used as context.</p>'
-  }
-}
-
-// Simple markdown → HTML (bold, italic, headings, bullet lists)
-function simpleMarkdown (text) {
-  return text
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/^### (.+)$/gm, '<h4>$1</h4>')
-    .replace(/^## (.+)$/gm, '<h3>$1</h3>')
-    .replace(/^# (.+)$/gm, '<h2>$1</h2>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/^[\-\*] (.+)$/gm, '<li>$1</li>')
-    .replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>')
-    .replace(/\n{2,}/g, '</p><p>')
-    .replace(/^(?!<[hul])(.+)$/gm, (_, l) => l.startsWith('<') ? l : l)
-    .split('\n').join('<br>')
-    .replace(/<br><(h[234]|ul|li)/g, '<$1')
-    .replace(/<\/(h[234]|ul|li)><br>/g, '</$1>')
-    .replace(/^/, '<p>').replace(/$/, '</p>')
-    .replace(/<p><\/p>/g, '')
-}
-
-function buildAiContext() {
-  const bible = getBible(state.version)
-  const englishCommentary = loadStudyJson('english_commentary.json')
-  if (!window.HolyBibleAIContext) return ''
-  return window.HolyBibleAIContext.buildLocalContext({
-    bible,
-    bookIndex: state.bookIdx,
-    chapterIndex: state.chapterIdx,
-    versionId: state.version,
-    versionLabel: state.version.toUpperCase(),
-    englishCommentary,
-    sharePersonalContext: userData.settings.sharePersonalContext !== false,
-    personalContext: userData
-  })
-}
-
 // ── Maps catalog cache ───────────────────────────────────────────────────────
 let _mapsLocationOpen = null   // currently open location id
 
@@ -1319,17 +1249,14 @@ function switchTab (tab) {
   libraryTab.classList.toggle('hidden', tab !== 'library')
   studyTab.classList.toggle('hidden', tab !== 'study')
   mapsTab.classList.toggle('hidden', tab !== 'maps')
-  aiTab.classList.toggle('hidden', tab !== 'ai')
   if (tab === 'library') renderLibrary()
   if (tab === 'study') {
-    // Only initialise if first visit; don't reset mode on return visits
     if (window.StudyViewer && !window.StudyViewer._initialised) {
       window.StudyViewer._initialised = true
       renderStudy('amharic-commentary')
     }
   }
   if (tab === 'maps') renderMaps('locations')
-  if (tab === 'ai') renderAi()
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -1428,8 +1355,6 @@ $('studyBtn').addEventListener('click', () => switchTab('study'))
 $('studyBackBtn').addEventListener('click', () => switchTab('reader'))
 $('mapsBtn').addEventListener('click', () => switchTab('maps'))
 $('mapsBackBtn').addEventListener('click', () => switchTab('reader'))
-$('aiBtn').addEventListener('click', () => switchTab('ai'))
-$('aiBackBtn').addEventListener('click', () => switchTab('reader'))
 
 // Study mode buttons are handled entirely by study-viewer.js
 // renderer.js does not add extra listeners to .study-mode buttons
@@ -1438,77 +1363,7 @@ document.querySelectorAll('.maps-mode').forEach(button => {
   button.addEventListener('click', () => renderMaps(button.dataset.mapsMode))
 })
 
-$('aiEnabledToggle').addEventListener('change', () => {
-  userData.settings.aiEnabled = $('aiEnabledToggle').checked
-  saveUserData()
-})
-
-$('aiPersonalContextToggle').addEventListener('change', () => {
-  userData.settings.sharePersonalContext = $('aiPersonalContextToggle').checked
-  saveUserData()
-})
-
-$('aiSaveKeyBtn').addEventListener('click', () => {
-  if (!window.holyBible) return
-  const result = window.holyBible.setAiKey($('aiKeyInput').value)
-  if (result.ok) {
-    $('aiKeyInput').value = ''
-    showToast('✅ Gemini key stored with encrypted local storage.', 4000)
-  } else {
-    showToast('❌ ' + (result.error || 'Key could not be stored.'), 4000)
-  }
-  refreshAiStatus()
-})
-
-$('aiClearKeyBtn').addEventListener('click', () => {
-  if (!window.holyBible) return
-  const result = window.holyBible.clearAiKey()
-  if (result.ok) {
-    $('aiKeyInput').value = ''
-    showToast('✅ Gemini key removed.', 3000)
-  } else {
-    showToast('❌ ' + (result.error || 'Key could not be removed.'), 4000)
-  }
-  refreshAiStatus()
-})
-
-$('aiSendBtn').addEventListener('click', () => {
-  if (!userData.settings.aiEnabled) {
-    $('aiResponse').innerHTML = '<p class="ai-error">AI is disabled. Enable it in AI settings.</p>'
-    return
-  }
-  const question = $('aiQuestionInput').value.trim()
-  if (!question) {
-    $('aiResponse').innerHTML = '<p class="ai-error">Enter a Bible study question first.</p>'
-    return
-  }
-  $('aiResponse').innerHTML = '<p class="ai-thinking">⏳ Sending to Gemini…</p>'
-  window.holyBible.sendAiQuestion({
-    question,
-    context: buildAiContext()
-  })
-})
-
-if (window.holyBible && typeof window.holyBible.onAiResponse === 'function') {
-  window.holyBible.onAiResponse(response => {
-    if (response.ok) {
-      $('aiResponse').innerHTML = simpleMarkdown(response.text)
-    } else {
-      $('aiResponse').innerHTML = `<p class="ai-error">❌ ${response.error || 'AI request failed.'}</p>`
-    }
-  })
-}
-
 // studySearchInput removed — search is handled by StudyViewer (study-viewer.js)
-
-// AI quick prompts
-document.querySelectorAll('.ai-quick-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const aiInput = $('aiQuestionInput')
-    if (aiInput) aiInput.value = btn.dataset.prompt
-    aiInput && aiInput.focus()
-  })
-})
 
 // Settings
 $('settingsBtn').addEventListener('click', () => settingsPanel.classList.toggle('hidden'))
@@ -2534,7 +2389,6 @@ function applyAppLanguage () {
   set('libraryBackBtn', t('backToReader'))
   set('studyBackBtn', t('backToReader'))
   set('mapsBackBtn', t('backToReader'))
-  set('aiBackBtn', t('backToReader'))
 
   setPh('prayerTitleInput', t('prayerTitle'))
   setPh('prayerTextInput', t('prayerText'))

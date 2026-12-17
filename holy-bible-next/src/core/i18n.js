@@ -15,7 +15,6 @@
       prayer: 'Prayer Journal',
       study: 'Study Resources',
       maps: 'Maps and Locations',
-      ai: 'AI Bible Assistant',
       settings: 'Settings',
       language: 'Language',
       // Testament
@@ -134,7 +133,6 @@
       prayer: 'የጸሎት መዝገብ',
       study: 'የጥናት ሀብቶች',
       maps: 'ካርታዎችና ቦታዎች',
-      ai: 'የመጽሐፍ ቅዱስ ረዳት',
       settings: 'ማስተካከያ',
       language: 'ቋንቋ',
       // Testament

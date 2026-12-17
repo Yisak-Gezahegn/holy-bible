@@ -69,7 +69,6 @@
       <button class="icon-btn" id="prayerBtn" title="Prayer Journal">🙏</button>
       <button class="icon-btn" id="studyBtn" title="Study Resources">📚</button>
       <button class="icon-btn" id="mapsBtn" title="Maps and Locations">🗺</button>
-      <button class="icon-btn" id="aiBtn" title="AI Bible Assistant">✨</button>
       <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
     </div>
   </header>
@@ -275,52 +274,6 @@
         </div>
       </div>
 
-      <!-- AI tab -->
-      <div id="aiTab" class="tab-pane hidden">
-        <div class="study-header">
-          <span class="study-title">AI Bible Assistant</span>
-          <button class="nav-arrow" id="aiBackBtn">← Back to Reader</button>
-        </div>
-        <div class="ai-layout">
-          <aside class="ai-sidebar">
-            <div class="ai-status-card">
-              <strong>Gemini</strong>
-              <div id="aiStatusText">Checking secure setup...</div>
-            </div>
-            <label class="ai-setting-row">
-              <span>Enable AI</span>
-              <input type="checkbox" id="aiEnabledToggle" />
-            </label>
-            <label class="ai-setting-row">
-              <span>Share personal study context</span>
-              <input type="checkbox" id="aiPersonalContextToggle" />
-            </label>
-            <label class="ai-key-row">
-              <span>Gemini API key</span>
-              <input id="aiKeyInput" type="password" autocomplete="off" placeholder="Stored encrypted locally" />
-            </label>
-            <button type="button" class="backup-btn" id="aiSaveKeyBtn">Save encrypted key</button>
-            <button type="button" class="backup-btn" id="aiClearKeyBtn">Remove key</button>
-            <p class="ai-privacy-note">Gemini is an external service. Personal context is sent only when enabled and only with an AI request.</p>
-          </aside>
-          <main class="ai-content">
-            <div id="aiCurrentRef" class="study-current-ref"></div>
-            <!-- Quick prompts -->
-            <div class="ai-quick-prompts">
-              <button class="ai-quick-btn" data-prompt="Explain this passage in simple language.">Explain passage</button>
-              <button class="ai-quick-btn" data-prompt="What is the historical and cultural background of this passage?">Historical context</button>
-              <button class="ai-quick-btn" data-prompt="What are the key theological themes in this chapter?">Key themes</button>
-              <button class="ai-quick-btn" data-prompt="Provide 5 Bible study questions for this passage.">Study questions</button>
-              <button class="ai-quick-btn" data-prompt="Provide prayer points based on this passage.">Prayer points</button>
-              <button class="ai-quick-btn" data-prompt="Create a short sermon outline for this passage.">Sermon outline</button>
-            </div>
-            <textarea id="aiQuestionInput" class="ai-question" rows="4" placeholder="Ask about this passage, a topic, historical context, or sermon preparation…"></textarea>
-            <button type="button" class="backup-btn ai-send" id="aiSendBtn">✦ Send to Gemini</button>
-            <div id="aiResponse" class="ai-response" aria-live="polite"></div>
-          </main>
-        </div>
-      </div>
-
     </main>
   </div>
 
@@ -457,7 +410,7 @@
       <div class="about-section">
         <div class="about-title">✝ About This App</div>
         <div class="about-body">
-          <p><strong>Holy Bible</strong> v1.2.0</p>
+          <p><strong>Holy Bible</strong> v1.3.0</p>
           <p>English (KJV · NIV) · አማርኛ (NASV · NST · AMH)</p>
           <p>Afaan Oromo (KW · GJI) · Sidamo · Somali</p>
           <p>Wolayita (NT) · Dawro</p>
@@ -485,7 +438,6 @@
   <script src="core/backup.js"></script>
   <script src="core/user-data.js"></script>
   <script src="core/educational-resources.js"></script>
-  <script src="core/ai-context.js"></script>
   <script src="core/i18n.js"></script>
   <script src="core/study-viewer.js"></script>
   <script src="renderer.js"></script>

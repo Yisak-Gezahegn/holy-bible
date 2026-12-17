@@ -33,5 +33,8 @@ contextBridge.exposeInMainWorld('holyBible', {
       return { ok: false, error: 'Invalid parameters.' }
     }
     return ipcRenderer.sendSync('resource1:page-image', { collection, filename })
+  },
+  getAppPath() {
+    return ipcRenderer.sendSync('app:get-path')
   }
 })

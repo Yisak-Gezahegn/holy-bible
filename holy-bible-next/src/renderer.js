@@ -1161,7 +1161,6 @@ function showLocationDetail() {
     overlay = document.createElement('div')
     overlay.id = 'locDetailOverlay'
     overlay.className = 'loc-detail-overlay hidden'
-    document.body.appendChild(overlay)
     overlay.addEventListener('click', function(e) {
       if (e.target === overlay) overlay.classList.add('hidden')
     })
@@ -1171,6 +1170,8 @@ function showLocationDetail() {
       if (e.key === 'ArrowRight') { if (_detailLocIndex < _detailLocList.length - 1) { _detailLocIndex++; showLocationDetail() } }
     })
   }
+  // Always move to end of body so it paints above all other layers
+  document.body.appendChild(overlay)
 
   var allFiles = (loc.maps || []).concat(loc.images || [])
   var galleryHTML = allFiles.map(function(filename) {
@@ -1578,55 +1579,65 @@ function initDailyVerse () {
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PHASE 3 — ROTATING BACKGROUND IMAGE
-// Images served directly from Resource1/Images via IPC (file:// URIs).
+// Images served via IPC from assets/bible-images/.
+// URI is resolved lazily inside initBgImage() so the preload bridge is
+// guaranteed to be ready when it is called.
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Resolve all 10 bible image file:// URIs from Resource1/Images via IPC
 const BG_IMAGE_FILENAMES = [
   'bible1.jpg','bible2.jpg','bible3.jpg','bible4.jpg','bible5.jpg',
   'bible6.jpg','bible7.jpg','bible8.jpg','bible9.jpg','bible10.jpg'
 ]
 
-const BG_IMAGES = BG_IMAGE_FILENAMES.map(function(filename) {
-  if (window.holyBible && typeof window.holyBible.getPageImage === 'function') {
-    var r = window.holyBible.getPageImage('bible_images', filename)
-    if (r && r.ok) return r.uri
-  }
-  return 'assets/bible-images/' + filename
-})
+// Resolved lazily on first call — stored here so SHARE_BG_IMAGES can reuse them
+let BG_IMAGES = null
+
+function resolveBgImages () {
+  if (BG_IMAGES) return BG_IMAGES
+  BG_IMAGES = BG_IMAGE_FILENAMES.map(function (filename) {
+    if (window.holyBible && typeof window.holyBible.getPageImage === 'function') {
+      var r = window.holyBible.getPageImage('bible_images', filename)
+      if (r && r.ok) return r.uri
+    }
+    // Absolute fallback using appPath so the path works from src/index.html
+    var appPath = (window.holyBible && window.holyBible.getAppPath && window.holyBible.getAppPath()) || ''
+    if (appPath) {
+      return 'file:///' + appPath.replace(/\\/g, '/').replace(/^\/+/, '') + '/assets/bible-images/' + filename
+    }
+    return null
+  }).filter(Boolean)
+  return BG_IMAGES
+}
 
 function initBgImage () {
-  const dayIndex = Math.floor(Date.now() / 86400000)
-  const imgUri   = BG_IMAGES[dayIndex % BG_IMAGES.length]
+  var images  = resolveBgImages()
+  if (!images.length) return
+  var dayIndex = Math.floor(Date.now() / 86400000)
+  var imgUri   = images[dayIndex % images.length]
+  if (!imgUri) return
 
-  // Load the image, convert to base64 data URI via canvas,
-  // then apply to CSS variable (file:// URIs cannot be used directly in CSS background-image)
-  const img = new Image()
-  img.onload = () => {
+  var img = new Image()
+  img.onload = function () {
     try {
-      const canvas  = document.createElement('canvas')
-      // Scale down for the CSS background (max 1200px wide to save memory)
-      const maxW    = 1200
-      const scale   = Math.min(1, maxW / (img.naturalWidth || img.width))
+      var canvas  = document.createElement('canvas')
+      var maxW    = 1200
+      var scale   = Math.min(1, maxW / (img.naturalWidth || img.width || maxW))
       canvas.width  = Math.round((img.naturalWidth  || img.width)  * scale)
       canvas.height = Math.round((img.naturalHeight || img.height) * scale)
-      const ctx = canvas.getContext('2d')
+      var ctx = canvas.getContext('2d')
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      const dataUri = canvas.toDataURL('image/jpeg', 0.82)
-      document.documentElement.style.setProperty('--daily-bg', `url("${dataUri}")`)
-
-      // Also apply directly to the card as a belt-and-suspenders fallback
-      const card = document.querySelector('.dv-card')
-      if (card) card.style.backgroundImage = `url("${dataUri}"), linear-gradient(160deg, #3a1a00 0%, #1a0a00 100%)`
+      var dataUri = canvas.toDataURL('image/jpeg', 0.82)
+      document.documentElement.style.setProperty('--daily-bg', 'url("' + dataUri + '")')
+      // Belt-and-suspenders: also set directly on the card element
+      var card = document.querySelector('.dv-card')
+      if (card) card.style.backgroundImage = 'url("' + dataUri + '"), linear-gradient(160deg, #3a1a00 0%, #1a0a00 100%)'
     } catch (_) {
-      // Canvas failed — apply solid fallback
       document.documentElement.style.setProperty('--daily-bg', 'none')
     }
   }
-  img.onerror = () => {
+  img.onerror = function () {
     document.documentElement.style.setProperty('--daily-bg', 'none')
   }
-  // No crossOrigin needed for file:// same-origin in Electron
   img.src = imgUri
 }
 
@@ -1722,17 +1733,13 @@ function renderReadingHistoryMenu () {
 // then lets the user copy or save the resulting PNG.
 // ═══════════════════════════════════════════════════════════════════════════
 
-// The 10 Bible images used as backgrounds — served from Resource1/Images via IPC.
-// BG_IMAGES is already resolved above; reuse the same array.
-const SHARE_BG_IMAGES = BG_IMAGES
-
 let _shareBgIndex = 0   // currently selected background index
 let _shareVerses  = []  // verses being shared
 
 function openVerseShareOverlay (verses) {
   _shareVerses = verses
-  // Choose today's image as default
-  _shareBgIndex = Math.floor(Date.now() / 86400000) % SHARE_BG_IMAGES.length
+  const imgs = resolveBgImages()
+  _shareBgIndex = Math.floor(Date.now() / 86400000) % (imgs.length || 1)
 
   const overlay = $('verseShareOverlay')
   if (!overlay) return
@@ -1745,8 +1752,9 @@ function openVerseShareOverlay (verses) {
 function buildShareBgPicker () {
   const picker = $('vsoBgPicker')
   if (!picker) return
+  const imgs = resolveBgImages()
   picker.innerHTML = ''
-  SHARE_BG_IMAGES.forEach((src, i) => {
+  imgs.forEach((src, i) => {
     const thumb = document.createElement('img')
     thumb.src = src
     thumb.alt = `Background ${i + 1}`
@@ -1771,7 +1779,7 @@ function drawVerseImage (bgIndex) {
   canvas.width  = W
   canvas.height = H
 
-  const bgSrc = SHARE_BG_IMAGES[bgIndex]
+  const bgSrc = resolveBgImages()[bgIndex]
   const bgImg = new Image()
   bgImg.onload = () => {
     // ── Background ────────────────────────────────────────────────────────

@@ -185,13 +185,17 @@ ipcMain.on('clipboard:write-text', (event, text) => {
   try {
     clipboard.writeText(text)
     event.returnValue = { ok: true }
+  } catch (_) {
+    event.returnValue = { ok: false, error: 'The selected text could not be copied.' }
+  }
 })
 
 function checksumForData(data) {
   return crypto.createHash('sha256').update(JSON.stringify(data)).digest('hex')
 }
 
-ipcMain.on('backup:create',
+ipcMain.on('app:get-path', (event) => {
+  try { event.returnValue = app.getAppPath() } catch (_) { event.returnValue = '' }
 })
 
 ipcMain.on('backup:create', (event, envelope) => {

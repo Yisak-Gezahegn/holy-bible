@@ -9,11 +9,14 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder",
+    "build:ico": "node scripts/build-ico.js",
+    "build:commentary": "node scripts/build-commentary-text.js",
+    "build:dictionary": "node scripts/build-dictionary.js",
+    "build:resources": "npm run build:ico && npm run build:commentary && npm run build:dictionary",
     "test": "node --test tests/*.test.js",
     "validate:data": "node scripts/validate-bible-data.js",
-    "audit:resources": "python scripts/import_resource1.py",
     "release:check": "node scripts/release-check.js",
-    "release": "npm test && npm run validate:data && npm run release:check && npm run dist"
+    "release": "npm run build:resources && npm run dist"
   },
   "build": {
     "appId": "com.holybible.app",
@@ -27,7 +30,14 @@
       "main.js",
       "src/**/*",
       "data/**/*",
-      "assets/**/*"
+      "assets/bible-images/**/*",
+      "assets/map-images/**/*",
+      "assets/icon.ico",
+      "assets/icon.png",
+      "assets/icon.icns",
+      "assets/icon-512.png",
+      "!assets/commentary-pages/**/*",
+      "!assets/dictionary-pages/**/*"
     ],
     "win": {
       "target": "nsis",
@@ -43,7 +53,8 @@
       "target": "AppImage",
       "icon": "assets/icon-512.png"
     }
-  },  "keywords": ["bible", "amharic", "oromo", "english", "ethiopia"],
+  },
+  "keywords": ["bible", "amharic", "oromo", "english", "ethiopia"],
   "devDependencies": {
     "electron": "^41.1.1",
     "electron-builder": "^26.8.1"

@@ -1,3 +1,8 @@
 node_modules/
 dist/
 dist2/
+dist3/
+
+# Large image assets excluded from git (regenerated from Resource1)
+assets/commentary-pages/
+assets/dictionary-pages/

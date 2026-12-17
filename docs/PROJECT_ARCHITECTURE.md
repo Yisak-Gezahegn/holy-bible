@@ -106,7 +106,7 @@ holy-bible/                         ← Git repository root
 | English Commentary (JFB) | study-viewer.js | ✅ Working (text) |
 | Bible Dictionary | study-viewer.js | ⚠️ Viewer exists, index empty |
 | AI Bible Assistant (Gemini) | ai-context.js, main.js | ✅ Working — scheduled for removal |
-| Application icon | assets/icon.ico | ⚠️ Icon file is 4 KB — may lack all required resolutions |
+| Application icon | assets/icon.ico | ✅ Fixed — 6 frames (16–256px), embedded via signAndEditExecutable default |
 | Auto-update | — | ❌ Not implemented |
 
 ---
@@ -225,14 +225,18 @@ holy-bible/                         ← Git repository root
   "productName": "Holy Bible",
   "asar": false,
   "icon": "assets/icon.png",
-  "win": { "target": "nsis", "icon": "assets/icon.ico", "signAndEditExecutable": false }
+  "win": { "target": "nsis", "icon": "assets/icon.ico" }
 }
 ```
 
-**Issues identified:**
+**Icon/packaging fixes applied in v1.3.0:**
+- `signAndEditExecutable: false` removed — this was preventing rcedit from embedding `icon.ico` and version metadata into `Holy Bible.exe`, which caused the Electron icon on the exe, shortcuts, taskbar and Alt+Tab.
+- `assets/icon.ico` rebuilt from `assets/icon.png` with 16/32/48/64/128/256 px frames (DIB below 256, PNG 256).
+- `main.js` sets `app.setAppUserModelId('com.holybible.app')` on Windows to match the NSIS shortcut AUMID.
+- No code signing configured (certificate still required for publisher identity).
+
+**Remaining notes:**
 - `asar: false` — all files are unpacked, increasing installer size and disk footprint
-- `icon.ico` is only 4 KB — likely missing standard Windows sizes (16, 32, 48, 256 px)
-- `signAndEditExecutable: false` — no code signing configured
 - `version` in package.json is `1.2.0`, not `1.2.2`
 - No `files` exclusion patterns to prevent packaging node_modules dev tools, work scripts, or large image crops
 

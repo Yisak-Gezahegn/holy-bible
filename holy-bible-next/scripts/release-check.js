@@ -28,6 +28,30 @@ for (const relativePath of requiredFiles) {
   }
 }
 
+// Windows exe/shortcuts/installer take their icon from assets/icon.ico.
+// Fail the release check if a required resolution was dropped.
+const icoPath = path.join(root, 'assets', 'icon.ico')
+if (fs.existsSync(icoPath)) {
+  try {
+    const ico = fs.readFileSync(icoPath)
+    const count = ico.readUInt16LE(4)
+    const sizes = new Set()
+    for (let i = 0; i < count; i++) {
+      const off = 6 + i * 16
+      sizes.add(`${ico[off] || 256}x${ico[off + 1] || 256}`)
+    }
+    for (const size of ['16x16', '32x32', '48x48', '64x64', '128x128', '256x256']) {
+      if (!sizes.has(size)) {
+        console.error(`assets/icon.ico is missing the ${size} frame. Run: npm run build:ico`)
+        failed = true
+      }
+    }
+  } catch (_) {
+    console.error('assets/icon.ico is not a valid ICO file.')
+    failed = true
+  }
+}
+
 const main = fs.readFileSync(path.join(root, 'main.js'), 'utf8')
 if (!main.includes('nodeIntegration: false')) {
   console.error('Renderer Node integration must remain disabled.')

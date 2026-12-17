@@ -11,6 +11,14 @@ const { dialog } = require('electron')
 const userData = require('./src/core/user-data')
 const backup = require('./src/core/backup')
 
+// Must match build.appId so the running process groups with the NSIS
+// shortcuts (which set this same AppUserModelID) on the Windows taskbar.
+const APP_USER_MODEL_ID = 'com.holybible.app'
+
+if (process.platform === 'win32') {
+  app.setAppUserModelId(APP_USER_MODEL_ID)
+}
+
 const DATA_DIR = path.join(__dirname, 'data')
 const ALLOWED_BIBLE_FILES = new Set([
   'en_kjv.json',

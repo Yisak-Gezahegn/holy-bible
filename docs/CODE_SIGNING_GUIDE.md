@@ -41,14 +41,17 @@ A valid Authenticode certificate:
 
 ## Current Status
 
-The application is built with `signAndEditExecutable: false` in `package.json`.
+The application is **not digitally signed** — no certificate is configured.
+Windows will show "Unknown Publisher" on first run and SmartScreen may warn.
 
-This means:
-- The installer is built but NOT signed
-- Windows will show "Unknown Publisher" on first run
-- SmartScreen will warn users
+`signAndEditExecutable` is no longer set to `false` (electron-builder default
+is `true`). Without a certificate, electron-builder still runs `rcedit` to
+stamp the product name, version info and custom icon into `Holy Bible.exe`,
+and simply skips Authenticode signing. Never set it to `false` to work around
+signing issues — that also drops the custom executable icon.
 
-The application is **ready for signing** — once a certificate is obtained, signing can be added with minimal configuration change.
+Once a certificate is obtained, signing can be added with minimal
+configuration change.
 
 ---
 

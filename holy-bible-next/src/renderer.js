@@ -2560,3 +2560,28 @@ initBgImage()           // loads background image async — runs first so it's r
 initDailyVerse()        // shows popup — background may already be loaded if fast
 loadReadingHistory()
 renderReadingHistoryMenu()
+
+// ── Auto-update notification ──────────────────────────────────────────────
+;(function setupUpdateBanner () {
+  if (!window.holyBible || typeof window.holyBible.onUpdateAvailable !== 'function') return
+  window.holyBible.onUpdateAvailable(function (info) {
+    var banner      = $('updateBanner')
+    var bannerText  = $('updateBannerText')
+    var downloadBtn = $('updateDownloadBtn')
+    var dismissBtn  = $('updateDismissBtn')
+    if (!banner || !bannerText || !downloadBtn || !dismissBtn) return
+
+    bannerText.textContent = '✨ Holy Bible v' + info.newVersion + ' is available (you have v' + info.currentVersion + ')'
+    banner.classList.remove('hidden')
+
+    downloadBtn.addEventListener('click', function () {
+      if (window.holyBible.openDownloadPage) {
+        window.holyBible.openDownloadPage(info.downloadUrl || info.htmlUrl)
+      }
+      banner.classList.add('hidden')
+    })
+    dismissBtn.addEventListener('click', function () {
+      banner.classList.add('hidden')
+    })
+  })
+})()

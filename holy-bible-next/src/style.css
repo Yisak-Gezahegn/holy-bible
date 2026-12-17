@@ -50,6 +50,45 @@ body {
   overflow: hidden;
 }
 
+/* ===== UPDATE BANNER ===== */
+.update-banner {
+  background: #1a4a1a;
+  color: #d4f7d4;
+  padding: 7px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.84em;
+  flex-shrink: 0;
+  border-bottom: 1px solid #2d6b2d;
+}
+.update-banner.hidden { display: none; }
+.update-btn {
+  background: #2d8a2d;
+  color: #fff;
+  border: none;
+  border-radius: 5px;
+  padding: 3px 12px;
+  font-size: 0.9em;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.update-btn:hover { background: #3aaa3a; }
+.update-dismiss {
+  background: transparent;
+  border: none;
+  color: #a8d4a8;
+  font-size: 1em;
+  cursor: pointer;
+  margin-left: auto;
+  padding: 0 4px;
+  line-height: 1;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.update-dismiss:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
 /* ===== TOP BAR ===== */
 .topbar {
   background: var(--topbar-bg);

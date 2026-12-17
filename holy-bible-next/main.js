@@ -5,6 +5,7 @@ const { app, BrowserWindow, Menu, ipcMain } = require('electron')
 const { clipboard } = require('electron')
 const path = require('path')
 const fs   = require('fs')
+const https = require('https')
 const crypto = require('crypto')
 const { dialog } = require('electron')
 const userData = require('./src/core/user-data')
@@ -276,11 +277,89 @@ ipcMain.on('backup:restore', (event) => {
   }
 })
 
+// ── Auto-update check ────────────────────────────────────────────────────────
+// Checks GitHub Releases for a newer version. Runs once at startup, only
+// when online. Never forces an update. User always chooses.
+const GITHUB_RELEASES_API = 'https://api.github.com/repos/Yisak-Gezahegn/holy-bible/releases/latest'
+const CURRENT_VERSION     = app.getVersion()   // from package.json
+
+function compareVersions (a, b) {
+  // Returns positive if a > b, negative if a < b, 0 if equal
+  const pa = a.replace(/^v/, '').split('.').map(Number)
+  const pb = b.replace(/^v/, '').split('.').map(Number)
+  for (let i = 0; i < 3; i++) {
+    const diff = (pa[i] || 0) - (pb[i] || 0)
+    if (diff !== 0) return diff
+  }
+  return 0
+}
+
+function checkForUpdates () {
+  const options = {
+    hostname: 'api.github.com',
+    path:     '/repos/Yisak-Gezahegn/holy-bible/releases/latest',
+    method:   'GET',
+    headers:  {
+      'User-Agent': 'HolyBible/' + CURRENT_VERSION,
+      'Accept':     'application/vnd.github+json'
+    },
+    timeout: 8000
+  }
+
+  const req = https.request(options, (res) => {
+    if (res.statusCode !== 200) return  // silent fail — not critical
+
+    let body = ''
+    res.on('data', chunk => { body += chunk })
+    res.on('end', () => {
+      try {
+        const release  = JSON.parse(body)
+        const latest   = (release.tag_name || '').replace(/^v/, '')
+        const notes    = release.body || ''
+        const htmlUrl  = release.html_url || ''
+
+        if (!latest) return
+        if (compareVersions(latest, CURRENT_VERSION) <= 0) return  // already up to date
+
+        // Find the Windows installer asset
+        const assets    = release.assets || []
+        const installer = assets.find(a => /\.exe$/i.test(a.name))
+        const downloadUrl = installer ? installer.browser_download_url : htmlUrl
+
+        // Show notification to user — they decide
+        const win = BrowserWindow.getAllWindows()[0]
+        if (!win) return
+
+        win.webContents.send('update:available', {
+          currentVersion: CURRENT_VERSION,
+          newVersion:     latest,
+          notes:          notes.slice(0, 1000),
+          downloadUrl,
+          htmlUrl
+        })
+      } catch (_) { /* ignore parse errors */ }
+    })
+  })
+
+  req.on('error',   () => { /* offline or unreachable — silent */ })
+  req.on('timeout', () => { req.destroy() })
+  req.end()
+}
+
+// IPC: renderer asks to open download page in browser
+ipcMain.on('update:open-download', (event, url) => {
+  if (typeof url !== 'string' || !/^https:\/\/github\.com\//i.test(url)) return
+  const { shell } = require('electron')
+  shell.openExternal(url)
+})
+
 app.whenReady().then(() => {
   createWindow()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+  // Check for updates 4 s after launch — non-blocking, skipped if offline
+  setTimeout(() => checkForUpdates(), 4000)
 })
 
 app.on('window-all-closed', () => {

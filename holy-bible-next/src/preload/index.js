@@ -36,5 +36,13 @@ contextBridge.exposeInMainWorld('holyBible', {
   },
   getAppPath() {
     return ipcRenderer.sendSync('app:get-path')
+  },
+  onUpdateAvailable (callback) {
+    if (typeof callback !== 'function') return
+    ipcRenderer.on('update:available', (_event, info) => callback(info))
+  },
+  openDownloadPage (url) {
+    if (typeof url !== 'string') return
+    ipcRenderer.send('update:open-download', url)
   }
 })

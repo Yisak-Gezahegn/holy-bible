@@ -203,7 +203,8 @@
 
             <!-- Dictionary navigation: letter sections -->
             <div id="studyNavDictionary" class="study-nav-panel hidden">
-              <div class="study-nav-label">Browse by Letter</div>
+              <div class="study-nav-label">ፊደል / Browse by Letter</div>
+              <input id="dictSearch" type="search" class="study-search-input" placeholder="ፈልግ / Search…" />
               <div id="dictionaryLetterList" class="study-nav-list"></div>
               <div class="study-nav-label" style="margin-top:8px">Maps & Index</div>
               <div id="dictionaryMapList" class="study-nav-list"></div>
@@ -244,6 +245,17 @@
             <div id="englishCommentaryResults" class="study-results-panel hidden">
               <div class="study-current-ref" id="studyCurrentRef"></div>
               <div id="studyResults" class="study-results"></div>
+            </div>
+
+            <!-- Dictionary text panel -->
+            <div id="dictionaryTextPanel" class="study-results-panel hidden">
+              <div class="study-current-ref" id="dictCurrentRef"></div>
+              <div id="dictionaryPageNav" class="dict-page-nav">
+                <button id="dictPrevBtn" class="pv-btn">‹ Prev</button>
+                <span id="dictPageInfo" class="pv-page-info">Page 1 / 287</span>
+                <button id="dictNextBtn" class="pv-btn">Next ›</button>
+              </div>
+              <div id="dictionaryText" class="dict-text"></div>
             </div>
 
             <!-- Welcome / empty state -->

@@ -50,11 +50,26 @@
   const studyVerseLink        = $('studyVerseLink')
   const studyEnglishSearch    = $('studyEnglishSearch')
 
+  // Dictionary text panel refs
+  const dictionaryTextPanel  = $('dictionaryTextPanel')
+  const dictionaryText       = $('dictionaryText')
+  const dictCurrentRef       = $('dictCurrentRef')
+  const dictPageInfo         = $('dictPageInfo')
+  const dictPrevBtn          = $('dictPrevBtn')
+  const dictNextBtn          = $('dictNextBtn')
+  const dictSearch           = $('dictSearch')
+
+  // Dictionary state
+  let _dictData         = null   // loaded amharic_dictionary.json
+  let _dictCurrentPage  = 1      // currently displayed page number
+  let _dictSearchActive = false  // true when showing search results
+
   // ── Helpers ──────────────────────────────────────────────────────────────
   function showPanel (which) {
     // which: 'viewer' | 'english' | 'welcome'
     if (pageViewer)             pageViewer.classList.toggle('hidden', which !== 'viewer')
     if (englishCommentaryResults) englishCommentaryResults.classList.toggle('hidden', which !== 'english')
+    if (dictionaryTextPanel)    dictionaryTextPanel.classList.toggle('hidden', which !== 'dictionary')
     if (studyWelcome)           studyWelcome.classList.toggle('hidden', which !== 'welcome')
   }
 
@@ -284,50 +299,70 @@
     openPageViewer(entry.page)
   }
 
-  // ── Dictionary letter list ───────────────────────────────────────────────
+  // ── Dictionary letter list (text-based) ──────────────────────────────────
   function buildDictionaryLetterList () {
     if (!dictionaryLetterList) return
     dictionaryLetterList.innerHTML = ''
-    const idx = loadDictionaryIndex()
-    if (!idx) { dictionaryLetterList.innerHTML = '<div style="padding:10px;font-size:.8em;opacity:.6">Index not available</div>'; return }
+    const dict = loadDictionary()
+    if (!dict) {
+      dictionaryLetterList.innerHTML = '<div style="padding:10px;font-size:.8em;opacity:.6">Dictionary not available</div>'
+      return
+    }
 
-    Object.entries(idx.letterSections).forEach(([letter, section]) => {
+    // Letter buttons
+    Object.entries(dict.letterIndex).forEach(([letter, pages]) => {
+      if (!pages.length) return
       const btn = document.createElement('button')
-      btn.className   = 'study-nav-item'
-      btn.textContent = letter
-      btn.dataset.page = section.startPage
+      btn.className     = 'study-nav-item'
+      btn.textContent   = letter
+      btn.dataset.pages = JSON.stringify(pages)
+      btn.title         = pages.length + ' page(s)'
       btn.addEventListener('click', () => {
         dictionaryLetterList.querySelectorAll('.study-nav-item').forEach(b => b.classList.remove('active'))
         btn.classList.add('active')
-        sv.totalPages = idx.meta.totalPages
-        openPageViewer(parseInt(btn.dataset.page, 10))
+        showDictionaryPage(pages[0])
       })
       dictionaryLetterList.appendChild(btn)
     })
 
-    // Map pages
+    // Wire search input
+    if (dictSearch) {
+      dictSearch.addEventListener('input', () => {
+        const q = dictSearch.value.trim()
+        if (q.length >= 2) {
+          searchDictionary(q)
+        } else if (q.length === 0) {
+          showPanel('welcome')
+        }
+      })
+      dictSearch.addEventListener('keydown', e => {
+        if (e.key === 'Enter' && dictSearch.value.trim()) searchDictionary(dictSearch.value.trim())
+      })
+    }
+
+    // Wire prev/next page buttons
+    if (dictPrevBtn) {
+      dictPrevBtn.addEventListener('click', () => {
+        if (_dictCurrentPage > (dict.meta.contentStartPage || 14)) showDictionaryPage(_dictCurrentPage - 1)
+      })
+    }
+    if (dictNextBtn) {
+      dictNextBtn.addEventListener('click', () => {
+        if (_dictCurrentPage < dict.meta.totalPages) showDictionaryPage(_dictCurrentPage + 1)
+      })
+    }
+
+    // Maps & Index section
     if (dictionaryMapList) {
       dictionaryMapList.innerHTML = ''
-      const mapBtn = document.createElement('button')
-      mapBtn.className   = 'study-nav-item'
-      mapBtn.textContent = '🗺 ካርታ / Maps (pp. 272–287)'
-      mapBtn.addEventListener('click', () => {
-        dictionaryMapList.querySelectorAll('.study-nav-item').forEach(b => b.classList.remove('active'))
-        mapBtn.classList.add('active')
-        sv.totalPages = idx.meta.totalPages
-        openPageViewer(272)
-      })
-      dictionaryMapList.appendChild(mapBtn)
 
-      // Cover / intro pages
       const introBtn = document.createElement('button')
       introBtn.className   = 'study-nav-item'
-      introBtn.textContent = '📄 መግቢያ / Introduction (pp. 1–11)'
+      introBtn.textContent = '📄 መግቢያ / Introduction'
       introBtn.addEventListener('click', () => {
         dictionaryMapList.querySelectorAll('.study-nav-item').forEach(b => b.classList.remove('active'))
         introBtn.classList.add('active')
-        sv.totalPages = idx.meta.totalPages
-        openPageViewer(1)
+        showDictionaryPage(14)
       })
       dictionaryMapList.appendChild(introBtn)
     }
@@ -436,6 +471,92 @@
     const r = window.holyBible.readStudyJson('amharic_dictionary_index.json')
     if (r && r.ok) sv.dictionaryIndex = r.data
     return sv.dictionaryIndex
+  }
+
+  // ── NEW: load full text dictionary ────────────────────────────────────────
+  function loadDictionary () {
+    if (_dictData) return _dictData
+    if (!window.holyBible) return null
+    const r = window.holyBible.readStudyJson('amharic_dictionary.json')
+    if (r && r.ok) _dictData = r.data
+    return _dictData
+  }
+
+  // Show a single dictionary page by page number
+  function showDictionaryPage (pageNum) {
+    const dict = loadDictionary()
+    if (!dict) {
+      if (dictionaryText) dictionaryText.textContent = 'Dictionary data could not be loaded.'
+      showPanel('dictionary')
+      return
+    }
+    const totalPages = dict.meta.totalPages
+    const page       = dict.pages[String(pageNum)]
+    _dictCurrentPage  = pageNum
+    _dictSearchActive = false
+
+    if (dictCurrentRef) dictCurrentRef.textContent = 'የመጽሐፍ ቅዱስ መዝገበ ቃሳት — ገጽ ' + pageNum
+    if (dictPageInfo)   dictPageInfo.textContent   = 'Page ' + pageNum + ' / ' + totalPages
+    if (dictPrevBtn)    dictPrevBtn.disabled = pageNum <= dict.meta.contentStartPage
+    if (dictNextBtn)    dictNextBtn.disabled = pageNum >= totalPages
+
+    if (dictionaryText) {
+      dictionaryText.textContent = (page && page.text) ? page.text : '(ይህ ገጽ ጽሑፍ አልተገኘም)'
+      dictionaryText.scrollTop = 0
+    }
+
+    // Highlight active letter in sidebar
+    if (dictionaryLetterList) {
+      dictionaryLetterList.querySelectorAll('.study-nav-item').forEach(b => {
+        const pages = JSON.parse(b.dataset.pages || '[]')
+        b.classList.toggle('active', pages.includes(pageNum))
+      })
+    }
+    showPanel('dictionary')
+  }
+
+  // Search dictionary text across all pages
+  function searchDictionary (query) {
+    const dict = loadDictionary()
+    if (!dict || !query.trim()) { showDictionaryPage(_dictCurrentPage); return }
+    const q   = query.trim()
+    const ql  = q.toLowerCase()
+    _dictSearchActive = true
+
+    const matches = []
+    for (const [pn, page] of Object.entries(dict.pages)) {
+      if (page.text && page.text.toLowerCase().includes(ql)) {
+        matches.push({ pageNum: parseInt(pn, 10), text: page.text })
+      }
+    }
+
+    if (dictCurrentRef) dictCurrentRef.textContent = 'ፍለጋ: ' + q + (matches.length ? ' — ' + matches.length + ' ገጽ' : '')
+    if (dictPageInfo)   dictPageInfo.textContent   = matches.length + ' result(s)'
+
+    if (!dictionaryText) { showPanel('dictionary'); return }
+
+    if (!matches.length) {
+      dictionaryText.innerHTML = '<div class="dict-no-result">ምንም ውጤት አልተገኘም — No results found for "' + q + '"</div>'
+      showPanel('dictionary')
+      return
+    }
+
+    const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    const re  = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'), 'gi')
+    dictionaryText.innerHTML = matches.slice(0, 5).map(m => {
+      const hi = esc(m.text).replace(re, w => '<mark>' + w + '</mark>')
+      return '<div class="dict-search-result"><div class="dict-result-page">ገጽ ' + m.pageNum + '</div>' +
+             '<div class="dict-text-pre">' + hi + '</div>' +
+             '<button class="pv-btn dict-goto-btn" data-page="' + m.pageNum + '">ክፈት / Open page</button></div>'
+    }).join('')
+
+    dictionaryText.querySelectorAll('.dict-goto-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (dictSearch) dictSearch.value = ''
+        showDictionaryPage(parseInt(btn.dataset.page, 10))
+      })
+    })
+    showPanel('dictionary')
   }
 
   function loadEnglishCommentary () {

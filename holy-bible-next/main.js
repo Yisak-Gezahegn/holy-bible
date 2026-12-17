@@ -27,6 +27,7 @@ const ALLOWED_BIBLE_FILES = new Set([
 const STUDY_DATA_DIR = path.join(DATA_DIR, 'study')
 const ALLOWED_STUDY_FILES = new Set([
   'amharic_dictionary_index.json',
+  'amharic_dictionary.json',
   'amharic_commentary_index.json',
   'amharic_commentary_text.json',
   'english_commentary.json',

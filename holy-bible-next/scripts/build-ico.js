@@ -1,13 +1,14 @@
 /**
  * build-ico.js
  *
- * Builds assets/icon.ico from assets/icon-512.png.
+ * Builds assets/icon.ico from assets/icon.png (the original 256x256 logo).
  *
- * The ICO file contains 4 PNG-compressed entries:
- *   16x16, 32x32, 48x48, 256x256
+ * The ICO file contains 6 entries:
+ *   16x16, 32x32, 48x48, 64x64, 128x128, 256x256
  *
- * PNG-in-ICO is supported on Windows Vista+ and is the recommended
- * approach for electron-builder Windows builds.
+ * Frames below 256px are 32bpp BMP (DIB) for maximum compatibility with the
+ * Windows shell, GDI+, NSIS and rcedit. The 256x256 frame is stored as PNG,
+ * which is the Windows Vista+ standard for large icons.
  *
  * Uses only Node.js built-ins — no npm packages required.
  *
@@ -20,11 +21,13 @@ const fs   = require('fs')
 const path = require('path')
 const zlib = require('zlib')
 
-const SRC = path.join(__dirname, '..', 'assets', 'icon-512.png')
+const SRC = path.join(__dirname, '..', 'assets', 'icon.png')
 const OUT = path.join(__dirname, '..', 'assets', 'icon.ico')
 
-// Target sizes for the ICO
-const SIZES = [16, 32, 48, 256]
+// Target sizes for the ICO — covers all Windows icon display contexts:
+// 16=small taskbar/list, 32=standard, 48=large icons, 64=extra large,
+// 128=thumbnail, 256=high-DPI/Vista+ stored as PNG
+const SIZES = [16, 32, 48, 64, 128, 256]
 
 // ── Pure-JS PNG decoder (handles standard RGBA PNGs) ──────────────────────
 // Reads IHDR, reads all IDAT chunks, inflates, reconstructs pixels.
@@ -149,16 +152,56 @@ function resizeRGBA (src, sw, sh, dw, dh) {
   return dst
 }
 
-// ── Build PNG bytes for a given size (using the original PNG for 256) ──────
-function buildPNGForSize (src, size) {
-  if (size === 512 && src.width === 512 && src.height === 512) {
-    // Return original PNG bytes unchanged
-    return fs.readFileSync(SRC)
+// ── Build PNG bytes for a given size (original bytes reused for source size) ─
+function buildPNGForSize (src, srcBuf, size) {
+  if (size === src.width && src.height === size) {
+    return srcBuf
   }
 
   // Resize and re-encode as PNG
   const rgba   = resizeRGBA(src, src.width, src.height, size, size)
   return encodePNG(rgba, size, size)
+}
+
+// ── BMP (DIB) icon image for sizes below 256 ─────────────────────────────
+// 32bpp BGRA XOR bitmap + 1bpp AND mask, bottom-up rows.
+function encodeBMPForICO (rgba, width, height) {
+  const header = Buffer.alloc(40)
+  header.writeUInt32LE(40, 0)                  // biSize
+  header.writeInt32LE(width, 4)                // biWidth
+  header.writeInt32LE(height * 2, 8)           // biHeight (XOR + AND)
+  header.writeUInt16LE(1, 12)                  // biPlanes
+  header.writeUInt16LE(32, 14)                 // biBitCount
+  header.writeUInt32LE(0, 16)                  // BI_RGB
+  header.writeUInt32LE(width * height * 4, 20) // biSizeImage
+
+  const xor = Buffer.alloc(width * height * 4)
+  for (let y = 0; y < height; y++) {
+    const srcRow = (height - 1 - y) * width * 4
+    const dstRow = y * width * 4
+    for (let x = 0; x < width; x++) {
+      const s = srcRow + x * 4
+      const d = dstRow + x * 4
+      xor[d]     = rgba[s + 2] // B
+      xor[d + 1] = rgba[s + 1] // G
+      xor[d + 2] = rgba[s]     // R
+      xor[d + 3] = rgba[s + 3] // A
+    }
+  }
+
+  const maskStride = Math.ceil(width / 32) * 4
+  const and = Buffer.alloc(maskStride * height)
+  for (let y = 0; y < height; y++) {
+    const srcY = height - 1 - y
+    const rowOff = y * maskStride
+    for (let x = 0; x < width; x++) {
+      if (rgba[(srcY * width + x) * 4 + 3] === 0) {
+        and[rowOff + (x >> 3)] |= 0x80 >> (x & 7)
+      }
+    }
+  }
+
+  return Buffer.concat([header, xor, and])
 }
 
 // ── Minimal PNG encoder (RGBA, no filtering for simplicity) ──────────────
@@ -217,13 +260,13 @@ function encodePNG (rgba, width, height) {
 }
 
 // ── ICO builder ───────────────────────────────────────────────────────────
-// ICO format with PNG-compressed entries (Vista+):
-//   ICONDIR   header  (6 bytes)
-//   ICONDIRENTRY[n]   (n × 16 bytes)
-//   PNG data for each entry
+// ICO format:
+//   ICONDIR        header  (6 bytes)
+//   ICONDIRENTRY[n] (n × 16 bytes)
+//   image data for each entry (DIB for <256px, PNG for 256px)
 
-function buildICO (pngBuffers, sizes) {
-  const count = pngBuffers.length
+function buildICO (entries) {
+  const count = entries.length
   // ICONDIR
   const header = Buffer.alloc(6)
   header.writeUInt16LE(0,     0) // reserved
@@ -234,8 +277,7 @@ function buildICO (pngBuffers, sizes) {
   let dataOffset = 6 + count * 16
 
   for (let i = 0; i < count; i++) {
-    const size = sizes[i]
-    const png  = pngBuffers[i]
+    const { size, data } = entries[i]
     const entry = Buffer.alloc(16)
     // Width/height: 0 means 256 in ICO spec
     entry[0] = size >= 256 ? 0 : size
@@ -244,13 +286,13 @@ function buildICO (pngBuffers, sizes) {
     entry[3] = 0           // reserved
     entry.writeUInt16LE(1, 4)  // color planes
     entry.writeUInt16LE(32, 6) // bits per pixel
-    entry.writeUInt32LE(png.length, 8)
+    entry.writeUInt32LE(data.length, 8)
     entry.writeUInt32LE(dataOffset, 12)
     dirEntries.push(entry)
-    dataOffset += png.length
+    dataOffset += data.length
   }
 
-  return Buffer.concat([header, ...dirEntries, ...pngBuffers])
+  return Buffer.concat([header, ...dirEntries, ...entries.map(e => e.data)])
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────
@@ -266,14 +308,20 @@ async function main () {
   console.log('  Source: ' + src.width + 'x' + src.height + ' (' + src.channels + ' channels)')
 
   console.log('Building ICO with sizes: ' + SIZES.join(', '))
-  const pngBuffers = SIZES.map(size => {
+  const entries = SIZES.map(size => {
     process.stdout.write('  Encoding ' + size + 'x' + size + '... ')
-    const png = buildPNGForSize(src, size)
-    console.log(png.length + ' bytes')
-    return png
+    let data
+    if (size >= 256) {
+      data = buildPNGForSize(src, srcBuf, size)
+      console.log(data.length + ' bytes (PNG)')
+    } else {
+      data = encodeBMPForICO(resizeRGBA(src, src.width, src.height, size, size), size, size)
+      console.log(data.length + ' bytes (BMP)')
+    }
+    return { size, data }
   })
 
-  const ico = buildICO(pngBuffers, SIZES)
+  const ico = buildICO(entries)
   fs.writeFileSync(OUT, ico)
   console.log('Written: ' + OUT)
   console.log('  ICO size: ' + (ico.length / 1024).toFixed(1) + ' KB')

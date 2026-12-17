@@ -1143,6 +1143,93 @@ body.night .search-text mark { background: #665500; color: #fff; }
   font-size: 0.82em;
 }
 
+/* ===== INLINE COMMENTARY PANEL ===== */
+.inline-commentary {
+  margin: 2px 0 10px 28px;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--bg2);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+  animation: icFadeIn 0.2s ease;
+  overflow: hidden;
+}
+@keyframes icFadeIn {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.ic-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--accent);
+  color: #fff;
+}
+.ic-title {
+  font-weight: 700;
+  font-size: 0.85em;
+}
+.ic-close {
+  background: transparent;
+  border: none;
+  color: rgba(255,255,255,0.85);
+  font-size: 1em;
+  cursor: pointer;
+  padding: 0 4px;
+  line-height: 1;
+  border-radius: 4px;
+}
+.ic-close:hover { background: rgba(255,255,255,0.2); color: #fff; }
+.ic-section {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.ic-section:last-child { border-bottom: none; }
+.ic-section-eng {
+  border-top: 1px solid var(--border);
+}
+.ic-section-label {
+  font-size: 0.75em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 7px;
+}
+.ic-text {
+  font-size: 0.88em;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.ic-amharic {
+  font-size: 0.95em;
+  line-height: 1.9;
+}
+.ic-source {
+  margin-top: 8px;
+  font-size: 0.72em;
+  color: var(--text-light);
+  font-style: italic;
+}
+.ic-unavailable {
+  font-size: 0.84em;
+  color: var(--text-light);
+  font-style: italic;
+  padding: 4px 0;
+}
+
+/* Night mode adjustments */
+body.night .inline-commentary {
+  background: var(--bg2);
+  border-color: var(--sidebar-active);
+  border-left-color: var(--accent-light);
+}
+body.night .ic-header { background: var(--sidebar-active); }
+
 /* ===== VERSE ACTIONS ===== */
 .verse-block {
   position: relative;

@@ -456,19 +456,17 @@ function buildVerseEl (text, verseNum, verseVid) {
   commentaryBtn.innerHTML   = '📖'
   commentaryBtn.addEventListener('click', e => {
     e.stopPropagation()
-    if (window.StudyViewer && window.StudyViewer.openCommentaryForVerse) {
-      // Parse verseVid: "versionId|bookIdx|chapterIdx|verseIdx"
-      const parts = verseVid.split('|')
-      const bookIdx    = parseInt(parts[1], 10)
-      const chapterIdx = parseInt(parts[2], 10)
-      const verseIdx   = parseInt(parts[3], 10)
-      const bookNum    = bookIdx + 1
-      const chapterNum = chapterIdx + 1
-      const verseNum2  = verseIdx + 1
-      const label      = verseNum + ' — Ch ' + chapterNum
-      window.StudyViewer.openCommentaryForVerse(bookNum, chapterNum, verseNum2, label)
-      switchTab('study')
-    }
+    const parts      = verseVid.split('|')
+    const bookIdx    = parseInt(parts[1], 10)
+    const chapterIdx = parseInt(parts[2], 10)
+    const verseIdx   = parseInt(parts[3], 10)
+    const bookNum    = bookIdx + 1
+    const chapter    = chapterIdx + 1
+    const verse      = verseIdx + 1
+    const bible      = getBible(state.version)
+    const bookTitle  = (bible && bible[bookIdx]) ? bible[bookIdx].title : ('Book ' + bookNum)
+    const verseLabel = bookTitle + ' ' + chapter + ':' + verse
+    toggleInlineCommentary(wrap, verseVid, bookNum, chapter, verse, verseLabel)
   })
   actions.appendChild(commentaryBtn)
 
@@ -547,6 +545,7 @@ function toggleNoteArea (wrap, verseVid) {
 
 function renderVerses () {
   searchResults.classList.add('hidden')
+  closeInlineCommentary()
   if (state.view === 'parallel') { renderParallel(); return }
 
   singleView.classList.remove('hidden')
@@ -1017,6 +1016,128 @@ function loadStudyJson(filename) {
   if (!result || !result.ok) return null
   STUDY_CACHE[filename] = result.data
   return result.data
+}
+
+// ── Inline Commentary ─────────────────────────────────────────────────────────
+// Loads the page-keyed Amharic commentary text and the verse→page index.
+// Returns { text, source } for a given bookNum/chapter/verse, or null.
+function getAmharicCommentaryForVerse (bookNum, chapter, verse) {
+  const index = loadStudyJson('amharic_commentary_index.json')
+  if (!index || !index.entries) return null
+  const key   = bookNum + ':' + chapter + ':' + verse
+  const entry = index.entries[key]
+  if (!entry) return null
+
+  const textData = loadStudyJson('amharic_commentary_text.json')
+  if (!textData || !textData.pages) return null
+  const pageEntry = textData.pages[String(entry.page)]
+  if (!pageEntry) return null
+
+  return {
+    text:       pageEntry.text,
+    source:     pageEntry.source === 'NT' ? textData.meta.ntSource : textData.meta.otSource,
+    page:       entry.page,
+    totalPages: textData.meta.totalPages
+  }
+}
+
+function getEnglishCommentaryForVerse (bookNum, chapter, verse) {
+  const data = loadStudyJson('english_commentary.json')
+  if (!data || !data.entries) return null
+  const key   = bookNum + ':' + chapter + ':' + verse
+  const entry = data.entries[key]
+  if (!entry) return null
+  return {
+    text:   entry.text,
+    source: (data.meta && data.meta.shortTitle) || 'JFB Commentary'
+  }
+}
+
+// Opens or closes the inline commentary panel for a verse element.
+// Only one panel is open at a time.
+let _openCommentaryVid = null
+
+function toggleInlineCommentary (verseEl, verseVid, bookNum, chapter, verse, verseLabel) {
+  // If this verse's panel is already open, close it
+  if (_openCommentaryVid === verseVid) {
+    closeInlineCommentary()
+    return
+  }
+  // Close any other open panel first
+  closeInlineCommentary()
+  _openCommentaryVid = verseVid
+
+  const amh = getAmharicCommentaryForVerse(bookNum, chapter, verse)
+  const eng = getEnglishCommentaryForVerse(bookNum, chapter, verse)
+
+  const panel = document.createElement('div')
+  panel.className = 'inline-commentary'
+  panel.dataset.vid = verseVid
+
+  // Header
+  const header = document.createElement('div')
+  header.className = 'ic-header'
+  header.innerHTML = '<span class="ic-title">📖 Commentary — ' + verseLabel + '</span>'
+  const closeBtn = document.createElement('button')
+  closeBtn.className = 'ic-close'
+  closeBtn.textContent = '✕'
+  closeBtn.title = 'Close commentary'
+  closeBtn.addEventListener('click', closeInlineCommentary)
+  header.appendChild(closeBtn)
+  panel.appendChild(header)
+
+  // Amharic commentary section
+  const amhSection = document.createElement('div')
+  amhSection.className = 'ic-section'
+  if (amh) {
+    const amhLabel = document.createElement('div')
+    amhLabel.className = 'ic-section-label'
+    amhLabel.textContent = 'አማርኛ ትርጓሜ'
+    const amhText = document.createElement('div')
+    amhText.className = 'ic-text ic-amharic'
+    amhText.textContent = amh.text
+    const amhSource = document.createElement('div')
+    amhSource.className = 'ic-source'
+    amhSource.textContent = amh.source
+    amhSection.appendChild(amhLabel)
+    amhSection.appendChild(amhText)
+    amhSection.appendChild(amhSource)
+  } else {
+    amhSection.innerHTML = '<div class="ic-unavailable">ለዚህ ጥቅስ ትርጓሜ አልተገኘም።</div>'
+  }
+  panel.appendChild(amhSection)
+
+  // English commentary section
+  const engSection = document.createElement('div')
+  engSection.className = 'ic-section ic-section-eng'
+  if (eng) {
+    const engLabel = document.createElement('div')
+    engLabel.className = 'ic-section-label'
+    engLabel.textContent = 'English Commentary (JFB)'
+    const engText = document.createElement('div')
+    engText.className = 'ic-text'
+    engText.textContent = eng.text
+    const engSource = document.createElement('div')
+    engSource.className = 'ic-source'
+    engSource.textContent = eng.source
+    engSection.appendChild(engLabel)
+    engSection.appendChild(engText)
+    engSection.appendChild(engSource)
+  } else {
+    engSection.innerHTML = '<div class="ic-unavailable">No English commentary available for this verse.</div>'
+  }
+  panel.appendChild(engSection)
+
+  // Insert panel directly after the verse element in the DOM
+  verseEl.insertAdjacentElement('afterend', panel)
+
+  // Smooth scroll so the panel is visible
+  setTimeout(() => panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50)
+}
+
+function closeInlineCommentary () {
+  _openCommentaryVid = null
+  document.querySelectorAll('.inline-commentary').forEach(el => el.remove())
 }
 
 function getCurrentBibleReference() {

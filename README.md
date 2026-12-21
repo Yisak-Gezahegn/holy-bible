@@ -22,7 +22,7 @@ A desktop Bible reader and study platform supporting **11 translations across 7 
 | Wolayita | WAL — Wolaytta Geeshsha Maxaafaa | New Testament |
 | Dawro | DAW — Geeshsha Mas'aafaa | Full Bible |
 
-## ✨ Features (v1.2.0)
+## ✨ Features (v1.3.0)
 
 - 📖 Read the Bible in 11 translations across 7 languages
 - ⊞ Parallel view — pick any 3 translations side by side
@@ -32,11 +32,10 @@ A desktop Bible reader and study platform supporting **11 translations across 7 
 - 🕐 Reading History — jump back to your last 20 passages
 - 🔍 Scoped search — Bible / OT / NT / Current Book
 - 🔗 Cross-references — right-click any verse
-- 📚 Study tab — Amharic commentary (1,763 pages), Amharic dictionary (287 pages), English JFB commentary, with zoomable page viewer
+- 📚 Study tab — inline Amharic & English commentary directly below the selected verse; Amharic dictionary with Ethiopic alphabetical browsing
 - 🗺 Maps — 29 biblical locations with photos and ancient maps
 - 🖼 Verse Image Share — render any verse onto a 1080×1080 Bible-image card
 - 🖊 6-color highlighting, notes, bookmarks, Library
-- ✨ AI Bible Assistant (optional, Gemini) — grounded in local Scripture
 - 🌙 Night mode, adjustable font size, keyboard shortcuts
 - 📤 Backup & restore personal data (SHA-256 verified)
 - 🔒 100% local & offline — no accounts, no tracking, no cloud
@@ -45,7 +44,7 @@ A desktop Bible reader and study platform supporting **11 translations across 7 
 
 Go to the [**Releases**](https://github.com/Yisak-Gezahegn/holy-bible/releases) page and download:
 
-- **`Holy Bible Setup 1.2.0.exe`** — Windows installer (one-click install)
+- **`Holy Bible Setup 1.3.0.exe`** — Windows installer (one-click install)
 
 ## 🛠 Build from Source
 
@@ -54,8 +53,8 @@ git clone https://github.com/Yisak-Gezahegn/holy-bible.git
 cd holy-bible/holy-bible-next
 npm install
 npm start          # run in development
-npm test           # run the 46-test suite
-npm run dist       # build Windows installer → dist2/
+npm test           # run the 44-test suite
+npm run dist       # build Windows installer → dist3/
 ```
 
 > **Note:** `Resource1/` contains developer-supplied source resources (commentary/dictionary page scans, map images). The app serves these directly from disk via a secure IPC bridge. Keep the full repository folder intact when running from source.
@@ -64,11 +63,11 @@ npm run dist       # build Windows installer → dist2/
 
 ```
 holy-bible/
-├── holy-bible-next/        # The application (v1.2.0)
+├── holy-bible-next/        # The application (v1.3.0)
 │   ├── main.js             # Electron main process + secure IPC
 │   ├── src/                # Renderer, preload, core modules
 │   ├── data/               # 11 Bible translations + study indexes
-│   ├── tests/              # 46 automated tests
+│   ├── tests/              # 44 automated tests
 │   └── scripts/            # Importers, validation, release checks
 ├── legacy-v1.0.1/          # Protected original release (read-only)
 ├── Resource1/              # Developer-supplied source resources
@@ -84,7 +83,7 @@ holy-bible/
 
 ## 🔒 Privacy
 
-All personal data (notes, highlights, bookmarks, prayers, reading plans) is stored **locally on your device**. The AI assistant is optional and only sends data when you actively ask a question. Nothing is ever sent at launch.
+All personal data (notes, highlights, bookmarks, prayers, reading plans) is stored **locally on your device**. The app makes no network requests during normal use — the only optional connection is the user-initiated update check.
 
 ## 📄 License
 

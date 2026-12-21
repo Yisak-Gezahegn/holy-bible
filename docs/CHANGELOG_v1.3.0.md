@@ -62,4 +62,50 @@ This file will be updated as each phase is completed.
 
 ## Completed Changes
 
-*(None yet — Phase 0 audit complete, awaiting owner approval)*
+Verified against the `v1.3.0-dev` tree via the automated suite (`npm test`,
+`npm run validate:data`, `npm run release:check`) — see
+[docs/TESTING_REPORT.md](TESTING_REPORT.md).
+
+### Phase 1 — Commentary System Replacement
+- Inline text commentary rendered directly below the selected verse.
+- Amharic commentary index/text and English JFB commentary are loaded as JSON.
+- Legacy commentary page images excluded from the packaged build.
+
+### Phase 2 — Dictionary Rebuild
+- Amharic dictionary index with Ethiopic alphabetical browsing and search.
+- Legacy dictionary page images excluded from the packaged build.
+
+### Phase 3 — Background Image Fix
+- Bible-image backgrounds restored on Daily Verse and Shared Verses.
+
+### Phase 4 — Remove AI Functionality
+- `src/core/ai-context.js` removed; AI IPC, preload bridge, UI, and strings removed.
+- Covered by the `ai-removed` test file.
+
+### Phase 5 — Verse-Commentary Navigation
+- Verse selection loads the matching commentary; source-grounded, no invented content.
+
+### Phase 6 — Map Viewer Fix
+- Full-screen location overlay with Escape-to-close and zoom/pan.
+
+### Phase 9 — Auto-Update System
+- Optional GitHub Releases update check; user-controlled, never forced.
+
+### Phase 10 — Storage Optimization
+- `assets/commentary-pages/` and `assets/dictionary-pages/` excluded from packaging.
+
+### Phase 11 — Architecture Cleanup
+- `package.json` version set to `1.3.0`; modules documented.
+
+### Phase 7 / Phase 8 — Store & Signing (requirements documented only)
+- Microsoft Store (MSIX) and code-signing requirements documented in
+  [docs/WINDOWS_PACKAGING.md](WINDOWS_PACKAGING.md) and
+  [docs/CODE_SIGNING_GUIDE.md](CODE_SIGNING_GUIDE.md).
+- Not implemented: the owner has no Partner Center account or signing certificate yet.
+
+---
+
+## Pending Before Release
+
+- Packaged / installed Windows application testing (§16).
+- Owner-supplied Microsoft Store identity and code-signing certificate.

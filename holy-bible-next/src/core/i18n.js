@@ -92,15 +92,6 @@
       backupFailed: 'Backup failed.',
       restoreSuccess: 'Backup restored successfully.',
       restoreFailed: 'Restore failed.',
-      // AI
-      aiWelcome: 'Configure a Gemini API key, then ask any Bible study question.',
-      sendToGemini: 'Send to Gemini',
-      explainPassage: 'Explain passage',
-      historicalContext: 'Historical context',
-      keyThemes: 'Key themes',
-      studyQuestions: 'Study questions',
-      prayerPoints: 'Prayer points',
-      sermonOutline: 'Sermon outline',
       // Share overlay
       shareVerseImage: 'Share Verse as Image',
       backgroundImage: 'Background image:',
@@ -206,15 +197,6 @@
       imageSaved: 'ምስሉ ተቀምጧል።',
       prayerSaved: 'ጸሎት ተቀምጧል።',
       writePrayerFirst: 'ከማስቀመጥ በፊት ጸሎት ጻፍ።',
-      // AI
-      aiWelcome: 'የGemini ቁልፍ ካዋቀሩ በኋላ ማንኛውንም የመጽሐፍ ቅዱስ ጥያቄ ጠይቅ።',
-      sendToGemini: 'ወደ Gemini ላክ',
-      explainPassage: 'ክፍሉን አስረዳ',
-      historicalContext: 'ታሪካዊ ዳራ',
-      keyThemes: 'ዋና ርዕሶች',
-      studyQuestions: 'የጥናት ጥያቄዎች',
-      prayerPoints: 'የጸሎት ነጥቦች',
-      sermonOutline: 'የስበከ ዝግጅት',
       // Share overlay
       shareVerseImage: 'ጥቅሱን እንደ ምስል አጋራ',
       backgroundImage: 'የጀርባ ምስል:',

@@ -120,6 +120,23 @@ npm run dist
 
 Output: `dist3/Holy Bible Setup 1.3.0.exe`
 
+### Build troubleshooting: winCodeSign symlink error
+
+With `signAndEditExecutable` enabled, electron-builder downloads `winCodeSign`
+(rcedit) on the first build. On Windows without Developer Mode or admin rights,
+unpacking its archive can fail with:
+
+```
+ERROR: Cannot create symbolic link : A required privilege is not held by the client
+... \winCodeSign\<temp>\darwin\10.12\lib\libcrypto.dylib
+```
+
+Those two files are macOS-only symlinks and are not used on Windows. Enable
+Windows Developer Mode (Settings → Privacy & security → For developers) or run
+the build once from an elevated terminal so electron-builder can populate
+`%LOCALAPPDATA%\electron-builder\Cache\winCodeSign\winCodeSign-2.6.0`. After
+that, normal builds reuse the cache.
+
 ---
 
 ## Expected Installer Size (v1.3.0)

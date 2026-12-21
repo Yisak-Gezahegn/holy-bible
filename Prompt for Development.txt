@@ -1,0 +1,927 @@
+# MASTER DEVELOPMENT PROMPT
+## Holy Bible Desktop Application — v1.3.0
+
+You are acting as a senior Electron.js developer, software architect, UI/UX designer, database engineer, Windows application packaging specialist, and software quality assurance engineer.
+
+Your task is to inspect, maintain, improve, and prepare the existing Holy Bible desktop application for its next release, v1.3.0.
+
+This is an existing application with an existing codebase, architecture, visual identity, features, and users.
+
+**DO NOT REWRITE THE APPLICATION FROM SCRATCH.**
+
+Your responsibility is to improve the existing application while preserving its working functionality, Bible content, design identity, and user data.
+
+---
+
+# 1. PROJECT INFORMATION
+
+Application name: Holy Bible
+
+GitHub repository:
+https://github.com/Yisak-Gezahegn/holy-bible
+
+Current released version: v1.2.2
+
+Target version: v1.3.0
+
+Application technology: Existing Electron.js application.
+
+Primary platform: Windows desktop.
+
+Primary development environment: Kiro IDE.
+
+Main resource directory: `Resource1/`
+
+Current application installer size: Approximately 1.3 GB.
+
+The application is intended for international users, including people who use English, Amharic, and Afaan Oromo.
+
+The application should remain usable offline except for features that explicitly require an internet connection.
+
+## Main objective
+
+Prepare a more reliable, attractive, accessible, maintainable, secure, and internationally distributable Bible application.
+
+---
+
+# 2. NON-NEGOTIABLE DEVELOPMENT RULES
+
+Follow these rules throughout development.
+
+1. Do not rewrite the entire application.
+2. Do not remove existing working features unless explicitly instructed.
+3. Do not modify or invent Bible translations.
+4. Do not invent commentary or dictionary content.
+5. Use the actual prepared resources in `Resource1/`.
+6. Never silently replace original resources.
+7. Preserve the existing application design identity, colors, layout principles, and visual consistency.
+8. Preserve existing user data, including bookmarks, highlights, notes, reading history, and settings.
+9. Maintain offline functionality.
+10. Avoid unnecessary dependencies and large packages.
+11. Do not install Linux, WSL, Ubuntu, or unrelated development environments.
+12. Do not expose API keys, passwords, signing certificates, or secrets.
+13. Do not disable Windows Defender or SmartScreen.
+14. Do not publish or distribute the application without the owner's approval.
+15. Do not make destructive changes without first creating and verifying a backup.
+16. Ask the owner before major architectural changes, deleting existing resources, changing database structures in incompatible ways, or introducing paid services.
+
+Work incrementally and test each phase before continuing.
+
+---
+
+# 3. PHASE 0 — PROJECT AUDIT AND BACKUP
+
+This phase must be completed before feature implementation.
+
+## 3.1 Inspect the existing project
+
+Inspect:
+
+- Project directory structure.
+- package.json.
+- Electron main process.
+- Preload scripts.
+- Renderer process.
+- Existing HTML, CSS, and JavaScript files.
+- Existing framework and UI components.
+- Existing database and storage systems.
+- Bible translations and data structures.
+- Commentary implementation.
+- Dictionary implementation.
+- Daily Bible verse implementation.
+- Shared Verses implementation.
+- Background image functionality.
+- Offline maps and map popup implementation.
+- Application icon configuration.
+- Electron Builder configuration.
+- Windows installer configuration.
+- Existing update mechanisms.
+- Existing tests and build scripts.
+
+Understand the current architecture before editing anything.
+
+## 3.2 Protect the current release
+
+Create a verified backup of the existing v1.2.2 project.
+
+Requirements:
+
+- Preserve the original source.
+- Preserve the existing package configuration.
+- Preserve application assets.
+- Preserve the existing Bible databases and resources.
+- Preserve the existing installer configuration.
+- Do not overwrite the original backup.
+- Verify that the backup can be accessed.
+
+Inspect Git status before modifying files.
+
+Do not discard uncommitted user changes.
+
+Use a dedicated development branch if Git is available and the working tree permits it.
+
+## 3.3 Inspect Resource1
+
+Recursively inspect every directory and file inside `Resource1/`.
+
+Identify:
+
+- Commentary files.
+- Dictionary files.
+- Bible translations.
+- Bible study materials.
+- Maps.
+- Images.
+- Documents.
+- Other prepared resources.
+
+For each file, identify:
+
+- Filename.
+- File type.
+- Size.
+- Language.
+- Content category.
+- Structure.
+- Encoding.
+- Whether it contains complete or partial content.
+- Whether it has references to Bible books, chapters, or verses.
+
+Support the actual file formats found, including relevant TXT, PDF, DOCX, JSON, CSV, XLSX, or other formats.
+
+Do not assume every file is plain text.
+
+Create a resource inventory document:
+
+`docs/RESOURCE1_INVENTORY.md`
+
+For Bible commentary, create a coverage report showing which books, chapters, and verses have corresponding commentary.
+
+For dictionary resources, identify the actual Amharic alphabet ordering and available entry coverage.
+
+**Do not begin importing resources until their structures and content have been understood.**
+
+At the end of Phase 0, report:
+
+1. Existing application architecture.
+2. Existing features and their status.
+3. Backup location and verification result.
+4. Resource1 inventory.
+5. Commentary coverage.
+6. Dictionary structure.
+7. Identified bugs.
+8. Proposed implementation plan.
+
+STOP and request owner approval before making major changes.
+
+---
+
+# 4. PHASE 1 — COMMENTARY SYSTEM REPLACEMENT
+
+## Owner's requirement
+
+Remove the existing commentary pages and their image-based presentation.
+
+Replace them with the prepared commentary resources found inside `Resource1/`.
+
+The commentary must be associated with its corresponding Bible verses.
+
+## 4.1 Resource-based commentary
+
+Use only the actual commentary files supplied by the owner.
+
+Requirements:
+
+- Extract or parse the real commentary content.
+- Preserve original wording.
+- Preserve headings and paragraph structure where possible.
+- Preserve source references.
+- Preserve original language.
+- Do not generate missing commentary.
+- Do not fabricate Bible references.
+- Do not silently change theological interpretations.
+
+## 4.2 Connect commentary to Bible verses
+
+Every verse must be connected to its corresponding commentary wherever matching commentary exists in Resource1.
+
+The system must support:
+
+- Bible book.
+- Chapter.
+- Verse.
+- Commentary entry.
+- Commentary source.
+- Translation or reference context when applicable.
+
+Use stable identifiers instead of relying on image positions or display-page numbers.
+
+Do not assume that different translations always share identical verse numbering.
+
+Where verse numbering differs, implement appropriate translation-specific reference mapping.
+
+## 4.3 Display commentary directly below the selected verse
+
+This is the owner's exact preferred user experience.
+
+When a user selects a Bible verse:
+
+1. The verse is visually highlighted or otherwise clearly selected.
+2. Its associated commentary appears directly below that verse.
+3. The commentary is readable without navigating to another page.
+4. The user can close or collapse the commentary.
+5. Selecting another verse loads the appropriate commentary.
+6. The selected verse and commentary remain correctly synchronized.
+
+The presentation must support:
+
+- Readable typography.
+- Clear headings.
+- Paragraph spacing.
+- Responsive layout.
+- Dark mode.
+- Existing font-size settings.
+- Scrolling.
+- Accessibility.
+- Proper Amharic and Afaan Oromo Unicode rendering.
+
+If commentary is unavailable for a particular verse, display an honest unavailable message rather than inventing content.
+
+## 4.4 Remove the old commentary implementation
+
+After the new implementation has been verified:
+
+- Remove obsolete commentary image pages and unused UI components.
+- Remove obsolete commentary image assets only after verifying that they are not used elsewhere.
+- Preserve original source files in Resource1.
+- Update navigation and related application references.
+- Remove dead code carefully.
+
+Do not delete unrelated images or study resources.
+
+---
+
+# 5. PHASE 2 — REBUILD THE BIBLE DICTIONARY
+
+## Owner's requirement
+
+Remove the existing dictionary presentation and recreate the dictionary using the prepared dictionary resources inside Resource1.
+
+The dictionary must use Amharic alphabetical ordering.
+
+## 5.1 Resource inspection and import
+
+Read the actual prepared dictionary resources.
+
+Preserve:
+
+- Entry names.
+- Definitions.
+- Explanations.
+- Original language.
+- References.
+- Related terms.
+- Relevant Scripture references.
+- Images where they genuinely contribute.
+
+Do not invent or automatically rewrite dictionary definitions.
+
+## 5.2 Amharic alphabetical browsing
+
+Implement alphabetical navigation based on the correct Amharic alphabet sequence.
+
+The interface should allow users to:
+
+- Browse entries by Amharic letter.
+- Select a letter.
+- See all available entries beginning with that letter.
+- Search for a word or subject.
+- Open detailed entries.
+- Return to the alphabetical list.
+
+Use the correct Ethiopic ordering, not English A–Z.
+
+Handle Unicode normalization and Amharic character matching correctly.
+
+If entries contain other languages, support their searching and display without corrupting the original text.
+
+## 5.3 Dictionary entry presentation
+
+Each entry should display:
+
+- Main title.
+- Definition.
+- Detailed explanation.
+- Related Bible references.
+- Related dictionary entries, if provided.
+- Related people, places, events, or concepts, if available.
+- Images where appropriate.
+
+Design a clean, modern, readable dictionary interface consistent with the existing Holy Bible application.
+
+## 5.4 Search
+
+Provide:
+
+- Search by dictionary term.
+- Amharic search.
+- English search if English entries exist.
+- Case-insensitive matching where applicable.
+- Fast results.
+- Clear empty-result messages.
+
+Do not remove other existing Bible search functionality.
+
+---
+
+# 6. PHASE 3 — RESTORE BACKGROUND IMAGE FUNCTIONALITY
+
+The background image functionality is currently not working correctly.
+
+The owner's requirement is:
+
+**Display the background image on:**
+
+1. Daily Bible Verses.
+2. Shared Verses.
+
+Do not apply it to every page.
+
+Investigate the original implementation and determine why the background image stopped working.
+
+Check:
+
+- Asset paths.
+- CSS background configuration.
+- Renderer loading.
+- Relative paths.
+- Electron packaging.
+- Asset inclusion in the installer.
+- Image loading errors.
+- CSS layering.
+- Image visibility and opacity.
+
+Restore the feature using the existing intended image resources.
+
+Requirements:
+
+- Display the image correctly.
+- Preserve readable text contrast.
+- Support light and dark themes where applicable.
+- Avoid stretching or distorting the image.
+- Ensure the background works after installation, not only during development.
+- Keep the feature working offline.
+
+Do not replace the original design with an unrelated visual style.
+
+---
+
+# 7. PHASE 4 — REMOVE AI FUNCTIONALITY COMPLETELY
+
+The owner has decided that AI is unnecessary for this application.
+
+Remove the AI functionality from the current application.
+
+Inspect and remove:
+
+- AI assistant UI.
+- AI navigation entries.
+- AI settings.
+- AI API integrations.
+- AI-related environment configuration.
+- AI-specific backend or renderer logic.
+- Unused AI dependencies.
+- AI-related loading states.
+- AI-specific error messages.
+- Unused AI assets.
+
+However:
+
+- Do not remove normal Bible search.
+- Do not remove commentary.
+- Do not remove dictionary features.
+- Do not remove other non-AI study tools.
+- Do not delete unrelated dependencies.
+
+Search the entire project for AI references before removing anything.
+
+Verify that no broken navigation or references remain.
+
+---
+
+# 8. PHASE 5 — VERSE-COMMENTARY NAVIGATION
+
+This is a core Bible study feature.
+
+Users must be able to select any Bible verse and view its corresponding commentary directly below it.
+
+Implement this using the prepared Resource1 commentary.
+
+Requirements:
+
+- Correct book/chapter/verse mapping.
+- Support available translations.
+- Respect translation-specific verse numbering.
+- Correctly handle missing commentary.
+- Preserve commentary source information.
+- Synchronize selection and commentary.
+- Avoid duplicate commentary.
+- Avoid loading unrelated commentary.
+
+The implementation must be tested with verses from the beginning, middle, and end of different Bible books.
+
+The commentary connection must be based on actual source references, not guessed matching.
+
+---
+
+# 9. PHASE 6 — IMPROVE OFFLINE MAPS
+
+The existing offline map images are displayed, but clicking an image causes the popup to appear underneath the current page section.
+
+Fix the issue.
+
+## Required behavior
+
+When the user clicks an offline map image:
+
+- Open a proper full-screen overlay or modal.
+- Display it above all page content.
+- Prevent it from appearing behind other elements.
+- Provide a clear close button.
+- Support Escape to close.
+- Support zooming in and out.
+- Support panning or dragging when zoomed.
+- Support appropriate touch interactions.
+- Prevent the background page from scrolling while the map is open.
+- Restore normal scrolling when closed.
+
+Investigate:
+
+- CSS stacking contexts.
+- z-index.
+- position.
+- overflow.
+- clipping.
+- modal rendering location.
+- event handling.
+
+Do not solve this by assigning arbitrary extremely large z-index values without understanding the cause.
+
+## Offline requirement
+
+Offline maps must continue to work without internet access.
+
+Do not introduce mandatory online map dependencies.
+
+Do not remove existing maps.
+
+Keep original map files and source information.
+
+---
+
+# 10. PHASE 7 — MICROSOFT STORE PREPARATION
+
+Prepare the existing Windows application for international Microsoft Store distribution.
+
+Do not publish it without the owner's explicit approval.
+
+Inspect the existing Electron packaging system.
+
+Determine the best compatible Windows packaging route for the current architecture.
+
+Evaluate:
+
+- MSIX packaging.
+- Application identity.
+- Publisher identity.
+- Package version.
+- Display name.
+- Application icon.
+- Supported Windows versions.
+- Installer behavior.
+- Uninstall behavior.
+- Application data storage.
+- Permissions.
+- File paths.
+- Store submission requirements.
+
+Do not blindly migrate to a new packaging system if it breaks existing Electron functionality.
+
+## International readiness
+
+Prepare:
+
+- Consistent product name: Holy Bible.
+- International-friendly application metadata.
+- English store description as the initial default.
+- Appropriate language metadata.
+- Clear version information.
+- Accurate application screenshots.
+- Privacy information where required.
+- Copyright and licensing information.
+- Support information, using only actual owner-provided details.
+
+Do not invent a company, publisher, address, legal identity, or support email.
+
+Document any Microsoft Store account or identity requirements that only the owner can provide.
+
+---
+
+# 11. PHASE 8 — WINDOWS ICON AND PUBLISHER WARNING
+
+The owner previously reported that the installed Holy Bible application sometimes displays the Electron icon instead of its own custom icon.
+
+The owner also reports that Windows sometimes identifies the application as being from an unknown publisher.
+
+Investigate both issues.
+
+## 11.1 Application icon
+
+Inspect:
+
+- `assets/icon.ico`.
+- Existing PNG icon assets.
+- Electron BrowserWindow icon configuration.
+- Electron Builder configuration.
+- NSIS installer configuration.
+- Executable resource embedding.
+- Windows shortcut configuration.
+- Start Menu shortcuts.
+- Taskbar icon.
+- Installed application metadata.
+
+The custom Holy Bible icon must consistently appear in:
+
+1. Installer.
+2. Installed executable.
+3. Desktop shortcut.
+4. Start Menu.
+5. Taskbar.
+6. Application window.
+
+Do not use the default Electron icon.
+
+Do not create a completely unrelated icon.
+
+Use the existing approved Holy Bible icon asset.
+
+Check whether the ICO file contains appropriate Windows icon resolutions.
+
+If the icon asset is invalid, report the issue and ask for approval before replacing the design.
+
+## 11.2 Unknown Publisher warning
+
+Investigate the possible causes.
+
+Check:
+
+- Whether the executable is digitally signed.
+- Whether the installer is digitally signed.
+- Whether the signing configuration is enabled.
+- Whether executable modification happens after signing.
+- Whether packaging configuration is correct.
+- Whether the application is distributed from a consistent trusted source.
+
+Prepare the application for proper Windows code signing.
+
+Important:
+
+- Never embed private signing certificates or passwords in source code.
+- Never disable SmartScreen.
+- Never disable Windows Defender.
+- Never instruct users to bypass security protection.
+- Never claim that signing guarantees immediate removal of all SmartScreen warnings.
+
+Explain that a trusted code-signing certificate may be required and may involve a purchase.
+
+If a certificate is unavailable, prepare the project correctly for later signing and document the remaining requirements.
+
+---
+
+# 12. PHASE 9 — AUTOMATIC UPDATE SYSTEM
+
+The application must be prepared for future releases.
+
+When connected to the internet, it should be able to detect whether a new version is available.
+
+The owner approves this update experience:
+
+1. Application starts normally.
+2. It checks the current installed version.
+3. If internet is unavailable, it continues working normally.
+4. If a newer version exists, it displays an update notification.
+5. The notification includes the new version number.
+6. It displays release notes.
+7. The user chooses whether to update.
+8. If the user declines, the application continues normally.
+9. If the user accepts, the update is downloaded.
+10. Verify the downloaded update's integrity.
+11. Install the update safely.
+12. Restart the application when appropriate.
+
+## Important technical requirements
+
+- Use a compatible, maintained Electron update mechanism.
+- Evaluate compatibility with the existing packaging system.
+- Use HTTPS.
+- Validate update metadata.
+- Validate version numbers.
+- Verify integrity using appropriate cryptographic checks.
+- Handle interrupted downloads.
+- Handle network failures.
+- Avoid corrupting user data.
+- Never force an update without the owner's approval.
+- Never download or execute arbitrary files.
+- Do not interrupt normal offline use.
+
+The update system must support future versions.
+
+Document how the owner will publish a new release and configure update metadata.
+
+Do not publish test updates to real users.
+
+Do not distribute private keys or secrets.
+
+---
+
+# 13. PHASE 10 — APPLICATION STORAGE OPTIMIZATION
+
+The current installer is approximately 1.3 GB.
+
+Investigate why it is so large.
+
+Analyze:
+
+- Bible databases.
+- Commentary resources.
+- Dictionary resources.
+- Images.
+- Maps.
+- Duplicate files.
+- Audio assets, if any.
+- Unused assets.
+- Electron dependencies.
+- Build artifacts.
+- Development dependencies accidentally included in the installer.
+
+Prepare a storage report.
+
+Implement safe optimizations:
+
+- Remove genuinely unused assets after verification.
+- Remove duplicated resources.
+- Optimize suitable images.
+- Optimize database storage where safe.
+- Exclude development-only files from production.
+- Avoid bundling unnecessary dependencies.
+- Use appropriate compression.
+- Avoid packaging temporary files and backups.
+
+Do not remove essential Bible translations or owner-supplied resources just to reduce size.
+
+Do not sacrifice offline functionality.
+
+Do not make optional downloads mandatory for core Bible functionality.
+
+Report:
+
+- Original installer size.
+- New installer size.
+- Main causes of size.
+- Optimization results.
+- Resources intentionally retained.
+
+Do not promise a specific reduction before analyzing the real files.
+
+---
+
+# 14. PHASE 11 — FUTURE-READY ARCHITECTURE
+
+The application must be prepared for future feature development.
+
+Keep the architecture modular and maintainable.
+
+Separate concerns appropriately:
+
+- Bible translations.
+- Commentary.
+- Dictionary.
+- Search.
+- Bookmarks.
+- Highlights.
+- Notes.
+- Reading history.
+- Daily Bible verse.
+- Shared Verses.
+- Offline maps.
+- Settings.
+- Background images.
+- Update management.
+
+Do not overengineer the application.
+
+Do not migrate frameworks or replace the existing architecture without a strong technical reason and owner approval.
+
+Document important modules and data structures.
+
+Use clear naming, error handling, and reusable components.
+
+---
+
+# 15. FEATURES POSTPONED TO FUTURE RELEASES
+
+The following features are explicitly postponed.
+
+Do not implement them in v1.3.0:
+
+1. Bible audio and audiobook functionality.
+2. Android application.
+3. Google Play Store distribution.
+
+Keep the current architecture compatible with possible future development, but do not introduce unnecessary code or dependencies for these features now.
+
+---
+
+# 16. TESTING AND QUALITY ASSURANCE
+
+Every implemented feature must be tested.
+
+## Functional tests
+
+Test:
+
+- Bible reading.
+- Book/chapter/verse navigation.
+- All existing translations.
+- Search.
+- Bookmarks.
+- Highlights.
+- Notes.
+- Reading history.
+- Daily Bible verse.
+- Shared Verses.
+- Background images.
+- Commentary loading.
+- Verse-commentary mapping.
+- Dictionary browsing.
+- Amharic alphabetical ordering.
+- Dictionary search.
+- Offline map viewer.
+- Zooming and panning.
+- Offline operation.
+- Update checking.
+- Update cancellation.
+- Update download failure.
+- Application startup.
+- Application shutdown.
+
+## Regression tests
+
+Verify that new changes do not break existing working functionality.
+
+## Data integrity tests
+
+Check:
+
+- No missing Bible data.
+- No accidental Bible text modifications.
+- No corrupted resources.
+- No duplicated commentary connections.
+- Correct verse references.
+- Correct dictionary entries.
+- Correct Unicode rendering.
+
+## Windows packaging tests
+
+Test:
+
+- Development launch.
+- Production build.
+- Installer.
+- Installation.
+- First launch.
+- Desktop shortcut.
+- Start Menu shortcut.
+- Taskbar icon.
+- Uninstallation.
+- Application data preservation.
+- Update behavior.
+
+Do not declare the release ready just because the development version works.
+
+Test the packaged and installed application.
+
+---
+
+# 17. DEVELOPMENT WORKFLOW
+
+Work in controlled phases.
+
+For every phase:
+
+1. Inspect relevant existing code.
+2. Explain the intended changes.
+3. Identify risks.
+4. Implement only the approved scope.
+5. Test the changes.
+6. Report modified files.
+7. Report test results.
+8. Document any remaining issues.
+
+Do not silently move to the next major phase if the current phase has serious failures.
+
+If a resource cannot be parsed or mapped correctly, stop and report it instead of inventing content.
+
+If the project architecture conflicts with these requirements, explain the conflict and propose the safest solution.
+
+Ask the owner before:
+
+- Deleting important files.
+- Changing Bible text.
+- Replacing major architecture.
+- Introducing paid services.
+- Changing user-data formats incompatibly.
+- Publishing releases.
+- Purchasing certificates.
+- Using external services that may expose user data.
+
+---
+
+# 18. REQUIRED DOCUMENTATION
+
+Maintain these documents:
+
+- `docs/RESOURCE1_INVENTORY.md`
+- `docs/PROJECT_ARCHITECTURE.md`
+- `docs/COMMENTARY_MAPPING_REPORT.md`
+- `docs/DICTIONARY_RESOURCE_REPORT.md`
+- `docs/WINDOWS_PACKAGING.md`
+- `docs/CODE_SIGNING_GUIDE.md`
+- `docs/AUTO_UPDATE_GUIDE.md`
+- `docs/TESTING_REPORT.md`
+- `docs/CHANGELOG_v1.3.0.md`
+
+Update the main README where appropriate.
+
+Do not overwrite existing documentation without reviewing it.
+
+---
+
+# 19. FINAL RELEASE REQUIREMENTS
+
+The v1.3.0 release must:
+
+- Preserve the existing Holy Bible application identity.
+- Use prepared Resource1 commentary.
+- Display commentary directly below selected verses.
+- Use the prepared dictionary resources.
+- Support Amharic alphabetical dictionary browsing.
+- Restore background images on Daily Bible Verses and Shared Verses.
+- Remove AI functionality completely.
+- Provide a working full-screen offline map viewer.
+- Be prepared for Microsoft Store submission.
+- Use the correct Holy Bible application icon.
+- Be prepared for trusted code signing.
+- Include a safe optional update mechanism.
+- Preserve offline Bible reading.
+- Preserve user data.
+- Be tested as an installed Windows application.
+
+Do not claim a feature is complete unless it has been implemented and tested.
+
+---
+
+# 20. FIRST ACTION — START NOW
+
+**Do not start implementing all features immediately.**
+
+Start with PHASE 0 only.
+
+Your first response must:
+
+1. Confirm the project directory.
+2. Inspect the project structure.
+3. Inspect Git status.
+4. Identify the existing architecture.
+5. Identify the current application version.
+6. Identify the backup strategy.
+7. Inspect Resource1 recursively.
+8. Produce the resource inventory.
+9. Identify the commentary and dictionary files.
+10. Produce an initial implementation plan.
+
+Do not modify source code during this first audit.
+
+Do not delete files.
+
+Do not install packages.
+
+Do not modify the application configuration.
+
+Do not build a new installer.
+
+After completing the audit, present your findings and wait for the owner's explicit approval before beginning implementation.
+
+**The owner makes final decisions. You are responsible for careful technical execution, not making unapproved product decisions.**
+
+# END OF MASTER PROMPT

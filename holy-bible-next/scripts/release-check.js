@@ -14,7 +14,11 @@ const requiredFiles = [
   'data/en_kjv.json',
   'data/en_niv.json',
   'data/amharic_bible.json',
-  'data/oromo_bible.json',
+  'data/oromo_kw.json',
+  'data/study/amharic_commentary_index.json',
+  'data/study/amharic_commentary_text.json',
+  'data/study/amharic_dictionary.json',
+  'data/study/english_commentary.json',
   'assets/icon.ico',
   'assets/icon.png'
 ]

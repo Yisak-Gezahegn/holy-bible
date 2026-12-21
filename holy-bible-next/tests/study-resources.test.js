@@ -7,12 +7,15 @@ const path = require('node:path')
 
 const studyDir = path.join(__dirname, '..', 'data', 'study')
 
-test('Amharic dictionary index has valid sections and pages', () => {
-  const data = JSON.parse(fs.readFileSync(path.join(studyDir, 'amharic_dictionary_index.json'), 'utf8'))
+test('Amharic dictionary has a letter index and text pages', () => {
+  const data = JSON.parse(fs.readFileSync(path.join(studyDir, 'amharic_dictionary.json'), 'utf8'))
   assert.equal(data.meta.language, 'am')
-  assert.equal(data.meta.totalPages, 287)
-  assert.equal(data.pages.length, 287)
-  assert.ok(Object.keys(data.letterSections).length > 20)
+  const pageKeys = Object.keys(data.pages)
+  assert.ok(pageKeys.length > 200)
+  assert.ok(Object.keys(data.letterIndex).length > 20)
+  assert.ok(pageKeys.every(k =>
+    typeof data.pages[k].text === 'string' && data.pages[k].text.length > 0
+  ))
 })
 
 test('English commentary contains verse-indexed entries', () => {

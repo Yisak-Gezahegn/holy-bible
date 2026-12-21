@@ -73,6 +73,59 @@ function firstAmharicLetter (text) {
 const CONTENT_START_PAGE = 14
 const MIN_TEXT_LENGTH    = 40
 
+// ── OCR noise cleanup ─────────────────────────────────────────────────────────
+// The scanned dictionary pages carry three kinds of OCR noise:
+//   1. a running header on the first line of every page, e.g. "ሚዳቋ 50",
+//      "የሉቃስ ወንጌል 16 ላሜሕ", "ሉቃስ |";
+//   2. Latin/symbol garbage inside figure regions, e.g. "AGG!", "oe ©",
+//      "cored |W Dee N", "1 - 2 3";
+//   3. stray symbols mixed into real words, e.g. "ልብስ 19 |".
+// The cleaner below removes that noise while keeping every real Amharic word,
+// numeral and verse reference untouched. Nothing is ever invented.
+
+const ETHIOPIC     = /[\u1200-\u137F]/
+const ETH_LETTER   = /[\u1200-\u135A\u135D-\u135F]/
+const NOISE_SYMBOL = /[|‹›»«“”"'!©®™[\]{}<>*_~^`]/g
+
+// A page's first line is a running header when it is short and either carries a
+// standalone page number or repeats the entry word that appears further down.
+function isRunningHeader (line, restText) {
+  const tokens = line.split(/\s+/).filter(Boolean)
+  if (!tokens.length || tokens.length > 7) return false
+
+  const words = tokens.filter(t => ETHIOPIC.test(t))
+  if (!words.length) return false
+
+  const hasNumber = tokens.some(t => /\d/.test(t))
+  const firstWord = words[0].replace(/[^\u1200-\u137F]/g, '')
+  const repeats   = firstWord.length >= 2 && restText.includes(firstWord)
+
+  return hasNumber || repeats
+}
+
+function cleanOcrText (raw) {
+  let text = String(raw || '').replace(/\u00A0/g, ' ').replace(NOISE_SYMBOL, ' ')
+
+  const lines = text.split('\n').map(l => l.trim())
+  const firstIdx = lines.findIndex(l => l.length > 0)
+
+  if (firstIdx !== -1) {
+    const rest = lines.slice(firstIdx + 1).join(' ')
+    if (isRunningHeader(lines[firstIdx], rest)) lines[firstIdx] = ''
+  }
+
+  const cleaned = []
+  for (const line of lines) {
+    if (!line) continue
+    const kept = line.split(/\s+/).filter(tok =>
+      ETHIOPIC.test(tok) && (ETH_LETTER.test(tok) || /\d/.test(tok))
+    )
+    if (kept.length) cleaned.push(kept.join(' '))
+  }
+
+  return cleaned.join('\n').trim()
+}
+
 async function build () {
   if (!fs.existsSync(INPUT)) {
     console.error('ERROR: Input not found:\n  ' + INPUT)
@@ -101,7 +154,8 @@ async function build () {
     if (typeof pageNum !== 'number') continue
     if (pageNum < CONTENT_START_PAGE) { skipped++; continue }
 
-    const text = (record.text || '').trim()
+    const rawText = (record.text || '').trim()
+    const text    = cleanOcrText(rawText)
     if (text.length < MIN_TEXT_LENGTH) { skipped++; continue }
 
     // Find the first Amharic word on the page — used for letter classification

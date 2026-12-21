@@ -37,6 +37,9 @@ contextBridge.exposeInMainWorld('holyBible', {
   getAppPath() {
     return ipcRenderer.sendSync('app:get-path')
   },
+  getVersion() {
+    return ipcRenderer.sendSync('app:get-version')
+  },
   onUpdateAvailable (callback) {
     if (typeof callback !== 'function') return
     ipcRenderer.on('update:available', (_event, info) => callback(info))

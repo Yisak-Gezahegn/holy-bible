@@ -35,9 +35,7 @@
       "assets/icon.ico",
       "assets/icon.png",
       "assets/icon.icns",
-      "assets/icon-512.png",
-      "!assets/commentary-pages/**/*",
-      "!assets/dictionary-pages/**/*"
+      "assets/icon-512.png"
     ],
     "win": {
       "target": "nsis",

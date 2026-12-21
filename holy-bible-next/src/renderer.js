@@ -1359,9 +1359,7 @@ function openFullscreenImage (uri, title) {
 
 function renderStudy (mode) {
   // StudyViewer (study-viewer.js) handles all Study tab rendering.
-  if (window.StudyViewer) {
-    window.StudyViewer.setMode(mode === 'dictionary' ? 'amharic-dictionary' : 'amharic-commentary')
-  }
+  if (window.StudyViewer) window.StudyViewer.setMode(mode)
 }
 
 function switchTab (tab) {
@@ -1510,7 +1508,7 @@ nightModeToggle.addEventListener('change', () => {
 
 $('backupBtn').addEventListener('click', () => {
   if (!window.HolyBibleBackup || !window.holyBible) return
-  const envelope = window.HolyBibleBackup.createEnvelope(userData, '1.1.0')
+  const envelope = window.HolyBibleBackup.createEnvelope(userData, window.holyBible.getVersion())
   const result = window.holyBible.createBackup(envelope)
   if (result.cancelled) return
   showToast(result.ok ? '✅ Backup created successfully.' : '❌ ' + (result.error || 'Backup failed.'), 4000)

@@ -1,32 +1,32 @@
 {
   "app": "Holy Bible",
   "version": "1.3.0",
-  "createdAt": "2026-12-21T12:51:00.397Z",
+  "createdAt": "2026-12-21T13:58:13.525Z",
   "requiredFiles": [
     {
       "path": "main.js",
-      "size": 13388,
-      "sha256": "270c26461c5ab1f0961411a9c599b87d27fd74c6ecc34c3f9e08adbeb111f940"
+      "size": 12844,
+      "sha256": "78c85a2a71eef17a731a76a14cae8115168c209493e4dca277f7e63e4a2f2e0e"
     },
     {
       "path": "src/index.html",
-      "size": 20660,
-      "sha256": "3e7a1db6f616427ce52d68520872467f48941320d3f67c801aa657d29898d90e"
+      "size": 19283,
+      "sha256": "009a440f59b8dbc574039c8b4df472bf342f5b98923d064c21742dc398e90e3c"
     },
     {
       "path": "src/renderer.js",
-      "size": 104714,
-      "sha256": "5c1466c22dfa6bfa097d9cdaa0e8f46de7e083ad61b0473d9f443aeaa196a6ba"
+      "size": 104661,
+      "sha256": "02473f71c735b1bab4703b82ce0570751ad6dc57aae604f073d1f2d9bfcc6beb"
     },
     {
       "path": "src/style.css",
-      "size": 70925,
-      "sha256": "83b30b1d98ab1bb432ebbfb6659425a1f4770ed5d6d217cbc4e0ac1b93b32e1b"
+      "size": 69222,
+      "sha256": "4409cb3c2a149b405decaf157f815a1016293661ba71e0dc539eb9c06b47adc5"
     },
     {
       "path": "src/preload/index.js",
-      "size": 1656,
-      "sha256": "b24736d7424b0a0946be8dc9667b13fcfbfab8417b91fb9847dd4ce99c7b2ac4"
+      "size": 1732,
+      "sha256": "0211f82fbfd437227237a8bd5ed448bb15ef04595e787fb0bf38aea40aa4c863"
     },
     {
       "path": "data/en_kjv.json",
@@ -60,8 +60,8 @@
     },
     {
       "path": "data/study/amharic_dictionary.json",
-      "size": 1590863,
-      "sha256": "cb36a8118d1e5563f0288fc36044fe4bffc356b04455a0623ba3175ccc3021a0"
+      "size": 1520100,
+      "sha256": "d3ce4ba9fbbc9894c50cf76a182e8fd38c4fc18b8290c9c524648bafd2480902"
     },
     {
       "path": "data/study/english_commentary.json",

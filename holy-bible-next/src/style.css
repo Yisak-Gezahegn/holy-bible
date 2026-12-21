@@ -1830,17 +1830,6 @@ body.night .ic-header { background: var(--sidebar-active); }
   gap: 10px;
 }
 
-.study-verse-badge {
-  background: rgba(255,255,255,0.2);
-  border: 1px solid rgba(255,255,255,0.35);
-  color: #fff;
-  border-radius: 20px;
-  padding: 3px 12px;
-  font-size: 0.78em;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
 /* Study layout */
 .study-layout {
   display: flex;
@@ -1939,26 +1928,7 @@ body.night .ic-header { background: var(--sidebar-active); }
   position: relative;
 }
 
-/* ── PAGE VIEWER ─────────────────────────────────────────────────────────── */
-.page-viewer {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  overflow: hidden;
-  background: var(--bg2);
-}
-
-.page-viewer-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  background: var(--bg2);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-  flex-wrap: wrap;
-}
-
+/* ── STUDY TEXT PANEL CONTROLS ──────────────────────────────────────────── */
 .pv-btn {
   background: var(--bg);
   border: 1px solid var(--border);
@@ -1979,57 +1949,6 @@ body.night .ic-header { background: var(--sidebar-active); }
   font-weight: 600;
   min-width: 80px;
   text-align: center;
-}
-
-.pv-zoom-wrap {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-
-.pv-zoom { padding: 4px 8px; min-width: 30px; }
-
-.pv-zoom-val {
-  font-size: 0.8em;
-  color: var(--text-light);
-  min-width: 42px;
-  text-align: center;
-  font-weight: 600;
-}
-
-/* Book-frame: gives the page a "book page" look */
-.page-book-frame {
-  flex: 1;
-  overflow: hidden;
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  padding: 16px;
-  background: #2a2018;
-  background-image: radial-gradient(ellipse at 20% 50%, #3a2a10 0%, #1a1208 100%);
-}
-
-.page-scroll-area {
-  overflow: auto;
-  max-height: 100%;
-  border-radius: 2px;
-  box-shadow:
-    0 2px 8px rgba(0,0,0,0.6),
-    0 0 0 1px rgba(0,0,0,0.4),
-    4px 4px 24px rgba(0,0,0,0.5),
-    -1px 0 6px rgba(255,255,255,0.03);
-  cursor: grab;
-  position: relative;
-}
-.page-scroll-area:active { cursor: grabbing; }
-
-.page-img {
-  display: block;
-  transition: width 0.15s ease, height 0.15s ease;
-  image-rendering: auto;
-  user-select: none;
-  -webkit-user-drag: none;
 }
 
 /* ── ENGLISH COMMENTARY RESULTS ────────────────────────────────────────── */

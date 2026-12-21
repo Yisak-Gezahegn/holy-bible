@@ -48,7 +48,7 @@
       englishCommentary: 'English Commentary (JFB)',
       searchVerses: 'Search verses...',
       welcomeStudyTitle: 'Study Resources',
-      welcomeStudySub: 'Select a book or letter from the left panel to open commentary or dictionary pages.',
+      welcomeStudySub: 'Select a book or letter from the left panel to browse the commentary or dictionary.',
       // Maps
       locations: 'Locations',
       onlineMaps: 'Online Maps',

@@ -4,9 +4,13 @@ dist2/
 Downloads/
 resource/
 
-# Large binary scan collections - kept on disk, served via IPC, excluded from Git
+# Large binary scan collections - kept on disk, excluded from Git
 Resource1/Comentary/amharic_commentary/pages/
 Resource1/amharic_dictionary/pages/
-holy-bible-next/assets/commentary-pages/
-holy-bible-next/assets/dictionary-pages/
 holy-bible-next/dist3/
+
+# Release build output — installer is attached to the GitHub release, not tracked in Git
+/next version(1.3.0)/
+
+# IDE tooling artifacts
+.trae-html-share-packages/

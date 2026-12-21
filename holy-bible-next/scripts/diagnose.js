@@ -6,7 +6,7 @@ const loadJSON = f => JSON.parse(fs.readFileSync(path.join(DATA_DIR, f), 'utf-8'
 
 // ── Check raw structure ───────────────────────────────────────────────────────
 const rawAmh = loadJSON('amharic_bible.json')
-const rawOrm = loadJSON('oromo_bible.json')
+const rawOrm = loadJSON('oromo_kw.json')
 const rawEng = loadJSON('en_kjv.json')
 
 console.log('=== ENG ===')

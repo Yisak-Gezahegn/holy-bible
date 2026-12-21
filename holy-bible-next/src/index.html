@@ -187,8 +187,6 @@
         <div class="study-header">
           <span class="study-title" id="studyPanelTitle">Study Resources</span>
           <div class="study-header-actions">
-            <!-- Verse link badge (shown when opened from a Bible verse) -->
-            <span id="studyVerseLink" class="study-verse-badge hidden"></span>
             <button class="nav-arrow" id="studyBackBtn">← Back to Reader</button>
           </div>
         </div>
@@ -225,36 +223,15 @@
             </div>
           </aside>
 
-          <!-- RIGHT: page viewer with zoom -->
+          <!-- RIGHT: study text panels -->
           <main class="study-content">
-            <!-- Page image viewer (for Amharic commentary + dictionary) -->
-            <div id="pageViewer" class="page-viewer hidden">
-              <div class="page-viewer-toolbar">
-                <button id="pvPrevBtn"  class="pv-btn" title="Previous page">‹ Prev</button>
-                <span   id="pvPageInfo" class="pv-page-info">Page 1 / 1</span>
-                <button id="pvNextBtn"  class="pv-btn" title="Next page">Next ›</button>
-                <div class="pv-zoom-wrap">
-                  <button id="pvZoomOut" class="pv-btn pv-zoom" title="Zoom out">−</button>
-                  <span   id="pvZoomVal" class="pv-zoom-val">100%</span>
-                  <button id="pvZoomIn"  class="pv-btn pv-zoom" title="Zoom in">+</button>
-                  <button id="pvZoomReset" class="pv-btn pv-zoom" title="Reset zoom">⊡</button>
-                </div>
-              </div>
-              <!-- Book-frame wrapper -->
-              <div class="page-book-frame" id="pageBookFrame">
-                <div class="page-scroll-area" id="pageScrollArea">
-                  <img id="pageImage" class="page-img" src="" alt="Page" draggable="false" />
-                </div>
-              </div>
-            </div>
-
             <!-- English commentary text results -->
             <div id="englishCommentaryResults" class="study-results-panel hidden">
               <div class="study-current-ref" id="studyCurrentRef"></div>
               <div id="studyResults" class="study-results"></div>
             </div>
 
-            <!-- Dictionary text panel -->
+            <!-- Shared text panel (Amharic commentary + dictionary) -->
             <div id="dictionaryTextPanel" class="study-results-panel hidden">
               <div class="study-current-ref" id="dictCurrentRef"></div>
               <div id="dictionaryPageNav" class="dict-page-nav">
@@ -269,7 +246,7 @@
             <div id="studyWelcome" class="study-welcome">
               <div class="study-welcome-icon">📖</div>
               <div class="study-welcome-title">Study Resources</div>
-              <div class="study-welcome-sub">Select a book or letter from the left panel to open commentary or dictionary pages.</div>
+              <div class="study-welcome-sub">Select a book or letter from the left panel to browse the commentary or dictionary.</div>
             </div>
           </main>
         </div>

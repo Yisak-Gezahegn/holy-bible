@@ -33,7 +33,7 @@
             kind: 'amharic-commentary-book-start',
             title: `Amharic commentary start: ${amharicBookStart.bookName}`,
             page: amharicBookStart.pdf_page_1indexed,
-            source: 'Resource1/Comentary/amharic_commentary/amharic_commentary_index.json'
+            source: 'data/study/amharic_commentary_index.json'
           }
         : null,
       chapter: {

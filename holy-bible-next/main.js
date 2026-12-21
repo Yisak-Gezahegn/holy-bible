@@ -35,7 +35,6 @@ const ALLOWED_BIBLE_FILES = new Set([
 ])
 const STUDY_DATA_DIR = path.join(DATA_DIR, 'study')
 const ALLOWED_STUDY_FILES = new Set([
-  'amharic_dictionary_index.json',
   'amharic_dictionary.json',
   'amharic_commentary_index.json',
   'amharic_commentary_text.json',
@@ -48,7 +47,6 @@ const ALLOWED_STUDY_FILES = new Set([
 // Works in dev (repo sibling) AND in the installed .exe (app.getAppPath()
 // returns the real on-disk directory, not the asar-internal path).
 // Bible images + map images are bundled in assets/ so they always work.
-// Commentary/dictionary pages stay on disk at the Resource1 location.
 function getAppDir () {
   try { return app.getAppPath() } catch (_) { return __dirname }
 }
@@ -70,18 +68,8 @@ function resolveResourceDir () {
 }
 
 const RESOURCE1_IMAGE_DIRS = {
-  // All image collections are bundled in assets/ so the .exe stands alone.
+  // Bundled in assets/ so the .exe stands alone.
   // Fallback to the Resource1 folder on disk if assets are missing (dev mode).
-  'amharic_commentary': function () {
-    const bundled = path.join(getAppDir(), 'assets', 'commentary-pages')
-    if (fs.existsSync(path.join(bundled, 'page_0001.jpg'))) return bundled
-    return path.join(resolveResourceDir(), 'Comentary', 'amharic_commentary', 'pages')
-  },
-  'amharic_dictionary': function () {
-    const bundled = path.join(getAppDir(), 'assets', 'dictionary-pages')
-    if (fs.existsSync(path.join(bundled, 'page_001.jpg'))) return bundled
-    return path.join(resolveResourceDir(), 'amharic_dictionary', 'pages')
-  },
   'map_image':    function () {
     const bundled = path.join(getAppDir(), 'assets', 'map-images')
     if (fs.existsSync(bundled)) return bundled
@@ -207,6 +195,10 @@ function checksumForData(data) {
 
 ipcMain.on('app:get-path', (event) => {
   try { event.returnValue = app.getAppPath() } catch (_) { event.returnValue = '' }
+})
+
+ipcMain.on('app:get-version', (event) => {
+  try { event.returnValue = app.getVersion() } catch (_) { event.returnValue = 'unknown' }
 })
 
 ipcMain.on('backup:create', (event, envelope) => {

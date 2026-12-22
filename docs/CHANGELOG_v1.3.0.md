@@ -86,10 +86,17 @@ Verified against the `v1.3.0-dev` tree via the automated suite (`npm test`,
 - Verse selection loads the matching commentary; source-grounded, no invented content.
 
 ### Phase 6 — Map Viewer Fix
-- Full-screen location overlay with Escape-to-close and zoom/pan.
+- Full-screen location overlay (z-index above page content) with Escape-to-close.
+- Map/photo lightbox now supports **zoom (wheel, +/− buttons, double-click,
+  pinch) and pan/drag**; background page scroll is locked while open.
 
 ### Phase 9 — Auto-Update System
-- Optional GitHub Releases update check; user-controlled, never forced.
+- Startup GitHub Releases check announces new versions in an **in-app modal**
+  showing version, release notes, and size — never forced.
+- In-app HTTPS download with a progress bar, **SHA-256 integrity verification**
+  (GitHub asset digest or a published `SHA256SUMS.txt`), then launch-installer +
+  restart. Unverified downloads are deleted and never run.
+- Dependency-free (Node built-ins only); `0 vulnerabilities` preserved.
 
 ### Phase 10 — Storage Optimization
 - `assets/commentary-pages/` and `assets/dictionary-pages/` excluded from packaging.

@@ -40,9 +40,16 @@ contextBridge.exposeInMainWorld('holyBible', {
   getVersion() {
     return ipcRenderer.sendSync('app:get-version')
   },
-  onUpdateAvailable (callback) {
+  // Receive update lifecycle events: { type: 'available'|'progress'|'downloaded'|'error', ... }
+  onUpdateEvent (callback) {
     if (typeof callback !== 'function') return
-    ipcRenderer.on('update:available', (_event, info) => callback(info))
+    ipcRenderer.on('update:event', (_event, payload) => callback(payload))
+  },
+  downloadUpdate () {
+    ipcRenderer.send('update:download')
+  },
+  installUpdate () {
+    ipcRenderer.send('update:install')
   },
   openDownloadPage (url) {
     if (typeof url !== 'string') return

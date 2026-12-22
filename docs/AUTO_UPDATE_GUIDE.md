@@ -6,27 +6,32 @@
 ## How It Works
 
 The update system is **optional and user-controlled**. It never forces an update
-and never downloads anything without the user's explicit approval.
+and never downloads anything without the user's explicit approval. It uses only
+Node.js built-ins — no additional runtime dependency is shipped.
 
 ### Update Flow
 
-1. App starts normally
-2. After 4 seconds (non-blocking), it queries GitHub Releases API over HTTPS
-3. If offline or the API is unreachable — silently skipped, app continues normally
+1. App starts normally.
+2. After 4 seconds (non-blocking), it queries the GitHub Releases API over HTTPS.
+3. If offline or the API is unreachable — silently skipped, app continues normally.
 4. If the latest release tag is newer than the installed version:
-   - A green notification banner appears at the top of the app
-   - It shows the new version number
-5. The user clicks **⬇ Download** → their browser opens the GitHub release page
-6. The user downloads and runs the new installer manually
-7. If the user clicks ✕ — the banner is dismissed and the app continues normally
+   - An **announcement modal** appears showing the new version, the release notes,
+     and the download size.
+   - The user chooses: **⬇ Download & Install**, **Open download page**, or close.
+5. On **Download & Install** the installer is downloaded *in-app* with a live
+   progress bar, then its **SHA-256 is verified** before it is trusted.
+6. Once verified, the button becomes **↻ Restart & Install**. Clicking it launches
+   the installer and closes the app so the files can be replaced; the installer
+   relaunches the app when finished.
+7. Closing the modal makes no changes and the app continues normally.
 
 ### What It Does NOT Do
 
-- Does not download the installer automatically
-- Does not modify any files on the user's system
-- Does not run any code from the internet
-- Does not send any user data to any server
-- Does not interrupt normal use if offline
+- Does not download anything without an explicit user click.
+- Does not install anything automatically.
+- Does not run unverified code — a download is discarded if the checksum fails.
+- Does not send any user data to any server.
+- Does not interrupt normal use if offline.
 
 ---
 
@@ -34,14 +39,34 @@ and never downloads anything without the user's explicit approval.
 
 **API endpoint:** `https://api.github.com/repos/Yisak-Gezahegn/holy-bible/releases/latest`
 
-**Version comparison:** Semantic versioning (major.minor.patch). The app only
-notifies if the latest release tag is strictly greater than the installed version.
+**Coordinates:** owner `Yisak-Gezahegn`, repo `holy-bible` (see constants in `main.js`).
 
-**Timeout:** 8 seconds. If GitHub does not respond within 8 seconds, the check
-is silently abandoned.
+**Version comparison:** Semantic `major.minor.patch`. The app only notifies if the
+latest release tag is strictly greater than the installed version.
 
-**Security:** The download URL is validated to ensure it starts with
-`https://github.com/` before the browser is opened. No arbitrary URLs are opened.
+**Timeouts:** 10 s for the release metadata request, 30 s for the download. On any
+network error the check is silently abandoned (or the download reports an error in
+the modal).
+
+**Integrity verification (SHA-256):**
+1. Preferred source is GitHub's own per-asset `digest` field (`sha256:<hex>`),
+   which GitHub computes on upload — no extra step for the owner.
+2. Fallback: if the release also ships a `SHA256SUMS.txt` (or `checksums.txt` /
+   `sha256*.txt`) asset, the matching hash line is used.
+3. The downloaded file is hashed while streaming. If the computed hash does not
+   match, the file is **deleted and never launched**.
+4. If no hash is available for a release, the modal warns that integrity cannot be
+   verified and the user is told to download from the release page instead.
+
+**Safety limits:** downloads are HTTPS-only, capped at 600 MB, follow at most 5
+redirects, and only `.exe` release assets are eligible.
+
+**File location:** the installer is saved to
+`%TEMP%/holy-bible-update/` and removed/replaced on the next attempt.
+
+**Installer launch:** the verified installer is spawned detached and the app quits
+so the NSIS installer can replace the running build; the installer restarts the app
+on completion.
 
 ---
 
@@ -67,13 +92,26 @@ This produces `dist3/Holy Bible Setup 1.3.1.exe`.
 1. Go to https://github.com/Yisak-Gezahegn/holy-bible/releases/new
 2. Tag: `v1.3.1` (must match the version exactly, with `v` prefix)
 3. Title: `Holy Bible v1.3.1`
-4. Description: paste the release notes
-5. Upload: `Holy Bible Setup 1.3.1.exe` as a release asset
+4. Description: paste the release notes (these are shown inside the app's modal)
+5. Upload `Holy Bible Setup 1.3.1.exe` as a release asset
 6. Click **Publish release**
 
-### Step 4 — Verify
-Install the app on a test machine and wait a few seconds after launch.
-The green update banner should appear if the installed version is older.
+### Step 4 — (Recommended) publish a checksum
+The app prefers GitHub's automatic asset `digest`, so a checksum file is optional.
+To be explicit, also attach a `SHA256SUMS.txt`:
+```
+certutil -hashfile "dist3\Holy Bible Setup 1.3.1.exe" SHA256
+```
+Then upload a `SHA256SUMS.txt` containing a line:
+```
+<64-char-hash>  Holy Bible Setup 1.3.1.exe
+```
+
+### Step 5 — Verify
+Install the older build on a test machine and launch it. Within a few seconds the
+update announcement should appear with the new version and release notes. Run the
+download and confirm the progress bar completes and the app restarts into the new
+version.
 
 ---
 
@@ -81,22 +119,5 @@ The green update banner should appear if the installed version is older.
 
 The update system uses only the public GitHub Releases API — no server, no
 backend, no hosting cost, no API key. GitHub provides this API for free for
-public repositories.
-
-The only requirement is that new releases are published to the GitHub repository
-with a matching version tag.
-
----
-
-## Future Enhancement (Optional)
-
-If you later want automatic download + install, `electron-updater` (part of
-electron-builder) can be added. It supports:
-- Automatic download in the background
-- Delta updates (only downloads what changed)
-- Integrity verification via code-signing
-- Auto-restart after install
-
-This would require hosting the update feed (GitHub Releases works as the feed
-when configured correctly). It is not implemented in v1.3.0 to keep the system
-simple and avoid requiring a signed certificate for update delivery.
+public repositories. The only requirement is that new releases are published to
+GitHub with a matching version tag and the installer attached as an asset.

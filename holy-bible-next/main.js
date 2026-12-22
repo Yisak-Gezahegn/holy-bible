@@ -2,12 +2,12 @@
 
 
 const { app, BrowserWindow, Menu, ipcMain } = require('electron')
-const { clipboard } = require('electron')
+const { clipboard, shell, dialog } = require('electron')
 const path = require('path')
 const fs   = require('fs')
 const https = require('https')
 const crypto = require('crypto')
-const { dialog } = require('electron')
+const { spawn } = require('child_process')
 const userData = require('./src/core/user-data')
 const backup = require('./src/core/backup')
 
@@ -277,11 +277,21 @@ ipcMain.on('backup:restore', (event) => {
   }
 })
 
-// ── Auto-update check ────────────────────────────────────────────────────────
-// Checks GitHub Releases for a newer version. Runs once at startup, only
-// when online. Never forces an update. User always chooses.
-const GITHUB_RELEASES_API = 'https://api.github.com/repos/Yisak-Gezahegn/holy-bible/releases/latest'
-const CURRENT_VERSION     = app.getVersion()   // from package.json
+// ── In-app auto-update ───────────────────────────────────────────────────────
+// Checks GitHub Releases once at startup, announces a newer version to the user,
+// and only on their explicit action downloads the installer, verifies its
+// integrity (SHA-256), then launches it and restarts. Updates are never forced.
+// Uses only Node built-ins — no additional runtime dependency.
+const GITHUB_OWNER     = 'Yisak-Gezahegn'
+const GITHUB_REPO      = 'holy-bible'
+const GITHUB_RELEASES_API = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`
+const GITHUB_RELEASES_URL = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases`
+const CURRENT_VERSION  = app.getVersion()          // from package.json
+const MAX_UPDATE_BYTES = 600 * 1024 * 1024         // ~600 MB safety cap on downloads
+const USER_AGENT       = 'HolyBible/' + CURRENT_VERSION
+
+let _pendingUpdate      = null   // metadata for the announced release
+let _downloadedInstaller = null  // absolute path of a verified installer, if any
 
 function compareVersions (a, b) {
   // Returns positive if a > b, negative if a < b, 0 if equal
@@ -294,63 +304,185 @@ function compareVersions (a, b) {
   return 0
 }
 
-function checkForUpdates () {
-  const options = {
-    hostname: 'api.github.com',
-    path:     '/repos/Yisak-Gezahegn/holy-bible/releases/latest',
-    method:   'GET',
-    headers:  {
-      'User-Agent': 'HolyBible/' + CURRENT_VERSION,
-      'Accept':     'application/vnd.github+json'
-    },
-    timeout: 8000
-  }
-
-  const req = https.request(options, (res) => {
-    if (res.statusCode !== 200) return  // silent fail — not critical
-
-    let body = ''
-    res.on('data', chunk => { body += chunk })
-    res.on('end', () => {
-      try {
-        const release  = JSON.parse(body)
-        const latest   = (release.tag_name || '').replace(/^v/, '')
-        const notes    = release.body || ''
-        const htmlUrl  = release.html_url || ''
-
-        if (!latest) return
-        if (compareVersions(latest, CURRENT_VERSION) <= 0) return  // already up to date
-
-        // Find the Windows installer asset
-        const assets    = release.assets || []
-        const installer = assets.find(a => /\.exe$/i.test(a.name))
-        const downloadUrl = installer ? installer.browser_download_url : htmlUrl
-
-        // Show notification to user — they decide
-        const win = BrowserWindow.getAllWindows()[0]
-        if (!win) return
-
-        win.webContents.send('update:available', {
-          currentVersion: CURRENT_VERSION,
-          newVersion:     latest,
-          notes:          notes.slice(0, 1000),
-          downloadUrl,
-          htmlUrl
-        })
-      } catch (_) { /* ignore parse errors */ }
+// Fetch a URL as a string, following redirects, with a byte cap. HTTPS only.
+function fetchText (url, maxBytes, redirectsLeft) {
+  if (redirectsLeft === undefined) redirectsLeft = 5
+  return new Promise((resolve, reject) => {
+    if (!/^https:\/\//i.test(url)) { reject(new Error('insecure url')); return }
+    const req = https.get(url, { headers: { 'User-Agent': USER_AGENT, Accept: 'application/vnd.github+json' } }, (res) => {
+      const code = res.statusCode || 0
+      if (code >= 300 && code < 400 && res.headers.location) {
+        res.resume()
+        if (redirectsLeft <= 0) { reject(new Error('too many redirects')); return }
+        resolve(fetchText(new URL(res.headers.location, url).href, maxBytes, redirectsLeft - 1))
+        return
+      }
+      if (code !== 200) { res.resume(); reject(new Error('HTTP ' + code)); return }
+      let body = ''
+      let bytes = 0
+      res.on('data', (chunk) => {
+        bytes += chunk.length
+        if (bytes > maxBytes) { req.destroy(new Error('response too large')); return }
+        body += chunk
+      })
+      res.on('end', () => resolve(body))
+      res.on('error', reject)
     })
+    req.setTimeout(10000, () => req.destroy(new Error('timeout')))
+    req.on('error', reject)
   })
-
-  req.on('error',   () => { /* offline or unreachable — silent */ })
-  req.on('timeout', () => { req.destroy() })
-  req.end()
 }
 
-// IPC: renderer asks to open download page in browser
+// Stream a URL to disk while hashing it with SHA-256. Reports progress.
+// Resolves with { sha256, size }; follows redirects; enforces MAX_UPDATE_BYTES.
+function downloadToFile (url, dest, onProgress, redirectsLeft) {
+  if (redirectsLeft === undefined) redirectsLeft = 5
+  return new Promise((resolve, reject) => {
+    if (!/^https:\/\//i.test(url)) { reject(new Error('insecure url')); return }
+    const req = https.get(url, { headers: { 'User-Agent': USER_AGENT } }, (res) => {
+      const code = res.statusCode || 0
+      if (code >= 300 && code < 400 && res.headers.location) {
+        res.resume()
+        if (redirectsLeft <= 0) { reject(new Error('too many redirects')); return }
+        resolve(downloadToFile(new URL(res.headers.location, url).href, dest, onProgress, redirectsLeft - 1))
+        return
+      }
+      if (code !== 200) { res.resume(); reject(new Error('HTTP ' + code)); return }
+
+      const total = parseInt(res.headers['content-length'] || '0', 10)
+      if (total && total > MAX_UPDATE_BYTES) { res.destroy(); reject(new Error('file too large')); return }
+
+      const hash = crypto.createHash('sha256')
+      const out  = fs.createWriteStream(dest)
+      let received = 0
+
+      res.on('data', (chunk) => {
+        received += chunk.length
+        if (received > MAX_UPDATE_BYTES) { res.destroy(new Error('file too large')); out.destroy(); return }
+        hash.update(chunk)
+        if (onProgress) onProgress(received, total)
+      })
+      res.pipe(out)
+      out.on('finish', () => out.close(() => resolve({ sha256: hash.digest('hex'), size: received })))
+      out.on('error', reject)
+      res.on('error', reject)
+    })
+    req.setTimeout(30000, () => req.destroy(new Error('timeout')))
+    req.on('error', reject)
+  })
+}
+
+// Normalise a GitHub asset "digest" field (e.g. "sha256:abc…") to a bare hash.
+function digestToSha256 (digest) {
+  if (typeof digest !== 'string') return null
+  const m = digest.match(/^sha256:([a-f0-9]{64})$/i)
+  return m ? m[1].toLowerCase() : null
+}
+
+// Parse a SHA256SUMS-style file for the hash of a specific file name.
+function hashFromSums (body, fileName) {
+  const lines = String(body || '').split(/\r?\n/)
+  for (const line of lines) {
+    const m = line.match(/^([a-f0-9]{64})\s+\*?(.+)$/i)
+    if (m && m[2].trim() === fileName) return m[1].toLowerCase()
+  }
+  return null
+}
+
+async function checkForUpdates () {
+  try {
+    const release = JSON.parse(await fetchText(GITHUB_RELEASES_API, 2 * 1024 * 1024))
+    const latest  = String(release.tag_name || '').replace(/^v/, '')
+    if (!latest || compareVersions(latest, CURRENT_VERSION) <= 0) return  // up to date
+
+    const assets    = release.assets || []
+    const installer = assets.find((a) => /\.exe$/i.test(a.name))
+    if (!installer) return
+
+    // Prefer GitHub's own SHA-256 digest; fall back to a published checksums asset.
+    let expected = digestToSha256(installer.digest)
+    if (!expected) {
+      const sums = assets.find((a) => /^(sha256sums|checksums|sha256).*\.txt$/i.test(a.name))
+      if (sums) {
+        try { expected = hashFromSums(await fetchText(sums.browser_download_url, 256 * 1024), installer.name) }
+        catch (_) { /* checksums optional */ }
+      }
+    }
+
+    _pendingUpdate = {
+      newVersion:     latest,
+      notes:          String(release.body || '').slice(0, 4000),
+      assetName:      installer.name,
+      assetUrl:       installer.browser_download_url,
+      size:           installer.size || 0,
+      expectedSha256: expected || null,   // null => integrity cannot be auto-verified
+      htmlUrl:        release.html_url || GITHUB_RELEASES_URL
+    }
+
+    const win = BrowserWindow.getAllWindows()[0]
+    if (!win) return
+    win.webContents.send('update:event', {
+      type:           'available',
+      currentVersion: CURRENT_VERSION,
+      newVersion:     latest,
+      notes:          _pendingUpdate.notes,
+      size:           _pendingUpdate.size,
+      verifiable:     !!_pendingUpdate.expectedSha256,
+      htmlUrl:        _pendingUpdate.htmlUrl
+    })
+  } catch (_) { /* offline or unreachable — silent, not critical */ }
+}
+
+// IPC: user accepted — download + verify the installer.
+ipcMain.on('update:download', async (event) => {
+  const send = (payload) => { try { event.sender.send('update:event', payload) } catch (_) {} }
+  if (!_pendingUpdate) { send({ type: 'error', message: 'No update is available.' }); return }
+
+  const { assetName, assetUrl, size, expectedSha256, newVersion } = _pendingUpdate
+  const updateDir = path.join(app.getPath('temp'), 'holy-bible-update')
+  const dest      = path.join(updateDir, assetName)
+
+  try {
+    fs.mkdirSync(updateDir, { recursive: true })
+    send({ type: 'progress', received: 0, total: size || 0, percent: 0 })
+
+    let lastPct = -1
+    const { sha256, size: got } = await downloadToFile(assetUrl, dest, (received, total) => {
+      const t   = total || size || 0
+      const pct = t ? Math.min(100, Math.floor((received * 100) / t)) : 0
+      if (pct !== lastPct) { lastPct = pct; send({ type: 'progress', received, total: t, percent: pct }) }
+    })
+
+    if (expectedSha256) {
+      if (expectedSha256 !== sha256) {
+        try { fs.rmSync(dest) } catch (_) {}
+        send({ type: 'error', message: 'Downloaded file failed integrity verification and was deleted. Please try again.' })
+        return
+      }
+    }
+
+    _downloadedInstaller = dest
+    send({ type: 'downloaded', version: newVersion, verified: !!expectedSha256, size: got })
+  } catch (e) {
+    try { fs.rmSync(dest) } catch (_) {}
+    send({ type: 'error', message: 'Download failed. Check your internet connection and try again.' })
+  }
+})
+
+// IPC: user accepted — launch the (already verified) installer and restart.
+ipcMain.on('update:install', () => {
+  if (!_downloadedInstaller || !fs.existsSync(_downloadedInstaller)) return
+  try {
+    const child = spawn(_downloadedInstaller, [], { detached: true, stdio: 'ignore' })
+    child.unref()
+  } catch (_) { return }
+  app.quit()   // release file locks so the installer can replace this build
+})
+
+// IPC: user asked to open the release page in the browser instead.
 ipcMain.on('update:open-download', (event, url) => {
-  if (typeof url !== 'string' || !/^https:\/\/github\.com\//i.test(url)) return
-  const { shell } = require('electron')
-  shell.openExternal(url)
+  const target = (typeof url === 'string' && /^https:\/\/github\.com\//i.test(url)) ? url : GITHUB_RELEASES_URL
+  shell.openExternal(target)
 })
 
 app.whenReady().then(() => {

@@ -9,11 +9,28 @@
 </head>
 <body>
 
-  <!-- UPDATE NOTIFICATION BANNER -->
-  <div id="updateBanner" class="update-banner hidden" role="alert">
-    <span id="updateBannerText">A new version is available.</span>
-    <button id="updateDownloadBtn" class="update-btn">⬇ Download</button>
-    <button id="updateDismissBtn" class="update-dismiss" title="Dismiss">✕</button>
+  <!-- UPDATE ANNOUNCEMENT MODAL -->
+  <div id="updateModal" class="update-modal hidden" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+    <div class="update-modal-card">
+      <div class="um-head">
+        <span class="um-icon">✨</span>
+        <span id="updateModalTitle" class="um-title">Update available</span>
+        <button id="updateModalClose" class="um-close" title="Close" aria-label="Close">✕</button>
+      </div>
+      <div class="um-body">
+        <p id="updateModalMsg" class="um-msg"></p>
+        <div id="updateNotes" class="um-notes"></div>
+        <div id="updateProgressWrap" class="um-progress-wrap hidden">
+          <div class="um-progress"><div id="updateProgressBar" class="um-progress-bar"></div></div>
+          <div id="updateProgressText" class="um-progress-text">0%</div>
+        </div>
+        <div id="updateStatus" class="um-status hidden"></div>
+      </div>
+      <div class="um-actions">
+        <button id="updatePageBtn" class="um-btn um-btn-ghost">Open download page</button>
+        <button id="updateActionBtn" class="um-btn um-btn-primary">⬇ Download &amp; Install</button>
+      </div>
+    </div>
   </div>
 
   <!-- TOP BAR (original design restored) -->

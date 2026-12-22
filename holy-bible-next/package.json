@@ -51,7 +51,13 @@
       "icon": "assets/icon-512.png"
     }
   },
-  "keywords": ["bible", "amharic", "oromo", "english", "ethiopia"],
+  "keywords": [
+    "bible",
+    "amharic",
+    "oromo",
+    "english",
+    "ethiopia"
+  ],
   "devDependencies": {
     "electron": "^41.1.1",
     "electron-builder": "^26.8.1"

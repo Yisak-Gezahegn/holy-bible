@@ -1334,7 +1334,13 @@ function showLocationDetail() {
 
 
 
-// Fullscreen image lightbox
+// Fullscreen image lightbox with zoom + pan
+function pinchDist (touches) {
+  var dx = touches[0].clientX - touches[1].clientX
+  var dy = touches[0].clientY - touches[1].clientY
+  return Math.hypot(dx, dy)
+}
+
 function openFullscreenImage (uri, title) {
   let lb = $('imgLightbox')
   if (!lb) {
@@ -1345,16 +1351,131 @@ function openFullscreenImage (uri, title) {
       <div class="lb-content">
         <button class="lb-close">✕</button>
         <div class="lb-title"></div>
-        <img class="lb-img" src="" alt="" />
+        <div class="lb-stage">
+          <img class="lb-img" src="" alt="" draggable="false" />
+        </div>
+        <div class="lb-zoom-controls">
+          <button class="lb-zoom-out"   title="Zoom out">−</button>
+          <button class="lb-zoom-reset" title="Reset zoom">⟲</button>
+          <button class="lb-zoom-in"    title="Zoom in">+</button>
+        </div>
       </div>`
     document.body.appendChild(lb)
-    lb.querySelector('.lb-backdrop').addEventListener('click', () => lb.classList.add('hidden'))
-    lb.querySelector('.lb-close').addEventListener('click',   () => lb.classList.add('hidden'))
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.add('hidden') })
+
+    var stage = lb.querySelector('.lb-stage')
+    var img   = lb.querySelector('.lb-img')
+    var view  = { scale: 1, tx: 0, ty: 0, dragging: false, startX: 0, startY: 0, baseTx: 0, baseTy: 0 }
+
+    function apply () {
+      img.style.transform = 'translate(' + view.tx + 'px,' + view.ty + 'px) scale(' + view.scale + ')'
+      img.style.cursor = view.scale > 1 ? (view.dragging ? 'grabbing' : 'grab') : 'zoom-in'
+    }
+    function reset () { view.scale = 1; view.tx = 0; view.ty = 0; apply() }
+    function clampPan () {
+      var limitX = (stage.clientWidth  * (view.scale - 1)) / 2 + 40
+      var limitY = (stage.clientHeight * (view.scale - 1)) / 2 + 40
+      view.tx = Math.max(-limitX, Math.min(limitX, view.tx))
+      view.ty = Math.max(-limitY, Math.min(limitY, view.ty))
+    }
+    function zoomAt (factor, clientX, clientY) {
+      var next = Math.min(8, Math.max(1, view.scale * factor))
+      var rect = stage.getBoundingClientRect()
+      var cx = (clientX == null ? rect.left + rect.width  / 2 : clientX) - (rect.left + rect.width  / 2)
+      var cy = (clientY == null ? rect.top  + rect.height / 2 : clientY) - (rect.top  + rect.height / 2)
+      var ratio = next / view.scale
+      view.tx = cx - (cx - view.tx) * ratio
+      view.ty = cy - (cy - view.ty) * ratio
+      view.scale = next
+      if (view.scale === 1) { view.tx = 0; view.ty = 0 } else { clampPan() }
+      apply()
+    }
+    function close () {
+      lb.classList.add('hidden')
+      document.body.classList.remove('lb-open')
+      reset()
+    }
+
+    lb.querySelector('.lb-backdrop').addEventListener('click', close)
+    lb.querySelector('.lb-close').addEventListener('click', close)
+    lb.querySelector('.lb-zoom-in').addEventListener('click',    function(e){ e.stopPropagation(); zoomAt(1.4, null, null) })
+    lb.querySelector('.lb-zoom-out').addEventListener('click',   function(e){ e.stopPropagation(); zoomAt(1 / 1.4, null, null) })
+    lb.querySelector('.lb-zoom-reset').addEventListener('click', function(e){ e.stopPropagation(); reset() })
+
+    document.addEventListener('keydown', function (e) {
+      if (lb.classList.contains('hidden')) return
+      if (e.key === 'Escape') close()
+      else if (e.key === '+' || e.key === '=') zoomAt(1.4, null, null)
+      else if (e.key === '-') zoomAt(1 / 1.4, null, null)
+      else if (e.key === '0') reset()
+    })
+
+    // Wheel zoom, anchored at the cursor; never scrolls the page behind it.
+    stage.addEventListener('wheel', function (e) {
+      e.preventDefault()
+      zoomAt(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX, e.clientY)
+    }, { passive: false })
+
+    // Double-click to toggle zoom.
+    img.addEventListener('dblclick', function (e) {
+      e.preventDefault()
+      zoomAt(view.scale > 1 ? 1 / view.scale : 2.5, e.clientX, e.clientY)
+    })
+
+    // Drag to pan (mouse).
+    img.addEventListener('mousedown', function (e) {
+      if (view.scale <= 1) return
+      e.preventDefault()
+      view.dragging = true
+      view.startX = e.clientX; view.startY = e.clientY
+      view.baseTx = view.tx;   view.baseTy = view.ty
+      apply()
+    })
+    window.addEventListener('mousemove', function (e) {
+      if (!view.dragging) return
+      view.tx = view.baseTx + (e.clientX - view.startX)
+      view.ty = view.baseTy + (e.clientY - view.startY)
+      clampPan(); apply()
+    })
+    window.addEventListener('mouseup', function () {
+      if (!view.dragging) return
+      view.dragging = false
+      apply()
+    })
+
+    // Touch: pinch to zoom, one finger to pan.
+    var pinchStart = null
+    stage.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        pinchStart = { d: pinchDist(e.touches), scale: view.scale }
+      } else if (e.touches.length === 1 && view.scale > 1) {
+        view.dragging = true
+        view.startX = e.touches[0].clientX; view.startY = e.touches[0].clientY
+        view.baseTx = view.tx; view.baseTy = view.ty
+      }
+    }, { passive: true })
+    stage.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2 && pinchStart) {
+        e.preventDefault()
+        var factor = pinchDist(e.touches) / pinchStart.d
+        view.scale = Math.min(8, Math.max(1, pinchStart.scale * factor))
+        if (view.scale === 1) { view.tx = 0; view.ty = 0 } else { clampPan() }
+        apply()
+      } else if (view.dragging && e.touches.length === 1) {
+        view.tx = view.baseTx + (e.touches[0].clientX - view.startX)
+        view.ty = view.baseTy + (e.touches[0].clientY - view.startY)
+        clampPan(); apply()
+      }
+    }, { passive: false })
+    stage.addEventListener('touchend', function () { pinchStart = null; view.dragging = false; apply() })
+
+    lb._reset = reset
   }
+
   lb.querySelector('.lb-img').src = uri
   lb.querySelector('.lb-title').textContent = title
+  if (lb._reset) lb._reset()
   lb.classList.remove('hidden')
+  document.body.classList.add('lb-open')   // lock background scroll
 }
 
 function renderStudy (mode) {
@@ -2559,27 +2680,97 @@ initDailyVerse()        // shows popup — background may already be loaded if f
 loadReadingHistory()
 renderReadingHistoryMenu()
 
-// ── Auto-update notification ──────────────────────────────────────────────
-;(function setupUpdateBanner () {
-  if (!window.holyBible || typeof window.holyBible.onUpdateAvailable !== 'function') return
-  window.holyBible.onUpdateAvailable(function (info) {
-    var banner      = $('updateBanner')
-    var bannerText  = $('updateBannerText')
-    var downloadBtn = $('updateDownloadBtn')
-    var dismissBtn  = $('updateDismissBtn')
-    if (!banner || !bannerText || !downloadBtn || !dismissBtn) return
+// ── Update announcement modal ─────────────────────────────────────────────
+;(function setupUpdateModal () {
+  if (!window.holyBible || typeof window.holyBible.onUpdateEvent !== 'function') return
 
-    bannerText.textContent = '✨ Holy Bible v' + info.newVersion + ' is available (you have v' + info.currentVersion + ')'
-    banner.classList.remove('hidden')
+  var modal     = $('updateModal')
+  var msgEl     = $('updateModalMsg')
+  var notesEl   = $('updateNotes')
+  var progWrap  = $('updateProgressWrap')
+  var progBar   = $('updateProgressBar')
+  var progText  = $('updateProgressText')
+  var statusEl  = $('updateStatus')
+  var actionBtn = $('updateActionBtn')
+  var pageBtn   = $('updatePageBtn')
+  var closeBtn  = $('updateModalClose')
+  if (!modal || !actionBtn) return
 
-    downloadBtn.addEventListener('click', function () {
-      if (window.holyBible.openDownloadPage) {
-        window.holyBible.openDownloadPage(info.downloadUrl || info.htmlUrl)
+  var state = { phase: 'available', htmlUrl: '' }
+
+  function fmtSize (bytes) {
+    if (!bytes) return ''
+    var mb = bytes / (1024 * 1024)
+    return mb >= 1 ? (Math.round(mb * 10) / 10) + ' MB' : Math.round(bytes / 1024) + ' KB'
+  }
+  function show () { modal.classList.remove('hidden') }
+  function hide () { modal.classList.add('hidden') }
+  function setStatus (text, kind) {
+    if (!text) { statusEl.classList.add('hidden'); statusEl.textContent = ''; return }
+    statusEl.textContent = text
+    statusEl.className = 'um-status' + (kind ? ' ' + kind : '')
+  }
+
+  closeBtn.addEventListener('click', hide)
+  pageBtn.addEventListener('click', function () {
+    if (window.holyBible.openDownloadPage) window.holyBible.openDownloadPage(state.htmlUrl)
+  })
+
+  actionBtn.addEventListener('click', function () {
+    if (state.phase === 'available') {
+      state.phase = 'downloading'
+      actionBtn.disabled = true
+      actionBtn.textContent = 'Downloading…'
+      pageBtn.disabled = true
+      progWrap.classList.remove('hidden')
+      progBar.style.width = '0%'
+      progText.textContent = '0%'
+      setStatus('', '')
+      if (window.holyBible.downloadUpdate) window.holyBible.downloadUpdate()
+    } else if (state.phase === 'downloaded') {
+      if (window.holyBible.installUpdate) window.holyBible.installUpdate()
+    }
+  })
+
+  window.holyBible.onUpdateEvent(function (payload) {
+    if (!payload || !payload.type) return
+
+    if (payload.type === 'available') {
+      state.phase = 'available'
+      state.htmlUrl = payload.htmlUrl || ''
+      msgEl.textContent = 'Holy Bible v' + payload.newVersion + ' is available — you have v' + payload.currentVersion + '.'
+      notesEl.textContent = payload.notes || ''
+      actionBtn.disabled = false
+      actionBtn.textContent = '⬇ Download & Install'
+      pageBtn.disabled = false
+      progWrap.classList.add('hidden')
+      var sz = fmtSize(payload.size)
+      if (payload.verifiable) {
+        setStatus('Download integrity will be verified (SHA-256) before installing.' + (sz ? '  Size: ' + sz + '.' : ''), '')
+      } else {
+        setStatus('This release has no published checksum, so integrity cannot be verified automatically.' + (sz ? '  Size: ' + sz + '.' : ''), 'warn')
       }
-      banner.classList.add('hidden')
-    })
-    dismissBtn.addEventListener('click', function () {
-      banner.classList.add('hidden')
-    })
+      show()
+    } else if (payload.type === 'progress') {
+      var pct = payload.percent || 0
+      progBar.style.width = pct + '%'
+      progText.textContent = pct + '%'
+    } else if (payload.type === 'downloaded') {
+      state.phase = 'downloaded'
+      actionBtn.disabled = false
+      actionBtn.textContent = '↻ Restart & Install'
+      pageBtn.disabled = false
+      setStatus(payload.verified
+        ? 'Download verified. The app will close, install, and restart.'
+        : 'Download complete. The app will close, install, and restart.',
+      payload.verified ? 'ok' : 'warn')
+    } else if (payload.type === 'error') {
+      state.phase = 'available'
+      actionBtn.disabled = false
+      actionBtn.textContent = '⬇ Retry download'
+      pageBtn.disabled = false
+      progWrap.classList.add('hidden')
+      setStatus(payload.message || 'Something went wrong. Please try again.', 'error')
+    }
   })
 })()

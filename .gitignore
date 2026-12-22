@@ -4,9 +4,9 @@ dist2/
 Downloads/
 resource/
 
-# Large binary scan collections - kept on disk, excluded from Git
-Resource1/Comentary/amharic_commentary/pages/
-Resource1/amharic_dictionary/pages/
+# Large binary scan collections (~2.8 GB of raw page scans) - kept on disk,
+# used only by the one-off build/import scripts, excluded from Git entirely.
+Resource1/
 holy-bible-next/dist3/
 
 # Release build output — installer is attached to the GitHub release, not tracked in Git
